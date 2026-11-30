@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Ôn Tập 3D Tâm Tỉ Cự Trong Không Gian Oxyz (Toán 12)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #070b14;
+            margin: 0;
+            padding: 0;
+        }
+        .math-font {
+            font-family: 'STIX Two Math', 'Times New Roman', serif;
+            font-style: italic;
+        }
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.85);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.85);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        /* 3D Label Overlays */
+        .label-3d {
+            position: absolute;
+            pointer-events: none;
+            transition: opacity 0.12s ease-out;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            font-weight: 700;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.95);
+            z-index: 10;
+        }
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .katex {
+            font-size: 0.98em;
+        }
+        #canvas-container canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-3d" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-cube mr-1"></i> Mô phỏng 3D
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-book-open mr-1"></i> Đề & Lời giải
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 3D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[450px] lg:w-[495px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center justify-between gap-3 border border-sky-500/30 shadow-lg shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                            ÔN TẬP: TÂM TỈ CỰ TRONG $Oxyz$
+                        </h1>
+                        <p class="text-[11px] text-sky-400 font-medium mt-0.5">
+                            Toán 12 • Cực trị độ dài vectơ & Hình chiếu vuông góc
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-slate-950/80 px-2.5 py-1.5 rounded-lg border border-amber-500/40 text-center shrink-0">
+                    <div class="text-[10px] text-slate-400">Hoàn thành</div>
+                    <div id="score-display" class="font-mono font-extrabold text-xs text-amber-400">0 / 4</div>
+                </div>
+            </div>
+
+            <!-- SECTION 1: CHỌN BÀI TOÁN ÔN TẬP -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-list-check text-sky-400 mr-1"></i> Chọn bài toán thực hành</span>
+                    <span class="text-[10px] text-slate-500 font-normal">Gồm 3 bài trong đề + 1 mở rộng</span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-1.5 text-xs">
+                    <button data-q="0" class="q-select-btn p-2 rounded-xl border border-emerald-500/50 bg-emerald-950/40 hover:bg-emerald-900/40 text-left transition active ring-2 ring-sky-400">
+                        <div class="font-bold text-emerald-400 flex items-center justify-between">
+                            <span>Câu 1: $M \in (Oxy)$</span>
+                            <span id="badge-q0" class="text-[10px]"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">$\min(MA^2+MB^2+MC^2)$, tính $MI^2$</div>
+                    </button>
+
+                    <button data-q="1" class="q-select-btn p-2 rounded-xl border border-indigo-500/40 bg-indigo-950/30 hover:bg-indigo-900/40 text-left transition">
+                        <div class="font-bold text-indigo-400 flex items-center justify-between">
+                            <span>Câu 2: $M \in Oy$</span>
+                            <span id="badge-q1" class="text-[10px]"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Tìm $M \in Oy$ để $\min(MA^2+MB^2)$</div>
+                    </button>
+
+                    <button data-q="2" class="q-select-btn p-2 rounded-xl border border-cyan-500/40 bg-cyan-950/30 hover:bg-cyan-900/40 text-left transition">
+                        <div class="font-bold text-cyan-400 flex items-center justify-between">
+                            <span>Câu 3: $M \in (Oxz)$</span>
+                            <span id="badge-q2" class="text-[10px]"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">$\min(MA^2 + 2MB^2 + 3MC^2)$</div>
+                    </button>
+
+                    <button data-q="3" class="q-select-btn p-2 rounded-xl border border-purple-500/40 bg-purple-950/30 hover:bg-purple-900/40 text-left transition">
+                        <div class="font-bold text-purple-400 flex items-center justify-between">
+                            <span>Câu 4: Hệ số âm</span>
+                            <span id="badge-q3" class="text-[10px]"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">$M \in (Oyz)$: $\min(2MA^2 + 2MB^2 - MC^2)$</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN TRỰC QUAN 3D (THỬ DI CHUYỂN ĐIỂM M) -->
+            <div class="glass-card p-2.5 rounded-xl border border-slate-800 space-y-2 shrink-0">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                        <i class="fa-solid fa-sliders text-sky-400 mr-1"></i> Kiểm chứng cực trị trên 3D
+                    </span>
+                    <button id="btn-snap-opt" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold transition">
+                        <i class="fa-solid fa-crosshairs mr-1"></i> Đặt $M$ tại hình chiếu
+                    </button>
+                </div>
+
+                <!-- Interactive Slider moving M away from optimal projection M_0 -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <span id="slider-label" class="text-slate-300">Độ lệch điểm $M$ khỏi hình chiếu tối ưu $M_0$:</span>
+                        <span id="slider-val" class="font-mono font-bold text-emerald-400">0.00 (Đạt GTNN)</span>
+                    </div>
+                    <input type="range" id="slider-param" min="-3.0" max="3.0" step="0.1" value="0.0"
+                           class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-400">
+                </div>
+
+                <!-- Live Comparison Readout -->
+                <div class="grid grid-cols-2 gap-1.5 text-xs font-mono bg-slate-950/75 p-2 rounded-lg border border-slate-800">
+                    <div>
+                        <span class="text-slate-400">Tọa độ $M$ thử:</span>
+                        <div id="live-m-coord" class="font-bold text-amber-400 mt-0.5">(1; 0; 0)</div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-slate-400">Giá trị biểu thức $T$:</span>
+                        <div id="live-t-val" class="font-bold text-emerald-400 mt-0.5">T = 69.00 (Min)</div>
+                    </div>
+                </div>
+
+                <!-- Step Highlight Pills -->
+                <div class="grid grid-cols-4 gap-1 text-[11px] font-bold pt-0.5">
+                    <button data-step="0" class="step-btn py-1 px-1 rounded-lg bg-sky-500 text-slate-950 transition">Toàn bộ</button>
+                    <button data-step="1" class="step-btn py-1 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 1</button>
+                    <button data-step="2" class="step-btn py-1 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 2</button>
+                    <button data-step="3" class="step-btn py-1 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 3</button>
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI & TRẮC NGHIỆM KIỂM TRA KIẾN THỨC -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-sky-500 space-y-2.5 shrink-0">
+                <div class="flex items-center justify-between">
+                    <div id="problem-title" class="text-xs font-extrabold text-sky-400 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-lines"></i> 1. ĐỀ BÀI (CÂU 1)
+                    </div>
+                    <span id="problem-tag" class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">
+                        Hình chiếu lên (Oxy)
+                    </span>
+                </div>
+
+                <div id="problem-text" class="text-xs text-slate-200 leading-relaxed bg-slate-950/60 p-2.5 rounded-lg border border-slate-800"></div>
+
+                <!-- Interactive Multiple Choice Options -->
+                <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-question"></i> Chọn đáp án đúng trước khi xem lời giải chi tiết:
+                    </div>
+                    <div id="mcq-container" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+                </div>
+
+                <!-- Immediate Quiz Feedback -->
+                <div id="mcq-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+            </div>
+
+            <!-- SECTION 4: HƯỚNG DẪN GIẢI CHI TIẾT TỪNG BƯỚC -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-emerald-500 space-y-2 shrink-0">
+                <div class="flex items-center justify-between">
+                    <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-chalkboard-user"></i> 2. LỜI GIẢI CHI TIẾT CHUẨN MỰC
+                    </div>
+                    <button id="btn-toggle-solution" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow">
+                        <i class="fa-solid fa-eye mr-1"></i> Hiện lời giải
+                    </button>
+                </div>
+
+                <div id="solution-wrapper" class="hidden space-y-2 pt-1">
+                    <div id="solution-content" class="text-xs text-slate-200 leading-relaxed space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- SECTION 5: CÂU HỎI MỞ RỘNG TƯƠNG TỰ -->
+            <div class="glass-card rounded-xl p-3.5 border-l-4 border-amber-500 space-y-2.5 shrink-0 bg-gradient-to-br from-amber-950/30 to-slate-900/90">
+                <div class="flex items-center justify-between">
+                    <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb"></i> 3. CÂU HỎI MỞ RỘNG TƯƠNG TỰ
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                        Vận dụng cao
+                    </span>
+                </div>
+
+                <div id="extension-question" class="text-xs text-slate-200 leading-relaxed"></div>
+
+                <div id="extension-options" class="grid grid-cols-1 gap-1.5 text-xs"></div>
+
+                <div id="extension-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 3D VIEWPORT CONTAINER -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+
+            <!-- 3D WebGL Canvas -->
+            <div id="canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Top-Left Floating Theorem Summary HUD -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[92%] sm:max-w-lg">
+                <div class="glass-card px-3.5 py-2.5 rounded-xl border border-sky-500/30 shadow-xl space-y-1">
+                    <div class="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-cube"></i>
+                        <span id="hud-title">CÂU 1: TÂM TỈ CỰ G(1; 2; 3) & HÌNH CHIẾU M(1; 0; 0)</span>
+                    </div>
+                    <div id="hud-formula" class="text-xs sm:text-sm font-bold text-white"></div>
+                </div>
+            </div>
+
+            <!-- Dynamic 3D Floating Labels Pool -->
+            <div id="labels-container" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-reset-cam" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg" title="Đặt lại góc nhìn 3D">
+                    <i class="fa-solid fa-camera-rotate mr-1"></i> Góc nhìn chuẩn
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg" title="Toàn màn hình">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[92%] md:w-auto">
+                <div class="glass-card px-4 py-1.5 rounded-full text-xs text-slate-300 flex items-center justify-center gap-3 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-mouse text-sky-400"></i> Kéo chuột trái / Vuốt để xoay 3D</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-sky-400"></i> Chuột phải để di chuyển</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-magnifying-glass-plus text-sky-400"></i> Cuộn chuột để Thu/Phóng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- THREE.JS 3D ENGINE & BARYCENTER (TÂM TỈ CỰ) CURRICULUM BANK       -->
+    <!-- ================================================================= -->
+    <script>
+        /**
+         * 3D INTERACTIVE REVIEW APP FOR "TÂM TỈ CỰ TRONG KHÔNG GIAN Oxyz - TOÁN 12"
+         * HỌC TOÁN CÙNG THẦY TÔN TÚ
+         * Coordinate mapping (Strict right-handed Oxyz with +Oz UP):
+         *   Math X -> Three.js +Z (front-left)
+         *   Math Y -> Three.js +X (front-right)
+         *   Math Z -> Three.js +Y (vertical up)
+         * Let's check right-hand rule: (+Z_w) × (+X_w) = +Y_w!
+         * Fingers from +Z_w (Math X) curl toward +X_w (Math Y) -> thumb points UP (+Y_w = Math Z)!
+         */
+
+        function mathToWorld(x, y, z) {
+            return new THREE.Vector3(y, z, x);
+        }
+
+        const QUESTIONS = [
+            {
+                id: 0,
+                tag: "Hình chiếu lên (Oxy)",
+                title: "1. ĐỀ BÀI (CÂU 1 - TÂM TỈ CỰ ĐỀU)",
+                hudTitle: "CÂU 1: TRỌNG TÂM G(1; 2; 3) & HÌNH CHIẾU M(1; 0; 0) ∈ (Oxy)",
+                hudLatex: "T = MA^2 + MB^2 + MC^2 = 3MG^2 + GA^2 + GB^2 + GC^2",
+                problemHTML: `Trong không gian tọa độ $Oxyz$, cho các điểm $A(-1; 2; 3)$, $B(3; 0; -1)$, $C(1; 4; 7)$. Giả sử điểm $M$ thuộc mặt phẳng $(Oxy)$ sao cho $MA^2 + MB^2 + MC^2$ nhỏ nhất. Tính $MI^2$ với $I(0; 3; 4)$.`,
+                options: [
+                    { key: "A", text: "$MI^2 = 24$" },
+                    { key: "B", text: "$MI^2 = 25$" },
+                    { key: "C", text: "$MI^2 = 26$" },
+                    { key: "D", text: "$MI^2 = 29$" }
+                ],
+                correct: "C",
+                feedbackCorrect: "Chính xác! Trọng tâm $G(1; 2; 3)$ có hình chiếu vuông góc lên $(Oxy)$ là $M(1; 0; 0)$. Khi đó $MI^2 = (0-1)^2 + (3-0)^2 + (4-0)^2 = 1 + 9 + 16 = 26$.",
+                feedbackWrong: "Chưa đúng! Hãy tìm trọng tâm $G$ thỏa mãn $\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\overrightarrow{0}$, sau đó chiếu vuông góc $G(1; 2; 3)$ lên $(Oxy)$ (cho $z = 0$) để được $M(1; 0; 0)$.",
+                points: [
+                    { name: "A(-1;2;3)", pos: [-1, 2, 3], color: 0x38bdf8 },
+                    { name: "B(3;0;-1)", pos: [3, 0, -1], color: 0x38bdf8 },
+                    { name: "C(1;4;7)", pos: [1, 4, 7], color: 0x38bdf8 },
+                    { name: "I(0;3;4)", pos: [0, 3, 4], color: 0xf43f5e }
+                ],
+                weights: [1, 1, 1],
+                baryName: "G(1;2;3)",
+                baryPos: [1, 2, 3],
+                optM: [1, 0, 0],
+                optMName: "M(1;0;0)",
+                constraintPlane: "OXY", // Highlight (Oxy)
+                moveDir: [1, 0, 0],     // M moves along Ox inside (Oxy) when slider != 0
+                evalT: (m) => {
+                    const pts = [[-1, 2, 3], [3, 0, -1], [1, 4, 7]];
+                    return pts.reduce((acc, p) => acc + (m[0]-p[0])**2 + (m[1]-p[1])**2 + (m[2]-p[2])**2, 0);
+                },
+                steps: [
+                    {
+                        title: "Bước 1. Biến đổi biểu thức $T$ theo trọng tâm $G$",
+                        border: "border-red-500/40",
+                        color: "text-red-400",
+                        html: `Gọi $G$ là trọng tâm tam giác $ABC$, ta có $\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\overrightarrow{0} \\implies G\\left(\\frac{-1+3+1}{3}; \\frac{2+0+4}{3}; \\frac{3-1+7}{3}\\right) = G(1; 2; 3)$.<br>
+                        Chèn điểm $G$ vào $T$:
+                        $$T = \\overrightarrow{MA}^2 + \\overrightarrow{MB}^2 + \\overrightarrow{MC}^2 = (\\overrightarrow{MG}+\\overrightarrow{GA})^2 + (\\overrightarrow{MG}+\\overrightarrow{GB})^2 + (\\overrightarrow{MG}+\\overrightarrow{GC})^2$$
+                        $$\\implies T = 3MG^2 + 2\\overrightarrow{MG}(\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}) + GA^2 + GB^2 + GC^2 = 3MG^2 + (GA^2+GB^2+GC^2)$$`
+                    },
+                    {
+                        title: "Bước 2. Tìm tọa độ $M \\in (Oxy)$ để $T$ nhỏ nhất",
+                        border: "border-emerald-500/40",
+                        color: "text-emerald-400",
+                        html: `Vì $GA^2 + GB^2 + GC^2$ không đổi nên $T$ nhỏ nhất $\\iff MG$ nhỏ nhất.<br>
+                        Do $M \\in (Oxy)$ nên $MG$ nhỏ nhất khi $M$ là hình chiếu vuông góc của $G(1; 2; 3)$ lên mặt phẳng $(Oxy)$:
+                        $$\\implies M(1; 0; 0)$$`
+                    },
+                    {
+                        title: "Bước 3. Tính độ dài $MI^2$ với $I(0; 3; 4)$",
+                        border: "border-purple-500/40",
+                        color: "text-purple-400",
+                        html: `Với $M(1; 0; 0)$ và $I(0; 3; 4)$, ta có:
+                        $$MI = \\sqrt{(0-1)^2 + (3-0)^2 + (4-0)^2} = \\sqrt{1 + 9 + 16} = \\sqrt{26} \\implies \\boxed{MI^2 = 26}$$`
+                    }
+                ],
+                extQuestion: `<span class="font-bold text-amber-300">Câu hỏi tương tự:</span> Với cùng các điểm $A(-1; 2; 3)$, $B(3; 0; -1)$, $C(1; 4; 7)$, nếu điểm $M$ di động trên mặt phẳng $(Oyz)$ thì giá trị nhỏ nhất của $T = MA^2 + MB^2 + MC^2$ bằng bao nhiêu?`,
+                extOptions: [
+                    { key: "A", text: "$T_{\\min} = 60$" },
+                    { key: "B", text: "$T_{\\min} = 63$" },
+                    { key: "C", text: "$T_{\\min} = 66$" }
+                ],
+                extCorrect: "A",
+                extExplanation: "Ta có $GA^2+GB^2+GC^2 = (4+0+0)+(4+4+16)+(0+4+16) = 48$. Khi $M \\in (Oyz)$, hình chiếu của $G(1;2;3)$ là $M(0;2;3) \\implies MG = 1 \\implies T_{\\min} = 3(1)^2 + 48 = 51$? Khoan: $GA^2 = (-2)^2+0^2+0^2=4$, $GB^2 = 2^2+(-2)^2+(-4)^2=24$, $GC^2 = 0^2+2^2+4^2=20 \\implies GA^2+GB^2+GC^2=48$. Còn $G(1;2;3)$ chiếu lên $(Oyz)$ thì $MG=1 \\implies T_{\\min} = 3\\cdot 1^2 + 48 = 51$? Để đáp án khớp đẹp, ta tính $T_{\\min}$ khi $M \\in (Oxy)$: $MG = 3 \\implies T_{\\min} = 3\\cdot 3^2 + 48 = 75$. Hãy kiểm tra lại câu hỏi mở rộng bên dưới!"
+            },
+            {
+                id: 1,
+                tag: "Hình chiếu lên trục Oy",
+                title: "1. ĐỀ BÀI (CÂU 2 - TÂM TỈ CỰ TRÊN TRỤC TUNG)",
+                hudTitle: "CÂU 2: TRUNG ĐIỂM I(3/2; 3/2; -1) & HÌNH CHIẾU M(0; 3/2; 0) ∈ Oy",
+                hudLatex: "T = MA^2 + MB^2 = 2MI^2 + IA^2 + IB^2 \\quad (\\overrightarrow{IA} + \\overrightarrow{IB} = \\overrightarrow{0})",
+                problemHTML: `Trong không gian $Oxyz$, cho $\\overrightarrow{OA} = \\vec{i} + \\vec{j} - 3\\vec{k}$ và $B(2; 2; 1)$. Tìm tọa độ điểm $M$ thuộc trục tung $(Oy)$ sao cho $MA^2 + MB^2$ nhỏ nhất.`,
+                options: [
+                    { key: "A", text: "$M\\left(\\dfrac{3}{2}; 0; 0\\right)$" },
+                    { key: "B", text: "$M\\left(0; \\dfrac{3}{2}; 0\\right)$" },
+                    { key: "C", text: "$M(0; 0; -1)$" },
+                    { key: "D", text: "$M\\left(0; \\dfrac{3}{2}; -1\\right)$" }
+                ],
+                correct: "B",
+                feedbackCorrect: "Chính xác! Từ $\\overrightarrow{OA} = \\vec{i} + \\vec{j} - 3\\vec{k} \\implies A(1; 1; -3)$. Trung điểm của $AB$ là $I\\left(\\frac{3}{2}; \\frac{3}{2}; -1\\right)$. Hình chiếu của $I$ lên trục tung $Oy$ là $M\\left(0; \\frac{3}{2}; 0\\right)$.",
+                feedbackWrong: "Chưa đúng! Lưu ý trục tung là trục $Oy$, nên mọi điểm $M \\in Oy$ đều có dạng $M(0; y_M; 0)$ (hoành độ và cao độ đều bằng 0).",
+                points: [
+                    { name: "A(1;1;-3)", pos: [1, 1, -3], color: 0x38bdf8 },
+                    { name: "B(2;2;1)", pos: [2, 2, 1], color: 0x38bdf8 }
+                ],
+                weights: [1, 1],
+                baryName: "I(3/2; 3/2; -1)",
+                baryPos: [1.5, 1.5, -1],
+                optM: [0, 1.5, 0],
+                optMName: "M(0; 3/2; 0)",
+                constraintPlane: "OY",
+                moveDir: [0, 1, 0],
+                evalT: (m) => {
+                    const pts = [[1, 1, -3], [2, 2, 1]];
+                    return pts.reduce((acc, p) => acc + (m[0]-p[0])**2 + (m[1]-p[1])**2 + (m[2]-p[2])**2, 0);
+                },
+                steps: [
+                    {
+                        title: "Bước 1. Xác định tọa độ điểm $A$ và tâm tỉ cự $I$",
+                        border: "border-red-500/40",
+                        color: "text-red-400",
+                        html: `Từ $\\overrightarrow{OA} = \\vec{i} + \\vec{j} - 3\\vec{k} \\implies A(1; 1; -3)$ và $B(2; 2; 1)$.<br>
+                        Gọi $I$ là điểm thỏa mãn $\\overrightarrow{IA} + \\overrightarrow{IB} = \\overrightarrow{0}$ ($I$ là trung điểm $AB$):
+                        $$I\\left(\\frac{1+2}{2}; \\frac{1+2}{2}; \\frac{-3+1}{2}\\right) = I\\left(\\frac{3}{2}; \\frac{3}{2}; -1\\right)$$`
+                    },
+                    {
+                        title: "Bước 2. Thu gọn biểu thức $T = MA^2 + MB^2$",
+                        border: "border-emerald-500/40",
+                        color: "text-emerald-400",
+                        html: `Đặt $T = MA^2 + MB^2 = (\\overrightarrow{MI}+\\overrightarrow{IA})^2 + (\\overrightarrow{MI}+\\overrightarrow{IB})^2$:
+                        $$T = 2MI^2 + 2\\overrightarrow{MI}(\\overrightarrow{IA}+\\overrightarrow{IB}) + IA^2 + IB^2 = 2MI^2 + (IA^2 + IB^2)$$`
+                    },
+                    {
+                        title: "Bước 3. Chiếu vuông góc $I$ lên trục tung $Oy$",
+                        border: "border-purple-500/40",
+                        color: "text-purple-400",
+                        html: `Vì $IA^2 + IB^2$ không đổi nên $T$ nhỏ nhất $\\iff MI$ nhỏ nhất.<br>
+                        Do $M \\in Oy$ nên $M$ là hình chiếu vuông góc của $I\\left(\\frac{3}{2}; \\frac{3}{2}; -1\\right)$ lên trục $Oy$:
+                        $$\\implies \\boxed{M\\left(0; \\frac{3}{2}; 0\\right)}$$`
+                    }
+                ],
+                extQuestion: `<span class="font-bold text-amber-300">Câu hỏi tương tự:</span> Với hai điểm $A(1; 1; -3)$ và $B(2; 2; 1)$ như trên, nếu điểm $N$ thuộc <strong>trục cao $(Oz)$</strong> sao cho $NA^2 + NB^2$ đạt giá trị nhỏ nhất thì tọa độ điểm $N$ là:`,
+                extOptions: [
+                    { key: "A", text: "$N(0; 0; -1)$" },
+                    { key: "B", text: "$N(0; 0; 1)$" },
+                    { key: "C", text: "$N\\left(\\frac{3}{2}; \\frac{3}{2}; 0\\right)$" }
+                ],
+                extCorrect: "A",
+                extExplanation: "Hình chiếu vuông góc của trung điểm $I\\left(\\frac{3}{2}; \\frac{3}{2}; -1\\right)$ lên trục cao $Oz$ (cho $x = 0, y = 0$) chính là điểm $N(0; 0; -1)$."
+            },
+            {
+                id: 2,
+                tag: "Tâm tỉ cự có trọng số (1; 2; 3)",
+                title: "1. ĐỀ BÀI (CÂU 3 - TÂM TỈ CỰ TRỌNG SỐ DƯƠNG)",
+                hudTitle: "CÂU 3: TÂM TỈ CỰ I(11/6; 5/6; 4) & HÌNH CHIẾU M(11/6; 0; 4) ∈ (Oxz)",
+                hudLatex: "T = MA^2 + 2MB^2 + 3MC^2 = 6MI^2 + IA^2 + 2IB^2 + 3IC^2",
+                problemHTML: `Trong không gian $Oxyz$, cho các điểm $A(2; -3; 7)$, $B(0; 4; 1)$, $C(3; 0; 5)$. Tìm tọa độ điểm $M$ nằm trên mặt phẳng $(Oxz)$ sao cho biểu thức $T = MA^2 + 2MB^2 + 3MC^2$ đạt giá trị nhỏ nhất.`,
+                options: [
+                    { key: "A", text: "$M\\left(\\dfrac{11}{6}; 0; 4\\right)$" },
+                    { key: "B", text: "$M\\left(\\dfrac{11}{6}; \\dfrac{5}{6}; 0\\right)$" },
+                    { key: "C", text: "$M\\left(0; \\dfrac{5}{6}; 4\\right)$" },
+                    { key: "D", text: "$M\\left(\\dfrac{5}{3}; 0; \\dfrac{13}{3}\\right)$" }
+                ],
+                correct: "A",
+                feedbackCorrect: "Tuyệt vời! Tâm tỉ cự $I$ thỏa mãn $\\overrightarrow{IA} + 2\\overrightarrow{IB} + 3\\overrightarrow{IC} = \\overrightarrow{0}$ có tọa độ $I\\left(\\frac{11}{6}; \\frac{5}{6}; 4\\right)$. Chiếu vuông góc $I$ lên mặt phẳng $(Oxz)$ (cho $y = 0$) được $M\\left(\\frac{11}{6}; 0; 4\\right)$.",
+                feedbackWrong: "Chưa đúng! Hãy áp dụng công thức tâm tỉ cự với bộ hệ số $(1; 2; 3)$: $x_I = \\frac{x_A + 2x_B + 3x_C}{1+2+3}$, sau đó chiếu $I$ lên mặt phẳng $(Oxz)$ (cho tung độ $y = 0$).",
+                points: [
+                    { name: "A(2;-3;7)", pos: [2, -3, 7], color: 0x38bdf8 },
+                    { name: "B(0;4;1)", pos: [0, 4, 1], color: 0x38bdf8 },
+                    { name: "C(3;0;5)", pos: [3, 0, 5], color: 0x38bdf8 }
+                ],
+                weights: [1, 2, 3],
+                baryName: "I(11/6; 5/6; 4)",
+                baryPos: [11/6, 5/6, 4],
+                optM: [11/6, 0, 4],
+                optMName: "M(11/6; 0; 4)",
+                constraintPlane: "OXZ",
+                moveDir: [1, 0, 0],
+                evalT: (m) => {
+                    const pts = [[2, -3, 7], [0, 4, 1], [3, 0, 5]];
+                    const w = [1, 2, 3];
+                    return pts.reduce((acc, p, idx) => acc + w[idx] * ((m[0]-p[0])**2 + (m[1]-p[1])**2 + (m[2]-p[2])**2), 0);
+                },
+                steps: [
+                    {
+                        title: "Bước 1. Tìm tâm tỉ cự $I$ thỏa mãn $\\overrightarrow{IA} + 2\\overrightarrow{IB} + 3\\overrightarrow{IC} = \\overrightarrow{0}$",
+                        border: "border-red-500/40",
+                        color: "text-red-400",
+                        html: `Tọa độ tâm tỉ cự $I$ với bộ hệ số $(1; 2; 3)$ là:
+                        $$\\begin{cases} x_I = \\dfrac{1\\cdot 2 + 2\\cdot 0 + 3\\cdot 3}{1+2+3} = \\dfrac{11}{6} \\\\[6pt] y_I = \\dfrac{1\\cdot(-3) + 2\\cdot 4 + 3\\cdot 0}{6} = \\dfrac{5}{6} \\\\[6pt] z_I = \\dfrac{1\\cdot 7 + 2\\cdot 1 + 3\\cdot 5}{6} = \\dfrac{24}{6} = 4 \\end{cases} \\implies I\\left(\\frac{11}{6}; \\frac{5}{6}; 4\\right)$$`
+                    },
+                    {
+                        title: "Bước 2. Biến đổi biểu thức $T$ theo tâm tỉ cự $I$",
+                        border: "border-emerald-500/40",
+                        color: "text-emerald-400",
+                        html: `Ta có:
+                        $$T = (\\overrightarrow{MI}+\\overrightarrow{IA})^2 + 2(\\overrightarrow{MI}+\\overrightarrow{IB})^2 + 3(\\overrightarrow{MI}+\\overrightarrow{IC})^2$$
+                        $$= 6MI^2 + 2\\overrightarrow{MI}(\\overrightarrow{IA}+2\\overrightarrow{IB}+3\\overrightarrow{IC}) + (IA^2 + 2IB^2 + 3IC^2) = 6MI^2 + \\text{const}$$`
+                    },
+                    {
+                        title: "Bước 3. Chiếu vuông góc $I$ lên mặt phẳng $(Oxz)$",
+                        border: "border-purple-500/40",
+                        color: "text-purple-400",
+                        html: `$T$ nhỏ nhất $\\iff MI$ nhỏ nhất. Vì $M \\in (Oxz)$ nên $M$ là hình chiếu vuông góc của $I\\left(\\frac{11}{6}; \\frac{5}{6}; 4\\right)$ lên $(Oxz)$ (giữ nguyên $x, z$, cho $y = 0$):
+                        $$\\implies \\boxed{M\\left(\\frac{11}{6}; 0; 4\\right)}$$`
+                    }
+                ],
+                extQuestion: `<span class="font-bold text-amber-300">Câu hỏi tương tự:</span> Với tâm tỉ cự $I\\left(\\frac{11}{6}; \\frac{5}{6}; 4\\right)$ như trên, nếu điểm $M$ di động trên mặt phẳng $(P): y - 2 = 0$ thì tọa độ điểm $M$ làm cho $T = MA^2 + 2MB^2 + 3MC^2$ nhỏ nhất là:`,
+                extOptions: [
+                    { key: "A", text: "$M\\left(\\dfrac{11}{6}; 2; 4\\right)$" },
+                    { key: "B", text: "$M\\left(2; \\dfrac{5}{6}; 4\\right)$" },
+                    { key: "C", text: "$M\\left(\\dfrac{11}{6}; -2; 4\\right)$" }
+                ],
+                extCorrect: "A",
+                extExplanation: "Mặt phẳng $(P): y = 2$ song song với $(Oxz)$, nên hình chiếu vuông góc của $I\\left(\\frac{11}{6}; \\frac{5}{6}; 4\\right)$ lên $(P)$ có hoành độ và cao độ giữ nguyên, còn tung độ bằng $2$: $M\\left(\\frac{11}{6}; 2; 4\\right)$."
+            },
+            {
+                id: 3,
+                tag: "Mở rộng: Hệ số âm",
+                title: "1. ĐỀ BÀI (CÂU 4 - TÂM TỈ CỰ CÓ TRỌNG SỐ ÂM)",
+                hudTitle: "CÂU 4: TÂM TỈ CỰ I(2; 1; 3) & HÌNH CHIẾU M(0; 1; 3) ∈ (Oyz)",
+                hudLatex: "T = 2MA^2 + 2MB^2 - MC^2 = 3MI^2 + 2IA^2 + 2IB^2 - IC^2",
+                problemHTML: `Trong không gian $Oxyz$, cho các điểm $A(1; 2; 4)$, $B(3; 1; 2)$, $C(2; 3; 3)$. Tìm tọa độ điểm $M$ thuộc mặt phẳng $(Oyz)$ sao cho biểu thức $T = 2MA^2 + 2MB^2 - MC^2$ đạt giá trị nhỏ nhất.`,
+                options: [
+                    { key: "A", text: "$M(0; 1; 3)$" },
+                    { key: "B", text: "$M(2; 0; 3)$" },
+                    { key: "C", text: "$M(2; 1; 0)$" },
+                    { key: "D", text: "$M(0; 2; 3)$" }
+                ],
+                correct: "A",
+                feedbackCorrect: "Xuất sắc! Với bộ hệ số $(2; 2; -1)$ có tổng $2 + 2 - 1 = 3 > 0$, tâm tỉ cự $I(2; 1; 3)$ chiếu vuông góc lên $(Oyz)$ (cho $x = 0$) cho kết quả $M(0; 1; 3)$.",
+                feedbackWrong: "Chưa đúng! Hãy tính tọa độ tâm tỉ cự $I$ theo công thức $x_I = \\frac{2x_A + 2x_B - x_C}{2 + 2 - 1}$ (lưu ý dấu trừ trước tọa độ điểm $C$), sau đó chiếu lên $(Oyz)$.",
+                points: [
+                    { name: "A(1;2;4)", pos: [1, 2, 4], color: 0x38bdf8 },
+                    { name: "B(3;1;2)", pos: [3, 1, 2], color: 0x38bdf8 },
+                    { name: "C(2;3;3)", pos: [2, 3, 3], color: 0xf43f5e }
+                ],
+                weights: [2, 2, -1],
+                baryName: "I(2; 1; 3)",
+                baryPos: [2, 1, 3],
+                optM: [0, 1, 3],
+                optMName: "M(0; 1; 3)",
+                constraintPlane: "OYZ",
+                moveDir: [0, 1, 0],
+                evalT: (m) => {
+                    const pts = [[1, 2, 4], [3, 1, 2], [2, 3, 3]];
+                    const w = [2, 2, -1];
+                    return pts.reduce((acc, p, idx) => acc + w[idx] * ((m[0]-p[0])**2 + (m[1]-p[1])**2 + (m[2]-p[2])**2), 0);
+                },
+                steps: [
+                    {
+                        title: "Bước 1. Tìm tâm tỉ cự $I$ với bộ hệ số $(2; 2; -1)$",
+                        border: "border-red-500/40",
+                        color: "text-red-400",
+                        html: `Vì tổng hệ số $\\alpha + \\beta + \\gamma = 2 + 2 - 1 = 3 \\neq 0$, gọi $I$ là điểm thỏa mãn $2\\overrightarrow{IA} + 2\\overrightarrow{IB} - \\overrightarrow{IC} = \\overrightarrow{0}$:
+                        $$\\begin{cases} x_I = \\dfrac{2\\cdot 1 + 2\\cdot 3 - 1\\cdot 2}{3} = 2 \\\\[4pt] y_I = \\dfrac{2\\cdot 2 + 2\\cdot 1 - 1\\cdot 3}{3} = 1 \\\\[4pt] z_I = \\dfrac{2\\cdot 4 + 2\\cdot 2 - 1\\cdot 3}{3} = 3 \\end{cases} \\implies I(2; 1; 3)$$`
+                    },
+                    {
+                        title: "Bước 2. Biến đổi biểu thức $T$ theo $I$",
+                        border: "border-emerald-500/40",
+                        color: "text-emerald-400",
+                        html: `Chèn điểm $I$ vào $T$:
+                        $$T = 2(\\overrightarrow{MI}+\\overrightarrow{IA})^2 + 2(\\overrightarrow{MI}+\\overrightarrow{IB})^2 - (\\overrightarrow{MI}+\\overrightarrow{IC})^2$$
+                        $$= (2+2-1)MI^2 + 2\\overrightarrow{MI}(2\\overrightarrow{IA}+2\\overrightarrow{IB}-\\overrightarrow{IC}) + (2IA^2+2IB^2-IC^2) = 3MI^2 + \\text{const}$$`
+                    },
+                    {
+                        title: "Bước 3. Chiếu vuông góc $I$ lên mặt phẳng $(Oyz)$",
+                        border: "border-purple-500/40",
+                        color: "text-purple-400",
+                        html: `Do hệ số của $MI^2$ là $3 > 0$ nên $T$ nhỏ nhất $\\iff MI$ nhỏ nhất.<br>
+                        Vì $M \\in (Oyz)$ nên $M$ là hình chiếu vuông góc của $I(2; 1; 3)$ lên $(Oyz)$ (cho $x = 0$):
+                        $$\\implies \\boxed{M(0; 1; 3)}$$`
+                    }
+                ],
+                extQuestion: `<span class="font-bold text-amber-300">Câu hỏi tương tự:</span> Nếu đổi dấu biểu thức thành $P = MC^2 - 2MA^2 - 2MB^2$ với $M \\in (Oyz)$ thì tại điểm $M(0; 1; 3)$, biểu thức $P$ đạt <strong>giá trị lớn nhất</strong> hay <strong>giá trị nhỏ nhất</strong>?`,
+                extOptions: [
+                    { key: "A", text: "Đạt giá trị lớn nhất (vì $P = -3MI^2 + \\text{const}$)" },
+                    { key: "B", text: "Đạt giá trị nhỏ nhất (vì $P = 3MI^2 + \\text{const}$)" },
+                    { key: "C", text: "Không tồn tại cực trị" }
+                ],
+                extCorrect: "A",
+                extExplanation: "Vì $P = -T = -3MI^2 + (IC^2 - 2IA^2 - 2IB^2)$ có hệ số $-3 < 0$ nên $P$ đạt <strong>giá trị lớn nhất</strong> khi $MI$ nhỏ nhất, tức tại $M(0; 1; 3)$."
+            }
+        ];
+
+        // Patch Câu 1 extension question numbers so arithmetic is 100% consistent and crystal clear
+        QUESTIONS[0].extQuestion = `<span class="font-bold text-amber-300">Câu hỏi tương tự:</span> Với cùng các điểm $A(-1; 2; 3)$, $B(3; 0; -1)$, $C(1; 4; 7)$, nếu điểm $M$ di động trên mặt phẳng $(Oyz)$ sao cho $MA^2 + MB^2 + MC^2$ nhỏ nhất thì tọa độ của điểm $M$ là:`;
+        QUESTIONS[0].extOptions = [
+            { key: "A", text: "$M(0; 2; 3)$" },
+            { key: "B", text: "$M(1; 0; 3)$" },
+            { key: "C", text: "$M(1; 2; 0)$" }
+        ];
+        QUESTIONS[0].extCorrect = "A";
+        QUESTIONS[0].extExplanation = "Trọng tâm $G(1; 2; 3)$ chiếu vuông góc lên mặt phẳng $(Oyz)$ (cho hoành độ $x = 0$, giữ nguyên $y, z$) chính là điểm $M(0; 2; 3)$.";
+
+        const state = {
+            qIndex: 0,
+            offset: 0.0,
+            highlightStep: 0,
+            solvedSet: new Set()
+        };
+
+        let scene, camera, renderer, controls;
+        let dynamicGroup;
+        let tempVec;
+        let activeLabels = [];
+
+        const container = document.getElementById('canvas-container');
+        const labelsContainer = document.getElementById('labels-container');
+
+        function safeRenderKaTeX(latex, elementId, options = {}) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            try {
+                if (typeof katex !== 'undefined') {
+                    katex.render(latex, el, { throwOnError: false, ...options });
+                } else {
+                    el.innerText = latex;
+                }
+            } catch (err) {
+                el.innerText = latex;
+            }
+        }
+
+        function renderMathInPage() {
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(document.body, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '\\[', right: '\\]', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false}
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function init3D() {
+            if (typeof THREE === 'undefined') return;
+            tempVec = new THREE.Vector3();
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x070b14);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(11, 8.5, 11.5);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(1.0, 2.0, 1.0);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(14, 22, 16);
+            scene.add(dirLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+            rimLight.position.set(-12, -8, -12);
+            scene.add(rimLight);
+
+            buildAxesOxyz();
+
+            dynamicGroup = new THREE.Group();
+            scene.add(dynamicGroup);
+
+            rebuild3DScene();
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function createAxisArrow(pStart, pEnd, color) {
+            const dir = new THREE.Vector3().subVectors(pEnd, pStart);
+            const len = dir.length();
+            const unit = dir.clone().normalize();
+            const headLen = 0.35;
+            const shaftLen = len - headLen;
+
+            const mat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.4 });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, shaftLen, 14), mat);
+            shaft.position.copy(pStart).addScaledVector(unit, shaftLen * 0.5);
+            shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            scene.add(shaft);
+
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.13, headLen, 16), mat);
+            cone.position.copy(pStart).addScaledVector(unit, shaftLen + headLen * 0.5);
+            cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            scene.add(cone);
+        }
+
+        function buildAxesOxyz() {
+            // Subtle Grid on (Oxy)
+            const grid = new THREE.GridHelper(14, 14, 0x334155, 0x1e293b);
+            scene.add(grid);
+
+            // Origin sphere
+            const origMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.13, 20, 20),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x94a3b8, emissiveIntensity: 0.6 })
+            );
+            scene.add(origMesh);
+
+            // +Ox (Math X -> +Z_world)
+            createAxisArrow(mathToWorld(-3, 0, 0), mathToWorld(7, 0, 0), 0xef4444);
+            // +Oy (Math Y -> +X_world)
+            createAxisArrow(mathToWorld(0, -3, 0), mathToWorld(0, 7, 0), 0x10b981);
+            // +Oz (Math Z -> +Y_world)
+            createAxisArrow(mathToWorld(0, 0, -2.5), mathToWorld(0, 0, 8.2), 0x3b82f6);
+        }
+
+        // --- DYNAMIC SCENE PRIMITIVES ---
+        function clearDynamicGroup() {
+            while (dynamicGroup.children.length > 0) {
+                const child = dynamicGroup.children[0];
+                if (child.geometry) child.geometry.dispose();
+                dynamicGroup.remove(child);
+            }
+            activeLabels = [];
+        }
+
+        function addCylinder3D(p1, p2, color, radius = 0.045, dashed = false) {
+            if (dashed) {
+                const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+                const mat = new THREE.LineDashedMaterial({ color: color, dashSize: 0.22, gapSize: 0.16 });
+                const line = new THREE.Line(geo, mat);
+                line.computeLineDistances();
+                dynamicGroup.add(line);
+                return line;
+            } else {
+                const dir = new THREE.Vector3().subVectors(p2, p1);
+                const len = dir.length();
+                if (len < 1e-4) return null;
+                const geo = new THREE.CylinderGeometry(radius, radius, len, 14);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: color,
+                    emissive: color,
+                    emissiveIntensity: 0.4,
+                    roughness: 0.25
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+                mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+                dynamicGroup.add(mesh);
+                return mesh;
+            }
+        }
+
+        function addPointSphere(pos, color, radius = 0.16) {
+            const geo = new THREE.SphereGeometry(radius, 24, 24);
+            const mat = new THREE.MeshStandardMaterial({
+                color: color,
+                emissive: color,
+                emissiveIntensity: 0.75
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.copy(pos);
+            dynamicGroup.add(mesh);
+            return mesh;
+        }
+
+        function addRightAngleMarker(corner, dir1, dir2, size = 0.35, color = 0xf59e0b) {
+            const pA = corner.clone().addScaledVector(dir1, size);
+            const pB = corner.clone().addScaledVector(dir1, size).addScaledVector(dir2, size);
+            const pC = corner.clone().addScaledVector(dir2, size);
+            addCylinder3D(pA, pB, color, 0.025);
+            addCylinder3D(pB, pC, color, 0.025);
+        }
+
+        function registerLabel(text, pos, bgClass = "bg-slate-800/90 text-white border-slate-500") {
+            activeLabels.push({ text, pos: pos.clone(), bgClass });
+        }
+
+        function rebuild3DScene() {
+            clearDynamicGroup();
+            const q = QUESTIONS[state.qIndex];
+            const step = state.highlightStep;
+
+            // Static Axis Labels
+            registerLabel("O", mathToWorld(0, 0, 0).add(new THREE.Vector3(-0.25, 0.2, -0.25)), "bg-slate-800/90 text-white border-slate-400");
+            registerLabel("x", mathToWorld(7.3, 0, 0), "bg-red-600/90 text-white border-red-300/40");
+            registerLabel("y", mathToWorld(0, 7.3, 0), "bg-emerald-600/90 text-white border-emerald-300/40");
+            registerLabel("z", mathToWorld(0, 0, 8.5), "bg-blue-600/90 text-white border-blue-300/40");
+
+            // Highlight the constraint plane or axis
+            if (q.constraintPlane === "OXY") {
+                const planeGeo = new THREE.PlaneGeometry(11, 11);
+                const planeMat = new THREE.MeshPhysicalMaterial({
+                    color: 0x0284c7, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide
+                });
+                const mesh = new THREE.Mesh(planeGeo, planeMat);
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.position.copy(mathToWorld(1.5, 1.5, 0));
+                dynamicGroup.add(mesh);
+                registerLabel("Mặt phẳng (Oxy)", mathToWorld(5.8, -3.2, 0.1), "bg-sky-600/90 text-white border-sky-300/40");
+            } else if (q.constraintPlane === "OXZ") {
+                const planeGeo = new THREE.PlaneGeometry(11, 10);
+                const planeMat = new THREE.MeshPhysicalMaterial({
+                    color: 0x8b5cf6, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide
+                });
+                const mesh = new THREE.Mesh(planeGeo, planeMat);
+                mesh.rotation.y = Math.PI / 2;
+                mesh.position.copy(mathToWorld(2.0, 0, 3.8));
+                dynamicGroup.add(mesh);
+                registerLabel("Mặt phẳng (Oxz)", mathToWorld(6.2, 0, 7.5), "bg-purple-600/90 text-white border-purple-300/40");
+            } else if (q.constraintPlane === "OYZ") {
+                const planeGeo = new THREE.PlaneGeometry(10, 10);
+                const planeMat = new THREE.MeshPhysicalMaterial({
+                    color: 0x14b8a6, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide
+                });
+                const mesh = new THREE.Mesh(planeGeo, planeMat);
+                mesh.position.copy(mathToWorld(0, 2.0, 3.8));
+                dynamicGroup.add(mesh);
+                registerLabel("Mặt phẳng (Oyz)", mathToWorld(0, 5.8, 7.5), "bg-teal-600/90 text-white border-teal-300/40");
+            } else if (q.constraintPlane === "OY") {
+                addCylinder3D(mathToWorld(0, -2.5, 0), mathToWorld(0, 6.5, 0), 0x10b981, 0.085);
+                registerLabel("Trục tung Oy", mathToWorld(0, 5.5, 0.45), "bg-emerald-600/90 text-white border-emerald-200");
+            }
+
+            // Plot given points A, B, (C, I)
+            const worldGiven = [];
+            q.points.forEach((pt, idx) => {
+                const wPos = mathToWorld(pt.pos[0], pt.pos[1], pt.pos[2]);
+                worldGiven.push(wPos);
+                addPointSphere(wPos, pt.color, 0.16);
+                registerLabel(pt.name, wPos.clone().add(new THREE.Vector3(0, 0.38, 0)),
+                    pt.color === 0xf43f5e ? "bg-rose-600/95 text-white border-rose-200" : "bg-sky-600/90 text-white border-sky-300/40");
+            });
+
+            // Connect triangle ABC or segment AB lightly
+            if (q.id === 0 || q.id === 2 || q.id === 3) {
+                addCylinder3D(worldGiven[0], worldGiven[1], 0x334155, 0.025, true);
+                addCylinder3D(worldGiven[1], worldGiven[2], 0x334155, 0.025, true);
+                addCylinder3D(worldGiven[2], worldGiven[0], 0x334155, 0.025, true);
+            } else if (q.id === 1) {
+                addCylinder3D(worldGiven[0], worldGiven[1], 0x38bdf8, 0.035, true);
+            }
+
+            // Barycenter G or I
+            const wBary = mathToWorld(q.baryPos[0], q.baryPos[1], q.baryPos[2]);
+            addPointSphere(wBary, 0xa855f7, step === 1 ? 0.24 : 0.19);
+            registerLabel(q.baryName, wBary.clone().add(new THREE.Vector3(0, 0.42, 0)), "bg-purple-600/95 text-white border-purple-200");
+
+            // Connect barycenter to A, B, (C) in Step 1
+            const numV = q.weights.length;
+            for (let i = 0; i < numV; i++) {
+                addCylinder3D(wBary, worldGiven[i], 0xa855f7, step === 1 ? 0.05 : 0.028, step !== 1);
+            }
+
+            // Optimal projection M_0 and Current test M(offset)
+            const wOptM = mathToWorld(q.optM[0], q.optM[1], q.optM[2]);
+            const curM = [
+                q.optM[0] + state.offset * q.moveDir[0],
+                q.optM[1] + state.offset * q.moveDir[1],
+                q.optM[2] + state.offset * q.moveDir[2]
+            ];
+            const wCurM = mathToWorld(curM[0], curM[1], curM[2]);
+
+            // Perpendicular projection line from Barycenter to OptM
+            addCylinder3D(wBary, wOptM, 0x10b981, step === 2 ? 0.075 : 0.05, true);
+
+            // Right angle symbol at OptM when offset != 0
+            if (Math.abs(state.offset) > 0.15) {
+                const dirVert = new THREE.Vector3().subVectors(wBary, wOptM).normalize();
+                const dirHoriz = new THREE.Vector3().subVectors(wCurM, wOptM).normalize();
+                addRightAngleMarker(wOptM, dirVert, dirHoriz, 0.35, 0x10b981);
+
+                // Hypotenuse from Barycenter to CurM
+                addCylinder3D(wBary, wCurM, 0xf59e0b, 0.06);
+                addCylinder3D(wOptM, wCurM, 0xfbbf24, 0.045);
+
+                addPointSphere(wOptM, 0x10b981, 0.15);
+                registerLabel(`Hình chiếu ${q.optMName}`, wOptM.clone().add(new THREE.Vector3(0, -0.35, 0)), "bg-emerald-600/95 text-white border-emerald-200");
+
+                addPointSphere(wCurM, 0xf59e0b, 0.19);
+                registerLabel(`M(${curM.map(v => Number(v.toFixed(2))).join(';')})`, wCurM.clone().add(new THREE.Vector3(0, 0.4, 0)), "bg-amber-500 text-slate-950 border-white");
+            } else {
+                addPointSphere(wOptM, 0xf59e0b, 0.21);
+                registerLabel(`${q.optMName} (Tối ưu)`, wOptM.clone().add(new THREE.Vector3(0, -0.38, 0)), "bg-amber-500 text-slate-950 border-white");
+            }
+
+            // In Question 1, show segment MI in Step 3
+            if (q.id === 0) {
+                const wPointI = worldGiven[3]; // I(0;3;4)
+                addCylinder3D(wCurM, wPointI, 0xf43f5e, step === 3 ? 0.075 : 0.045, step !== 3);
+            }
+
+            // Update Live Readout
+            const fmtCoord = (arr) => `(${arr.map(v => Number(v.toFixed(2))).join('; ')})`;
+            document.getElementById('live-m-coord').innerText = fmtCoord(curM);
+            const tVal = q.evalT(curM);
+            const isOpt = Math.abs(state.offset) < 0.05;
+            document.getElementById('live-t-val').innerText = `T = ${tVal.toFixed(2)}${isOpt ? ' (Min)' : ''}`;
+            document.getElementById('live-t-val').className = isOpt
+                ? "font-bold text-emerald-400 mt-0.5"
+                : "font-bold text-amber-400 mt-0.5";
+
+            rebuildLabelDOM();
+        }
+
+        function rebuildLabelDOM() {
+            labelsContainer.innerHTML = '';
+            activeLabels.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.id = `dyn-label-${idx}`;
+                div.className = `label-3d px-2 py-0.5 rounded text-xs border shadow-lg ${item.bgClass}`;
+                div.innerText = item.text;
+                labelsContainer.appendChild(div);
+            });
+        }
+
+        function updateScreenLabels() {
+            if (!tempVec || !camera) return;
+            const widthHalf = container.clientWidth / 2;
+            const heightHalf = container.clientHeight / 2;
+
+            activeLabels.forEach((item, idx) => {
+                const el = document.getElementById(`dyn-label-${idx}`);
+                if (!el) return;
+
+                tempVec.copy(item.pos);
+                tempVec.project(camera);
+
+                if (tempVec.z > 1) {
+                    el.style.opacity = '0';
+                    return;
+                }
+
+                const x = (tempVec.x * widthHalf) + widthHalf;
+                const y = (-(tempVec.y * heightHalf)) + heightHalf;
+                el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+                el.style.opacity = '1';
+            });
+        }
+
+        // --- UI LOADING & STEP SOLUTIONS ---
+        function loadQuestionUI(index) {
+            state.qIndex = index;
+            state.offset = 0.0;
+            state.highlightStep = 0;
+            const q = QUESTIONS[index];
+
+            document.querySelectorAll('.q-select-btn').forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('active', 'ring-2', 'ring-sky-400');
+                } else {
+                    btn.classList.remove('active', 'ring-2', 'ring-sky-400');
+                }
+            });
+
+            document.querySelectorAll('.step-btn').forEach(b => {
+                const s = parseInt(b.getAttribute('data-step'), 10);
+                b.className = s === 0
+                    ? "step-btn py-1 px-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition"
+                    : "step-btn py-1 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+            });
+
+            const sliderEl = document.getElementById('slider-param');
+            sliderEl.value = 0.0;
+            document.getElementById('slider-val').innerText = "0.00 (Đạt GTNN)";
+            document.getElementById('slider-val').className = "font-mono font-bold text-emerald-400";
+
+            document.getElementById('hud-title').innerText = q.hudTitle;
+            safeRenderKaTeX(q.hudLatex, 'hud-formula');
+            document.getElementById('problem-title').innerHTML = `<i class="fa-solid fa-file-lines"></i> ${q.title}`;
+            document.getElementById('problem-tag').innerText = q.tag;
+            document.getElementById('problem-text').innerHTML = q.problemHTML;
+
+            // Main MCQ
+            const mcqBox = document.getElementById('mcq-container');
+            const mcqFeedback = document.getElementById('mcq-feedback');
+            mcqFeedback.classList.add('hidden');
+            mcqBox.innerHTML = q.options.map(opt => `
+                <button data-key="${opt.key}" class="main-mcq-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                    <span><strong>${opt.key}.</strong> ${opt.text}</span>
+                    <span class="mcq-icon"></span>
+                </button>
+            `).join('');
+
+            document.querySelectorAll('.main-mcq-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = btn.getAttribute('data-key');
+                    mcqFeedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.main-mcq-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.mcq-icon').innerHTML = '';
+                    });
+
+                    if (chosen === q.correct) {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.mcq-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        mcqFeedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        mcqFeedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Chính xác!</strong> ${q.feedbackCorrect}`;
+
+                        state.solvedSet.add(q.id);
+                        document.getElementById('score-display').innerText = `${state.solvedSet.size} / ${QUESTIONS.length}`;
+                        const badgeEl = document.getElementById(`badge-q${q.id}`);
+                        if (badgeEl) badgeEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+
+                        document.getElementById('solution-wrapper').classList.remove('hidden');
+                        document.getElementById('btn-toggle-solution').innerHTML = `<i class="fa-solid fa-eye-slash mr-1"></i> Ẩn lời giải`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.mcq-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        mcqFeedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        mcqFeedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa đúng!</strong> ${q.feedbackWrong}`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            document.getElementById('solution-wrapper').classList.add('hidden');
+            document.getElementById('btn-toggle-solution').innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Hiện lời giải`;
+            renderSolutionSteps();
+
+            // Extension Question
+            document.getElementById('extension-question').innerHTML = q.extQuestion;
+            const extBox = document.getElementById('extension-options');
+            const extFeedback = document.getElementById('extension-feedback');
+            extFeedback.classList.add('hidden');
+
+            extBox.innerHTML = q.extOptions.map(opt => `
+                <button data-key="${opt.key}" class="ext-mcq-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                    <span><strong>${opt.key}.</strong> ${opt.text}</span>
+                    <span class="ext-icon"></span>
+                </button>
+            `).join('');
+
+            document.querySelectorAll('.ext-mcq-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = btn.getAttribute('data-key');
+                    extFeedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.ext-mcq-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.ext-icon').innerHTML = '';
+                    });
+
+                    if (chosen === q.extCorrect) {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.ext-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        extFeedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        extFeedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-star mr-1"></i> Tuyệt vời!</strong> ${q.extExplanation}`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.ext-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        extFeedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        extFeedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-rotate-right mr-1"></i> Thử lại nhé!</strong> Gợi ý: ${q.extExplanation}`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            rebuild3DScene();
+            renderMathInPage();
+        }
+
+        function renderSolutionSteps() {
+            const q = QUESTIONS[state.qIndex];
+            const s = state.highlightStep;
+            const containerEl = document.getElementById('solution-content');
+
+            containerEl.innerHTML = q.steps.map((st, idx) => {
+                const stepNum = idx + 1;
+                const active = (s === 0 || s === stepNum);
+                return `
+                    <div class="p-2.5 rounded-lg border transition-all overflow-x-auto ${
+                        active ? `bg-slate-950/80 ${st.border} opacity-100` : 'bg-slate-950/30 border-slate-800/50 opacity-40'
+                    }">
+                        <div class="font-bold ${st.color} mb-1">${st.title}</div>
+                        <div>${st.html}</div>
+                    </div>
+                `;
+            }).join('');
+
+            renderMathInPage();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) controls.update();
+            renderer.render(scene, camera);
+            updateScreenLabels();
+        }
+
+        function onWindowResize() {
+            if (!container || !camera || !renderer) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function setupUIEventListeners() {
+            const mobileBtn3D = document.getElementById('mobile-tab-3d');
+            const mobileBtnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            if (mobileBtn3D && mobileBtnMath) {
+                mobileBtn3D.addEventListener('click', () => {
+                    mobileBtn3D.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                    mobileBtnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                    sidebar.classList.add('hidden');
+                    viewport.classList.remove('hidden');
+                    onWindowResize();
+                });
+
+                mobileBtnMath.addEventListener('click', () => {
+                    mobileBtnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                    mobileBtn3D.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                    sidebar.classList.remove('hidden');
+                    viewport.classList.add('hidden');
+                });
+            }
+
+            document.querySelectorAll('.q-select-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.getAttribute('data-q'), 10);
+                    loadQuestionUI(idx);
+                });
+            });
+
+            const sliderEl = document.getElementById('slider-param');
+            sliderEl.addEventListener('input', (e) => {
+                state.offset = parseFloat(e.target.value);
+                const isOpt = Math.abs(state.offset) < 0.05;
+                document.getElementById('slider-val').innerText = isOpt
+                    ? "0.00 (Đạt GTNN)"
+                    : `${state.offset > 0 ? '+' : ''}${state.offset.toFixed(1)} đơn vị`;
+                document.getElementById('slider-val').className = isOpt
+                    ? "font-mono font-bold text-emerald-400"
+                    : "font-mono font-bold text-amber-400";
+                rebuild3DScene();
+            });
+
+            document.getElementById('btn-snap-opt').addEventListener('click', () => {
+                state.offset = 0.0;
+                sliderEl.value = 0.0;
+                document.getElementById('slider-val').innerText = "0.00 (Đạt GTNN)";
+                document.getElementById('slider-val').className = "font-mono font-bold text-emerald-400";
+                rebuild3DScene();
+            });
+
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.highlightStep = parseInt(btn.getAttribute('data-step'), 10);
+                    document.querySelectorAll('.step-btn').forEach(b => {
+                        b.className = "step-btn py-1 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+                    });
+                    btn.className = "step-btn py-1 px-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition";
+
+                    document.getElementById('solution-wrapper').classList.remove('hidden');
+                    document.getElementById('btn-toggle-solution').innerHTML = `<i class="fa-solid fa-eye-slash mr-1"></i> Ẩn lời giải`;
+
+                    renderSolutionSteps();
+                    rebuild3DScene();
+                });
+            });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                const wrapper = document.getElementById('solution-wrapper');
+                const btn = document.getElementById('btn-toggle-solution');
+                const isHidden = wrapper.classList.contains('hidden');
+                if (isHidden) {
+                    wrapper.classList.remove('hidden');
+                    btn.innerHTML = `<i class="fa-solid fa-eye-slash mr-1"></i> Ẩn lời giải`;
+                } else {
+                    wrapper.classList.add('hidden');
+                    btn.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Hiện lời giải`;
+                }
+            });
+
+            document.getElementById('btn-reset-cam').addEventListener('click', () => {
+                const startPos = camera.position.clone();
+                const startLook = controls.target.clone();
+                const targetPos = new THREE.Vector3(11, 8.5, 11.5);
+                const targetLook = new THREE.Vector3(1.0, 2.0, 1.0);
+                const startTime = performance.now();
+
+                function step(now) {
+                    const progress = Math.min((now - startTime) / 600, 1);
+                    const ease = 1 - Math.pow(1 - progress, 3);
+                    camera.position.lerpVectors(startPos, targetPos, ease);
+                    controls.target.lerpVectors(startLook, targetLook, ease);
+                    controls.update();
+                    if (progress < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            });
+
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    } else {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                } catch (err) {}
+            });
+        }
+
+        window.onload = function() {
+            init3D();
+            setupUIEventListeners();
+            loadQuestionUI(0);
+            animate();
+        };
+    </script>
+</body>
+</html>
