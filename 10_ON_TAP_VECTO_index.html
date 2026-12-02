@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Ôn Tập Phép Toán Véctơ (Toán 10)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .glow-purple { box-shadow: 0 0 15px rgba(168, 85, 247, 0.35); }
+        .glow-rose { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); }
+        .katex { font-size: 1.02em; }
+        #vector-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-compass-drafting mr-1"></i> Mô phỏng
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[440px] lg:w-[470px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-amber-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 via-orange-600 to-rose-600 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        ÔN TẬP PHÉP TOÁN VÉCTƠ
+                    </h1>
+                    <p class="text-[11px] text-amber-400 font-medium mt-0.5">
+                        Toán 10 • Trung điểm • Trọng tâm • Hợp lực • Chứng minh
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: CHỌN CHUYÊN ĐỀ ÔN TẬP (4 CHỦ ĐỀ) -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-list-check text-amber-400 mr-1"></i> 1. Chọn chuyên đề luyện tập</span>
+                </div>
+
+                <div class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- Topic 1: Midpoint -->
+                    <button id="mod-mid" class="mod-btn p-2.5 rounded-xl border border-cyan-500/50 bg-cyan-950/40 hover:bg-cyan-900/40 text-left transition flex items-center justify-between group active">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold shrink-0">1</div>
+                            <div>
+                                <div class="font-bold text-xs text-cyan-300">Tính chất Trung điểm đoạn thẳng</div>
+                                <div class="text-[11px] text-slate-400">$\overrightarrow{IA} + \overrightarrow{IB} = \vec{0}$ và $\overrightarrow{MA} + \overrightarrow{MB} = 2\overrightarrow{MI}$</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-check text-cyan-400 text-xs opacity-0 group-[.active]:opacity-100"></i>
+                    </button>
+
+                    <!-- Topic 2: Centroid -->
+                    <button id="mod-cent" class="mod-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/40 hover:bg-emerald-950/30 text-left transition flex items-center justify-between group">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">2</div>
+                            <div>
+                                <div class="font-bold text-xs text-slate-200 group-[.active]:text-emerald-300">Tính chất Trọng tâm tam giác</div>
+                                <div class="text-[11px] text-slate-400">$\overrightarrow{GA} + \overrightarrow{GB} + \overrightarrow{GC} = \vec{0}$ và $\overrightarrow{MA} + \overrightarrow{MB} + \overrightarrow{MC} = 3\overrightarrow{MG}$</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-check text-emerald-400 text-xs opacity-0 group-[.active]:opacity-100"></i>
+                    </button>
+
+                    <!-- Topic 3: Resultant Force -->
+                    <button id="mod-force" class="mod-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/40 hover:bg-amber-950/30 text-left transition flex items-center justify-between group">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold shrink-0">3</div>
+                            <div>
+                                <div class="font-bold text-xs text-slate-200 group-[.active]:text-amber-300">Bài toán Thực tế & Hợp lực ($\vec{F} = \overrightarrow{F_1} + \overrightarrow{F_2}$)</div>
+                                <div class="text-[11px] text-slate-400">Quy tắc hình bình hành, góc giữa hai lực & cân bằng lực</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-check text-amber-400 text-xs opacity-0 group-[.active]:opacity-100"></i>
+                    </button>
+
+                    <!-- Topic 4: Vector Decomposition & Collinearity -->
+                    <button id="mod-decomp" class="mod-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/40 hover:bg-purple-950/30 text-left transition flex items-center justify-between group">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold shrink-0">4</div>
+                            <div>
+                                <div class="font-bold text-xs text-slate-200 group-[.active]:text-purple-300">Phân tích véctơ & Chứng minh thẳng hàng</div>
+                                <div class="text-[11px] text-slate-400">Biểu diễn $\overrightarrow{AM} = x\overrightarrow{AB} + y\overrightarrow{AC}$ và $\overrightarrow{AB} = k\overrightarrow{AC}$</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-check text-purple-400 text-xs opacity-0 group-[.active]:opacity-100"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 2: CHỌN BÀI TẬP TRONG CHUYÊN ĐỀ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-book-open-reader text-cyan-400 mr-1"></i> 2. Chọn bài tập thực hành</span>
+                </div>
+                <div id="preset-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- Dynamic Problem Buttons -->
+                </div>
+            </div>
+
+            <!-- SECTION 3: THANH ĐIỀU CHỈNH LỰC (HIỆN Ở CHUYÊN ĐỀ HỢP LỰC) -->
+            <div id="force-control-box" class="bg-slate-950/70 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0 hidden">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Tùy chỉnh thông số lực tác dụng:</span>
+                    <span id="force-angle-badge" class="font-mono text-xs bg-amber-500/20 px-2 py-0.5 rounded text-amber-300">α = 60°</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <div class="flex justify-between text-[11px] text-cyan-300 mb-0.5">
+                            <span>Độ lớn $|\overrightarrow{F_1}|$:</span>
+                            <span id="val-f1" class="font-mono font-bold">30 N</span>
+                        </div>
+                        <input type="range" id="slider-f1" min="10" max="100" step="5" value="30" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] text-emerald-300 mb-0.5">
+                            <span>Độ lớn $|\overrightarrow{F_2}|$:</span>
+                            <span id="val-f2" class="font-mono font-bold">50 N</span>
+                        </div>
+                        <input type="range" id="slider-f2" min="10" max="100" step="5" value="50" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[11px] text-amber-300 mb-0.5">
+                        <span>Góc hợp bởi hai lực $(\overrightarrow{F_1}, \overrightarrow{F_2})$:</span>
+                        <span id="val-angle" class="font-mono font-bold">60°</span>
+                    </div>
+                    <input type="range" id="slider-angle" min="0" max="180" step="5" value="60" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400">
+                </div>
+            </div>
+
+            <!-- SECTION 4: ĐỀ BÀI, CÂU HỎI TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-cyan-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 glow-cyan">
+                        BÀI TẬP 1 • TRUNG ĐIỂM
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại hình
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án đúng:</span>
+                        <span id="quiz-feedback" class="text-[10px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Geometric Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-ruler-combined"></i>
+                        <span>Kiểm chứng trực quan trên hình vẽ (khi kéo điểm):</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+            <!-- Display Toggles Footer -->
+            <div class="grid grid-cols-2 gap-1.5 text-xs shrink-0 pb-1">
+                <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-950/50 hover:bg-slate-800 cursor-pointer border border-slate-800">
+                    <input type="checkbox" id="toggle-grid" checked class="w-3.5 h-3.5 accent-cyan-500 rounded">
+                    <span class="text-slate-300 text-[11px]">Lưới tọa độ</span>
+                </label>
+                <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-950/50 hover:bg-slate-800 cursor-pointer border border-slate-800">
+                    <input type="checkbox" id="toggle-snap" checked class="w-3.5 h-3.5 accent-emerald-500 rounded">
+                    <span class="text-slate-300 text-[11px]">Bắt dính lưới</span>
+                </label>
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE GEOMETRY CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="vector-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-cyan-300">
+                        Kéo các đỉnh tam giác / điểm M để kiểm chứng đẳng thức véctơ
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Kéo các điểm tròn trên hình</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển bảng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- INTERACTIVE PRACTICE & 2D VECTOR VERIFICATION ENGINE              -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('vector-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            scale: 46,
+            offsetX: 0,
+            offsetY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            draggingPoint: null
+        };
+
+        const state = {
+            topic: 'MID', // 'MID', 'CENT', 'FORCE', 'DECOMP'
+            probIndex: 0,
+            showGrid: true,
+            snapToGrid: true,
+            showSolution: false,
+            selectedOption: null,
+            // Force parameters
+            f1: 30,
+            f2: 50,
+            angleDeg: 60,
+            // Geometric points
+            pts: {
+                A: { x: -4, y: -1, label: 'A', color: '#ef4444' },
+                B: { x: 4, y: -1, label: 'B', color: '#06b6d4' },
+                C: { x: 0, y: 4, label: 'C', color: '#10b981' },
+                D: { x: -2, y: 3, label: 'D', color: '#a855f7' },
+                M: { x: -1, y: -3, label: 'M', color: '#f59e0b' }
+            }
+        };
+
+        // Curriculum Problem Bank (4 Topics x 2 Problems each = 8 Rich Interactive Problems)
+        const problemBank = {
+            MID: [
+                {
+                    title: "Bài 1: Hệ thức trung điểm với điểm M bất kỳ",
+                    badge: "CHUYÊN ĐỀ 1 • TRUNG ĐIỂM",
+                    statement: "Cho đoạn thẳng $AB$ có trung điểm $I$ và một điểm $M$ tùy ý trong mặt phẳng. Đẳng thức véctơ nào sau đây luôn đúng?",
+                    options: [
+                        "$\\overrightarrow{MA} + \\overrightarrow{MB} = \\overrightarrow{MI}$",
+                        "$\\overrightarrow{MA} + \\overrightarrow{MB} = 2\\overrightarrow{MI}$",
+                        "$\\overrightarrow{MA} - \\overrightarrow{MB} = 2\\overrightarrow{MI}$",
+                        "$\\overrightarrow{IA} + \\overrightarrow{IB} = 2\\overrightarrow{MI}$"
+                    ],
+                    correct: 1,
+                    solution: `
+                        <p>• Vì $I$ là trung điểm của đoạn thẳng $AB$ nên ta có: $\\overrightarrow{IA} + \\overrightarrow{IB} = \\vec{0}$.</p>
+                        <p>• Áp dụng quy tắc 3 điểm chèn điểm $I$ vào $\\overrightarrow{MA}$ và $\\overrightarrow{MB}$:</p>
+                        <p class="pl-2 font-mono text-cyan-300">$\\overrightarrow{MA} + \\overrightarrow{MB} = (\\overrightarrow{MI} + \\overrightarrow{IA}) + (\\overrightarrow{MI} + \\overrightarrow{IB})$</p>
+                        <p class="pl-2 font-mono text-emerald-300">$= 2\\overrightarrow{MI} + (\\overrightarrow{IA} + \\overrightarrow{IB}) = 2\\overrightarrow{MI} + \\vec{0} = 2\\overrightarrow{MI}$.</p>
+                        <p>• <b>Đáp án đúng: B.</b> (Hãy thử kéo điểm $M$ trên hình để thấy véctơ màu vàng luôn gấp đôi $\\overrightarrow{MI}$!)</p>
+                    `,
+                    mode: 'MID_POINT_M',
+                    setup: () => {
+                        state.pts.A = { x: -4, y: 1, label: 'A', color: '#ef4444' };
+                        state.pts.B = { x: 4, y: 1, label: 'B', color: '#06b6d4' };
+                        state.pts.M = { x: -2, y: -3, label: 'M', color: '#f59e0b' };
+                    }
+                },
+                {
+                    title: "Bài 2: Trung điểm hai cạnh đối của tứ giác ABCD",
+                    badge: "CHUYÊN ĐỀ 1 • TRUNG ĐIỂM TỨ GIÁC",
+                    statement: "Cho tứ giác $ABCD$. Gọi $M, N$ lần lượt là trung điểm của $AB$ và $CD$. Biểu thức $\\overrightarrow{AD} + \\overrightarrow{BC}$ bằng véctơ nào dưới đây?",
+                    options: [
+                        "$\\overrightarrow{MN}$",
+                        "$\\frac{1}{2}\\overrightarrow{MN}$",
+                        "$2\\overrightarrow{MN}$",
+                        "$2\\overrightarrow{NM}$"
+                    ],
+                    correct: 2,
+                    solution: `
+                        <p>• Chèn điểm $M$ và $N$ vào hai véctơ $\\overrightarrow{AD}$ và $\\overrightarrow{BC}$:</p>
+                        <p class="pl-2">$\\overrightarrow{AD} = \\overrightarrow{AM} + \\overrightarrow{MN} + \\overrightarrow{ND}$</p>
+                        <p class="pl-2">$\\overrightarrow{BC} = \\overrightarrow{BM} + \\overrightarrow{MN} + \\overrightarrow{NC}$</p>
+                        <p>• Cộng vế theo vế: $\\overrightarrow{AD} + \\overrightarrow{BC} = (\\overrightarrow{AM} + \\overrightarrow{BM}) + 2\\overrightarrow{MN} + (\\overrightarrow{ND} + \\overrightarrow{NC})$.</p>
+                        <p>• Vì $M, N$ là trung điểm của $AB, CD$ nên $\\overrightarrow{AM} + \\overrightarrow{BM} = \\vec{0}$ và $\\overrightarrow{ND} + \\overrightarrow{NC} = \\vec{0}$.</p>
+                        <p>• Suy ra: $\\overrightarrow{AD} + \\overrightarrow{BC} = 2\\overrightarrow{MN}$. <b>Chọn đáp án C.</b></p>
+                    `,
+                    mode: 'MID_QUAD',
+                    setup: () => {
+                        state.pts.A = { x: -4, y: -2, label: 'A', color: '#ef4444' };
+                        state.pts.B = { x: -2, y: 3, label: 'B', color: '#06b6d4' };
+                        state.pts.C = { x: 4, y: 2, label: 'C', color: '#10b981' };
+                        state.pts.D = { x: 3, y: -3, label: 'D', color: '#a855f7' };
+                    }
+                }
+            ],
+            CENT: [
+                {
+                    title: "Bài 1: Hệ thức trọng tâm G với điểm M bất kỳ",
+                    badge: "CHUYÊN ĐỀ 2 • TRỌNG TÂM TAM GIÁC",
+                    statement: "Cho tam giác $ABC$ có trọng tâm $G$ và điểm $M$ bất kỳ. Hệ thức nào sau đây đúng?",
+                    options: [
+                        "$\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = \\overrightarrow{MG}$",
+                        "$\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = 3\\overrightarrow{MG}$",
+                        "$\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = \\vec{0}$",
+                        "$\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = 3\\overrightarrow{MG}$"
+                    ],
+                    correct: 1,
+                    solution: `
+                        <p>• Vì $G$ là trọng tâm tam giác $ABC$ nên $\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\vec{0}$.</p>
+                        <p>• Chèn điểm $G$ vào từng véctơ $\\overrightarrow{MA}, \\overrightarrow{MB}, \\overrightarrow{MC}$:</p>
+                        <p class="pl-2 font-mono text-cyan-300">$\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = 3\\overrightarrow{MG} + (\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC})$</p>
+                        <p class="pl-2 font-mono text-emerald-300">$= 3\\overrightarrow{MG} + \\vec{0} = 3\\overrightarrow{MG}$.</p>
+                        <p>• <b>Đáp án đúng: B.</b></p>
+                    `,
+                    mode: 'CENT_POINT_M',
+                    setup: () => {
+                        state.pts.A = { x: -4, y: -1, label: 'A', color: '#ef4444' };
+                        state.pts.B = { x: 3, y: -2, label: 'B', color: '#06b6d4' };
+                        state.pts.C = { x: 1, y: 4, label: 'C', color: '#10b981' };
+                        state.pts.M = { x: -3, y: 3, label: 'M', color: '#f59e0b' };
+                    }
+                },
+                {
+                    title: "Bài 2: Tổng ba véctơ trung tuyến của tam giác",
+                    badge: "CHUYÊN ĐỀ 2 • VÉCTƠ TRUNG TUYẾN",
+                    statement: "Cho tam giác $ABC$ có $D, E, F$ lần lượt là trung điểm của các cạnh $BC, CA, AB$. Tổng ba véctơ trung tuyến $\\overrightarrow{AD} + \\overrightarrow{BE} + \\overrightarrow{CF}$ bằng:",
+                    options: [
+                        "$\\vec{0}$",
+                        "$3\\overrightarrow{AG}$",
+                        "$\\overrightarrow{AB} + \\overrightarrow{BC} + \\overrightarrow{CA}$",
+                        "$2\\overrightarrow{AD}$"
+                    ],
+                    correct: 0,
+                    solution: `
+                        <p>• Áp dụng tính chất trung điểm cho $D, E, F$:</p>
+                        <p class="pl-2">$\\overrightarrow{AD} = \\frac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AC})$</p>
+                        <p class="pl-2">$\\overrightarrow{BE} = \\frac{1}{2}(\\overrightarrow{BA} + \\overrightarrow{BC})$</p>
+                        <p class="pl-2">$\\overrightarrow{CF} = \\frac{1}{2}(\\overrightarrow{CA} + \\overrightarrow{CB})$</p>
+                        <p>• Cộng vế theo vế: $\\overrightarrow{AD} + \\overrightarrow{BE} + \\overrightarrow{CF} = \\frac{1}{2}[(\\overrightarrow{AB} + \\overrightarrow{BA}) + (\\overrightarrow{AC} + \\overrightarrow{CA}) + (\\overrightarrow{BC} + \\overrightarrow{CB})] = \\vec{0}$.</p>
+                        <p>• <b>Đáp án đúng: A.</b> (Quan sát 3 véctơ trung tuyến màu tím, xanh, đỏ trên hình luôn triệt tiêu nhau!)</p>
+                    `,
+                    mode: 'CENT_MEDIANS',
+                    setup: () => {
+                        state.pts.A = { x: -4, y: -2, label: 'A', color: '#ef4444' };
+                        state.pts.B = { x: 4, y: -2, label: 'B', color: '#06b6d4' };
+                        state.pts.C = { x: 0, y: 4, label: 'C', color: '#10b981' };
+                    }
+                }
+            ],
+            FORCE: [
+                {
+                    title: "Bài 1: Hợp lực hai lực tạo với nhau góc 60°",
+                    badge: "CHUYÊN ĐỀ 3 • HỢP LỰC VẬT LÝ",
+                    statement: "Hai lực $\\overrightarrow{F_1}, \\overrightarrow{F_2}$ cùng tác động vào chất điểm $O$ tạo với nhau góc $60^\\circ$. Biết $|\\overrightarrow{F_1}| = 30\\text{ N}$ và $|\\overrightarrow{F_2}| = 50\\text{ N}$. Độ lớn hợp lực $\\vec{F} = \\overrightarrow{F_1} + \\overrightarrow{F_2}$ bằng:",
+                    options: [
+                        "$80\\text{ N}$",
+                        "$70\\text{ N}$",
+                        "$40\\text{ N}$",
+                        "$20\\text{ N}$"
+                    ],
+                    correct: 1,
+                    solution: `
+                        <p>• Dựng hình bình hành $OACB$ với $\\overrightarrow{OA} = \\overrightarrow{F_1}, \\overrightarrow{OB} = \\overrightarrow{F_2}$ và $\\widehat{AOB} = 60^\\circ$.</p>
+                        <p>• Theo quy tắc hình bình hành: $\\vec{F} = \\overrightarrow{OA} + \\overrightarrow{OB} = \\overrightarrow{OC}$.</p>
+                        <p>• Trong tam giác $OAC$, ta có $\\widehat{OAC} = 180^\\circ - 60^\\circ = 120^\\circ$, $OA = 30, AC = OB = 50$.</p>
+                        <p>• Áp dụng định lý Côsin: $F^2 = F_1^2 + F_2^2 + 2F_1F_2\\cos 60^\\circ = 30^2 + 50^2 + 2\\cdot 30\\cdot 50\\cdot \\frac{1}{2} = 4900$.</p>
+                        <p>• Suy ra độ lớn hợp lực $F = \\sqrt{4900} = 70\\text{ N}$. <b>Chọn đáp án B.</b></p>
+                    `,
+                    mode: 'FORCE_SIM',
+                    setup: () => {
+                        state.f1 = 30;
+                        state.f2 = 50;
+                        state.angleDeg = 60;
+                        syncForceSliders();
+                    }
+                },
+                {
+                    title: "Bài 2: Hợp lực hai lực vuông góc (60 N và 80 N)",
+                    badge: "CHUYÊN ĐỀ 3 • LỰC VUÔNG GÓC",
+                    statement: "Một vật chịu tác dụng của hai lực $\\overrightarrow{F_1}$ và $\\overrightarrow{F_2}$ vuông góc với nhau có độ lớn lần lượt là $60\\text{ N}$ và $80\\text{ N}$. Độ lớn của hợp lực $\\vec{F}$ là:",
+                    options: [
+                        "$140\\text{ N}$",
+                        "$20\\text{ N}$",
+                        "$100\\text{ N}$",
+                        "$50\\text{ N}$"
+                    ],
+                    correct: 2,
+                    solution: `
+                        <p>• Vì hai lực $\\overrightarrow{F_1} \\perp \\overrightarrow{F_2}$ nên hình bình hành tạo bởi hai véctơ lực là <b>hình chữ nhật</b>.</p>
+                        <p>• Độ lớn hợp lực chính là độ dài đường chéo hình chữ nhật:</p>
+                        <p class="pl-2 font-mono text-amber-300">$|\\vec{F}| = \\sqrt{F_1^2 + F_2^2} = \\sqrt{60^2 + 80^2} = \\sqrt{3600 + 6400} = \\sqrt{10000} = 100\\text{ N}$.</p>
+                        <p>• <b>Đáp án đúng: C.</b> (Bạn có thể kéo thanh trượt lực để thử nghiệm thêm nhiều trường hợp!)</p>
+                    `,
+                    mode: 'FORCE_SIM',
+                    setup: () => {
+                        state.f1 = 60;
+                        state.f2 = 80;
+                        state.angleDeg = 90;
+                        syncForceSliders();
+                    }
+                }
+            ],
+            DECOMP: [
+                {
+                    title: "Bài 1: Phân tích véctơ theo hai véctơ không cùng phương",
+                    badge: "CHUYÊN ĐỀ 4 • PHÂN TÍCH VÉCTƠ",
+                    statement: "Cho tam giác $ABC$. Gọi $M$ là điểm trên cạnh $BC$ sao cho $MB = 2MC$. Hãy biểu diễn véctơ $\\overrightarrow{AM}$ theo hai véctơ $\\overrightarrow{AB}$ và $\\overrightarrow{AC}$:",
+                    options: [
+                        "$\\overrightarrow{AM} = \\frac{2}{3}\\overrightarrow{AB} + \\frac{1}{3}\\overrightarrow{AC}$",
+                        "$\\overrightarrow{AM} = \\frac{1}{3}\\overrightarrow{AB} + \\frac{2}{3}\\overrightarrow{AC}$",
+                        "$\\overrightarrow{AM} = \\frac{1}{2}\\overrightarrow{AB} + \\frac{1}{2}\\overrightarrow{AC}$",
+                        "$\\overrightarrow{AM} = \\frac{2}{3}\\overrightarrow{AB} - \\frac{1}{3}\\overrightarrow{AC}$"
+                    ],
+                    correct: 1,
+                    solution: `
+                        <p>• Vì $M$ nằm trên cạnh $BC$ và $MB = 2MC$ nên $\\overrightarrow{BM} = \\frac{2}{3}\\overrightarrow{BC}$.</p>
+                        <p>• Áp dụng quy tắc 3 điểm và quy tắc hiệu:</p>
+                        <p class="pl-2 font-mono text-cyan-300">$\\overrightarrow{AM} = \\overrightarrow{AB} + \\overrightarrow{BM} = \\overrightarrow{AB} + \\frac{2}{3}\\overrightarrow{BC}$</p>
+                        <p class="pl-2 font-mono text-emerald-300">$= \\overrightarrow{AB} + \\frac{2}{3}(\\overrightarrow{AC} - \\overrightarrow{AB}) = \\frac{1}{3}\\overrightarrow{AB} + \\frac{2}{3}\\overrightarrow{AC}$.</p>
+                        <p>• <b>Đáp án đúng: B.</b></p>
+                    `,
+                    mode: 'DECOMP_RATIO',
+                    setup: () => {
+                        state.pts.A = { x: -4, y: -2, label: 'A', color: '#ef4444' };
+                        state.pts.B = { x: 4, y: -2, label: 'B', color: '#06b6d4' };
+                        state.pts.C = { x: -1, y: 4, label: 'C', color: '#10b981' };
+                    }
+                },
+                {
+                    title: "Bài 2: Điều kiện ba điểm thẳng hàng qua véctơ",
+                    badge: "CHUYÊN ĐỀ 4 • CHỨNG MINH THẲNG HÀNG",
+                    statement: "Cho tam giác $ABC$ có trung tuyến $AM$, $I$ là trung điểm $AM$. Điểm $K$ trên cạnh $AC$ thỏa mãn $AC = 3AK$. Khẳng định nào sau đây đúng về ba điểm $B, I, K$?",
+                    options: [
+                        "$\\overrightarrow{BI} = \\frac{3}{4}\\overrightarrow{BK}$ nên $B, I, K$ thẳng hàng",
+                        "$\\overrightarrow{BK} = \\frac{3}{4}\\overrightarrow{BI}$ nên $B, I, K$ thẳng hàng",
+                        "$\\overrightarrow{BI} = 2\\overrightarrow{IK}$ nên $B, I, K$ thẳng hàng",
+                        "Ba điểm $B, I, K$ tạo thành một tam giác"
+                    ],
+                    correct: 0,
+                    solution: `
+                        <p>• Phân tích $\\overrightarrow{BI}$ và $\\overrightarrow{BK}$ theo $\\overrightarrow{AB}$ và $\\overrightarrow{AC}$:</p>
+                        <p class="pl-2">$\\overrightarrow{BI} = \\overrightarrow{AI} - \\overrightarrow{AB} = \\frac{1}{2}\\overrightarrow{AM} - \\overrightarrow{AB} = \\frac{1}{4}(\\overrightarrow{AB} + \\overrightarrow{AC}) - \\overrightarrow{AB} = -\\frac{3}{4}\\overrightarrow{AB} + \\frac{1}{4}\\overrightarrow{AC}$.</p>
+                        <p class="pl-2">$\\overrightarrow{BK} = \\overrightarrow{AK} - \\overrightarrow{AB} = \\frac{1}{3}\\overrightarrow{AC} - \\overrightarrow{AB} = -\\overrightarrow{AB} + \\frac{1}{3}\\overrightarrow{AC}$.</p>
+                        <p>• Ta thấy: $\\overrightarrow{BI} = \\frac{3}{4}\\left(-\\overrightarrow{AB} + \\frac{1}{3}\\overrightarrow{AC}\\right) = \\frac{3}{4}\\overrightarrow{BK}$. Vậy $B, I, K$ thẳng hàng. <b>Chọn A.</b></p>
+                    `,
+                    mode: 'DECOMP_COLLINEAR',
+                    setup: () => {
+                        state.pts.A = { x: -4, y: 3, label: 'A', color: '#ef4444' };
+                        state.pts.B = { x: -2, y: -3, label: 'B', color: '#06b6d4' };
+                        state.pts.C = { x: 5, y: 1, label: 'C', color: '#10b981' };
+                    }
+                }
+            ]
+        };
+
+        // Math Rendering Helper
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function mathToScreen(mx, my) {
+            const cx = canvas.clientWidth / 2 + view.offsetX;
+            const cy = canvas.clientHeight / 2 + view.offsetY;
+            return { x: cx + mx * view.scale, y: cy - my * view.scale };
+        }
+
+        function screenToMath(sx, sy) {
+            const cx = canvas.clientWidth / 2 + view.offsetX;
+            const cy = canvas.clientHeight / 2 + view.offsetY;
+            return { x: (sx - cx) / view.scale, y: (cy - sy) / view.scale };
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawGridAndAxes() {
+            if (!state.showGrid) return;
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY;
+            const step = view.scale;
+
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.65)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = cx % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = cy % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.5)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+            ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+            ctx.stroke();
+        }
+
+        function drawVectorArrow(p1, p2, color, options = {}) {
+            const { width = 3.2, dashed = false, label = '', labelOffset = { x: 0, y: -14 }, glow = false } = options;
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(15, len * 0.35);
+            const headAngle = Math.PI / 7;
+
+            ctx.save();
+            if (glow) {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 12;
+            }
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            if (dashed) ctx.setLineDash([6, 5]);
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x - Math.cos(angle) * (headLen * 0.75), p2.y - Math.sin(angle) * (headLen * 0.75));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(p2.x, p2.y);
+            ctx.lineTo(p2.x - headLen * Math.cos(angle - headAngle), p2.y - headLen * Math.sin(angle - headAngle));
+            ctx.lineTo(p2.x - headLen * Math.cos(angle + headAngle), p2.y - headLen * Math.sin(angle + headAngle));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            if (label) {
+                const midX = (p1.x + p2.x) / 2 + labelOffset.x;
+                const midY = (p1.y + p2.y) / 2 + labelOffset.y;
+                drawPillLabel(midX, midY, label, 'rgba(15, 23, 42, 0.92)', color, color);
+            }
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 11.5px Inter';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 14;
+            const boxH = 21;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        function drawPointHandle(ptObj, isDraggable = true, isActive = false) {
+            const s = mathToScreen(ptObj.x, ptObj.y);
+            ctx.save();
+            if (isDraggable) {
+                ctx.fillStyle = ptObj.color;
+                ctx.globalAlpha = isActive ? 0.35 : 0.18;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, isActive ? 19 : 14, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = ptObj.color;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, isDraggable ? 6.5 : 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '800 13.5px Inter';
+            ctx.shadowColor = 'rgba(0,0,0,0.9)';
+            ctx.shadowBlur = 4;
+            ctx.fillText(ptObj.label, s.x + 10, s.y - 9);
+            ctx.restore();
+        }
+
+        function drawSegment(p1, p2, color = 'rgba(148, 163, 184, 0.5)', dashed = false) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.8;
+            if (dashed) ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Main Interactive Canvas Renderer
+        function draw() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+            drawGridAndAxes();
+
+            const prob = problemBank[state.topic][state.probIndex];
+            const { A, B, C, D, M } = state.pts;
+            const sA = mathToScreen(A.x, A.y);
+            const sB = mathToScreen(B.x, B.y);
+            const sC = mathToScreen(C.x, C.y);
+            const sD = mathToScreen(D.x, D.y);
+            const sM = mathToScreen(M.x, M.y);
+
+            const v1 = document.getElementById('live-verify-1');
+            const v2 = document.getElementById('live-verify-2');
+            const pill = document.getElementById('canvas-live-pill');
+
+            if (prob.mode === 'MID_POINT_M') {
+                // Midpoint I of AB
+                const I = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, label: 'I', color: '#10b981' };
+                const sI = mathToScreen(I.x, I.y);
+
+                // Sum endpoint S such that MS = MA + MB = 2MI
+                const S = { x: M.x + 2 * (I.x - M.x), y: M.y + 2 * (I.y - M.y) };
+                const sS = mathToScreen(S.x, S.y);
+
+                drawSegment(sA, sB, 'rgba(148, 163, 184, 0.7)');
+                drawSegment(sA, sS, 'rgba(148, 163, 184, 0.4)', true);
+                drawSegment(sB, sS, 'rgba(148, 163, 184, 0.4)', true);
+
+                drawVectorArrow(sM, sA, '#ef4444', { label: 'MA', labelOffset: { x: -16, y: 0 } });
+                drawVectorArrow(sM, sB, '#06b6d4', { label: 'MB', labelOffset: { x: 18, y: 0 } });
+                drawVectorArrow(sM, sS, '#f59e0b', { width: 4.5, label: 'MA + MB = 2MI', labelOffset: { x: 0, y: -18 }, glow: true });
+                drawVectorArrow(sM, sI, '#10b981', { width: 3.5, label: 'MI', labelOffset: { x: -16, y: 12 } });
+
+                drawPointHandle(A, true, view.draggingPoint === 'A');
+                drawPointHandle(B, true, view.draggingPoint === 'B');
+                drawPointHandle(M, true, view.draggingPoint === 'M');
+                drawPointHandle(I, false);
+
+                const lenMI = Math.hypot(I.x - M.x, I.y - M.y).toFixed(2);
+                const lenSum = Math.hypot(S.x - M.x, S.y - M.y).toFixed(2);
+                renderMixedMath(`• Trung điểm $I(${I.x.toFixed(1)}, ${I.y.toFixed(1)})$: $|\\overrightarrow{MI}| = ${lenMI}$`, 'live-verify-1');
+                renderMixedMath(`• Độ dài tổng $|\\overrightarrow{MA} + \\overrightarrow{MB}| = ${lenSum} = 2 \\times ${lenMI} = 2|\\overrightarrow{MI}|$`, 'live-verify-2');
+                pill.innerText = `Trung điểm I: |MA + MB| = ${lenSum} = 2|MI|`;
+            }
+            else if (prob.mode === 'MID_QUAD') {
+                // Quadrilateral ABCD, M mid AB, N mid CD
+                const midM = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, label: 'M', color: '#f59e0b' };
+                const midN = { x: (C.x + D.x) / 2, y: (C.y + D.y) / 2, label: 'N', color: '#f59e0b' };
+                const sMidM = mathToScreen(midM.x, midM.y);
+                const sMidN = mathToScreen(midN.x, midN.y);
+
+                drawSegment(sA, sB, 'rgba(148, 163, 184, 0.6)');
+                drawSegment(sC, sD, 'rgba(148, 163, 184, 0.6)');
+
+                drawVectorArrow(sA, sD, '#ef4444', { label: 'AD', labelOffset: { x: 0, y: 16 } });
+                drawVectorArrow(sB, sC, '#06b6d4', { label: 'BC', labelOffset: { x: 0, y: -16 } });
+                drawVectorArrow(sMidM, sMidN, '#f59e0b', { width: 4.5, label: 'MN (AD + BC = 2MN)', labelOffset: { x: 0, y: -16 }, glow: true });
+
+                drawPointHandle(A, true, view.draggingPoint === 'A');
+                drawPointHandle(B, true, view.draggingPoint === 'B');
+                drawPointHandle(C, true, view.draggingPoint === 'C');
+                drawPointHandle(D, true, view.draggingPoint === 'D');
+                drawPointHandle(midM, false);
+                drawPointHandle(midN, false);
+
+                const lenMN = Math.hypot(midN.x - midM.x, midN.y - midM.y).toFixed(2);
+                const sumX = (D.x - A.x) + (C.x - B.x);
+                const sumY = (D.y - A.y) + (C.y - B.y);
+                const lenSum = Math.hypot(sumX, sumY).toFixed(2);
+                renderMixedMath(`• Độ dài đoạn nối trung điểm $|\\overrightarrow{MN}| = ${lenMN}$`, 'live-verify-1');
+                renderMixedMath(`• Độ dài $|\\overrightarrow{AD} + \\overrightarrow{BC}| = ${lenSum} = 2|\\overrightarrow{MN}|$`, 'live-verify-2');
+                pill.innerText = `Tứ giác ABCD: |AD + BC| = ${lenSum} = 2|MN|`;
+            }
+            else if (prob.mode === 'CENT_POINT_M') {
+                // Centroid G of ABC
+                const G = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3, label: 'G', color: '#f59e0b' };
+                const sG = mathToScreen(G.x, G.y);
+
+                // Triangle ABC
+                drawSegment(sA, sB, 'rgba(148, 163, 184, 0.5)');
+                drawSegment(sB, sC, 'rgba(148, 163, 184, 0.5)');
+                drawSegment(sC, sA, 'rgba(148, 163, 184, 0.5)');
+
+                drawVectorArrow(sM, sA, '#ef4444', { label: 'MA', labelOffset: { x: -16, y: 0 } });
+                drawVectorArrow(sM, sB, '#06b6d4', { label: 'MB', labelOffset: { x: 0, y: 16 } });
+                drawVectorArrow(sM, sC, '#10b981', { label: 'MC', labelOffset: { x: 0, y: -14 } });
+                drawVectorArrow(sM, sG, '#f59e0b', { width: 4.5, label: 'MG (Tổng = 3MG)', labelOffset: { x: 20, y: -16 }, glow: true });
+
+                drawPointHandle(A, true, view.draggingPoint === 'A');
+                drawPointHandle(B, true, view.draggingPoint === 'B');
+                drawPointHandle(C, true, view.draggingPoint === 'C');
+                drawPointHandle(M, true, view.draggingPoint === 'M');
+                drawPointHandle(G, false);
+
+                const lenMG = Math.hypot(G.x - M.x, G.y - M.y).toFixed(2);
+                const sumX = (A.x - M.x) + (B.x - M.x) + (C.x - M.x);
+                const sumY = (A.y - M.y) + (B.y - M.y) + (C.y - M.y);
+                const lenSum = Math.hypot(sumX, sumY).toFixed(2);
+                renderMixedMath(`• Trọng tâm $G(${G.x.toFixed(1)}, ${G.y.toFixed(1)})$: $|\\overrightarrow{MG}| = ${lenMG}$`, 'live-verify-1');
+                renderMixedMath(`• Độ dài $|\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC}| = ${lenSum} = 3|\\overrightarrow{MG}|$`, 'live-verify-2');
+                pill.innerText = `Trọng tâm G: |MA + MB + MC| = ${lenSum} = 3|MG|`;
+            }
+            else if (prob.mode === 'CENT_MEDIANS') {
+                // Medians AD, BE, CF
+                const Dpt = { x: (B.x + C.x) / 2, y: (B.y + C.y) / 2, label: 'D', color: '#94a3b8' };
+                const Ept = { x: (A.x + C.x) / 2, y: (A.y + C.y) / 2, label: 'E', color: '#94a3b8' };
+                const Fpt = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, label: 'F', color: '#94a3b8' };
+                const Gpt = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3, label: 'G', color: '#f59e0b' };
+
+                const sDpt = mathToScreen(Dpt.x, Dpt.y);
+                const sEpt = mathToScreen(Ept.x, Ept.y);
+                const sFpt = mathToScreen(Fpt.x, Fpt.y);
+                const sGpt = mathToScreen(Gpt.x, Gpt.y);
+
+                drawSegment(sA, sB, 'rgba(148, 163, 184, 0.55)');
+                drawSegment(sB, sC, 'rgba(148, 163, 184, 0.55)');
+                drawSegment(sC, sA, 'rgba(148, 163, 184, 0.55)');
+
+                drawVectorArrow(sA, sDpt, '#ef4444', { label: 'AD', labelOffset: { x: -16, y: -10 } });
+                drawVectorArrow(sB, sEpt, '#06b6d4', { label: 'BE', labelOffset: { x: 18, y: -10 } });
+                drawVectorArrow(sC, sFpt, '#10b981', { label: 'CF', labelOffset: { x: -16, y: 12 } });
+
+                drawPointHandle(A, true, view.draggingPoint === 'A');
+                drawPointHandle(B, true, view.draggingPoint === 'B');
+                drawPointHandle(C, true, view.draggingPoint === 'C');
+                drawPointHandle(Dpt, false);
+                drawPointHandle(Ept, false);
+                drawPointHandle(Fpt, false);
+                drawPointHandle(Gpt, false);
+
+                renderMixedMath(`• Ba đường trung tuyến đồng quy tại trọng tâm $G(${Gpt.x.toFixed(1)}, ${Gpt.y.toFixed(1)})$`, 'live-verify-1');
+                renderMixedMath(`• Tổng ba véctơ trung tuyến: $\\overrightarrow{AD} + \\overrightarrow{BE} + \\overrightarrow{CF} = (0.00; 0.00) = \\vec{0}$`, 'live-verify-2');
+                pill.innerText = `Tổng 3 véctơ trung tuyến: AD + BE + CF = 0`;
+            }
+            else if (prob.mode === 'FORCE_SIM') {
+                // Resultant Force Simulator at Origin O(-3, -2)
+                const O = { x: -2.5, y: -2, label: 'O', color: '#ffffff' };
+                const scaleF = 0.085; // 10N = 0.85 grid units
+                const rad = (state.angleDeg * Math.PI) / 180;
+
+                const F1End = { x: O.x + state.f1 * scaleF, y: O.y };
+                const F2End = { x: O.x + state.f2 * scaleF * Math.cos(rad), y: O.y + state.f2 * scaleF * Math.sin(rad) };
+                const FResEnd = { x: F1End.x + (F2End.x - O.x), y: F1End.y + (F2End.y - O.y) };
+
+                const sO = mathToScreen(O.x, O.y);
+                const sF1 = mathToScreen(F1End.x, F1End.y);
+                const sF2 = mathToScreen(F2End.x, F2End.y);
+                const sFRes = mathToScreen(FResEnd.x, FResEnd.y);
+
+                // Parallelogram fill
+                ctx.save();
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+                ctx.beginPath();
+                ctx.moveTo(sO.x, sO.y);
+                ctx.lineTo(sF1.x, sF1.y);
+                ctx.lineTo(sFRes.x, sFRes.y);
+                ctx.lineTo(sF2.x, sF2.y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                drawSegment(sF1, sFRes, 'rgba(148, 163, 184, 0.65)', true);
+                drawSegment(sF2, sFRes, 'rgba(148, 163, 184, 0.65)', true);
+
+                // Angle Arc
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(sO.x, sO.y, 34, -rad, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 11px Inter';
+                ctx.fillText(`${state.angleDeg}°`, sO.x + 38, sO.y - 10);
+                ctx.restore();
+
+                const resMag = Math.sqrt(state.f1 * state.f1 + state.f2 * state.f2 + 2 * state.f1 * state.f2 * Math.cos(rad));
+
+                drawVectorArrow(sO, sF1, '#06b6d4', { width: 3.8, label: `F₁ = ${state.f1} N`, labelOffset: { x: 0, y: 18 } });
+                drawVectorArrow(sO, sF2, '#10b981', { width: 3.8, label: `F₂ = ${state.f2} N`, labelOffset: { x: -28, y: -10 } });
+                drawVectorArrow(sO, sFRes, '#f59e0b', { width: 4.8, label: `Hợp lực F = ${resMag.toFixed(1)} N`, labelOffset: { x: 18, y: -18 }, glow: true });
+
+                drawPointHandle(O, false);
+
+                renderMixedMath(`• Công thức hợp lực: $|\\vec{F}| = \\sqrt{F_1^2 + F_2^2 + 2F_1F_2\\cos\\alpha}$`, 'live-verify-1');
+                renderMixedMath(`• Kết quả tính toán: $|\\vec{F}| = \\sqrt{${state.f1}^2 + ${state.f2}^2 + 2\\cdot${state.f1}\\cdot${state.f2}\\cos ${state.angleDeg}^\\circ} = ${resMag.toFixed(2)}\\text{ N}$`, 'live-verify-2');
+                pill.innerText = `Hợp lực: F₁ = ${state.f1}N, F₂ = ${state.f2}N, góc ${state.angleDeg}° ⇒ F = ${resMag.toFixed(1)}N`;
+            }
+            else if (prob.mode === 'DECOMP_RATIO') {
+                // M on BC such that MB = 2MC => M = (B + 2C)/3
+                const Mpt = { x: (B.x + 2 * C.x) / 3, y: (B.y + 2 * C.y) / 3, label: 'M', color: '#f59e0b' };
+                const sMpt = mathToScreen(Mpt.x, Mpt.y);
+
+                drawSegment(sB, sC, 'rgba(148, 163, 184, 0.65)');
+                drawVectorArrow(sA, sB, '#06b6d4', { label: 'AB', labelOffset: { x: 0, y: 16 } });
+                drawVectorArrow(sA, sC, '#10b981', { label: 'AC', labelOffset: { x: -20, y: 0 } });
+                drawVectorArrow(sA, sMpt, '#f59e0b', { width: 4.5, label: 'AM = 1/3 AB + 2/3 AC', labelOffset: { x: 25, y: -12 }, glow: true });
+
+                drawPointHandle(A, true, view.draggingPoint === 'A');
+                drawPointHandle(B, true, view.draggingPoint === 'B');
+                drawPointHandle(C, true, view.draggingPoint === 'C');
+                drawPointHandle(Mpt, false);
+
+                renderMixedMath(`• Tỉ số chia đoạn: $MB = 2MC \\implies \\overrightarrow{BM} = \\frac{2}{3}\\overrightarrow{BC}$`, 'live-verify-1');
+                renderMixedMath(`• Phân tích chuẩn: $\\overrightarrow{AM} = \\frac{1}{3}\\overrightarrow{AB} + \\frac{2}{3}\\overrightarrow{AC}$`, 'live-verify-2');
+                pill.innerText = `Chia đoạn MB = 2MC ⇒ AM = 1/3 AB + 2/3 AC`;
+            }
+            else if (prob.mode === 'DECOMP_COLLINEAR') {
+                // M mid BC, I mid AM, K on AC with AC = 3AK => K = A + (C - A)/3
+                const Mpt = { x: (B.x + C.x) / 2, y: (B.y + C.y) / 2, label: 'M', color: '#94a3b8' };
+                const Ipt = { x: (A.x + Mpt.x) / 2, y: (A.y + Mpt.y) / 2, label: 'I', color: '#f59e0b' };
+                const Kpt = { x: A.x + (C.x - A.x) / 3, y: A.y + (C.y - A.y) / 3, label: 'K', color: '#a855f7' };
+
+                const sMpt = mathToScreen(Mpt.x, Mpt.y);
+                const sIpt = mathToScreen(Ipt.x, Ipt.y);
+                const sKpt = mathToScreen(Kpt.x, Kpt.y);
+
+                drawSegment(sA, sB, 'rgba(148, 163, 184, 0.5)');
+                drawSegment(sB, sC, 'rgba(148, 163, 184, 0.5)');
+                drawSegment(sC, sA, 'rgba(148, 163, 184, 0.5)');
+                drawSegment(sA, sMpt, 'rgba(148, 163, 184, 0.5)', true);
+
+                // Collinear line B - I - K
+                drawVectorArrow(sB, sKpt, '#a855f7', { width: 3.5, label: 'BK', labelOffset: { x: 18, y: 12 }, glow: true });
+                drawVectorArrow(sB, sIpt, '#f59e0b', { width: 4.5, label: 'BI = 3/4 BK', labelOffset: { x: -24, y: -12 }, glow: true });
+
+                drawPointHandle(A, true, view.draggingPoint === 'A');
+                drawPointHandle(B, true, view.draggingPoint === 'B');
+                drawPointHandle(C, true, view.draggingPoint === 'C');
+                drawPointHandle(Mpt, false);
+                drawPointHandle(Ipt, false);
+                drawPointHandle(Kpt, false);
+
+                const lenBI = Math.hypot(Ipt.x - B.x, Ipt.y - B.y).toFixed(2);
+                const lenBK = Math.hypot(Kpt.x - B.x, Kpt.y - B.y).toFixed(2);
+                renderMixedMath(`• Ba điểm $B, I, K$ luôn thẳng hàng dù kéo các đỉnh $A, B, C$`, 'live-verify-1');
+                renderMixedMath(`• Tỉ lệ độ dài: $|\\overrightarrow{BI}| = ${lenBI} = \\frac{3}{4} \\times ${lenBK} = \\frac{3}{4}|\\overrightarrow{BK}|$`, 'live-verify-2');
+                pill.innerText = `Thẳng hàng: BI = 3/4 BK (${lenBI} / ${lenBK} = 0.75)`;
+            }
+        }
+
+        function syncForceSliders() {
+            document.getElementById('slider-f1').value = state.f1;
+            document.getElementById('val-f1').innerText = `${state.f1} N`;
+            document.getElementById('slider-f2').value = state.f2;
+            document.getElementById('val-f2').innerText = `${state.f2} N`;
+            document.getElementById('slider-angle').value = state.angleDeg;
+            document.getElementById('val-angle').innerText = `${state.angleDeg}°`;
+            document.getElementById('force-angle-badge').innerText = `α = ${state.angleDeg}°`;
+        }
+
+        function renderProblemList() {
+            const container = document.getElementById('preset-container');
+            container.innerHTML = '';
+            const list = problemBank[state.topic] || [];
+
+            list.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                const isActive = idx === state.probIndex;
+                btn.className = `p-2 rounded-lg border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800 ring-1 ring-amber-400/50 text-white'
+                        : 'border-slate-800 bg-slate-950/60 hover:bg-slate-800 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <span class="font-semibold text-[11.5px]">${item.title}</span>
+                    <i class="fa-solid fa-chevron-right text-[9px] text-amber-400 ml-1 shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+            });
+
+            const forceBox = document.getElementById('force-control-box');
+            if (state.topic === 'FORCE') forceBox.classList.remove('hidden');
+            else forceBox.classList.add('hidden');
+        }
+
+        function loadProblem(idx) {
+            state.probIndex = idx;
+            state.showSolution = false;
+            state.selectedOption = null;
+
+            const prob = problemBank[state.topic][idx];
+            if (prob.setup) prob.setup();
+
+            document.getElementById('prob-badge').innerText = prob.badge;
+            renderMixedMath(prob.statement, 'problem-statement');
+
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Render Quiz Options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            prob.options.forEach((optText, oIdx) => {
+                const optBtn = document.createElement('button');
+                optBtn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                optBtn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-lbl-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                optBtn.addEventListener('click', () => handleAnswerSelect(oIdx));
+                optContainer.appendChild(optBtn);
+                renderMixedMath(optText, `quiz-opt-lbl-${oIdx}`);
+            });
+
+            renderMixedMath(prob.solution, 'solution-content');
+            renderProblemList();
+            draw();
+        }
+
+        function handleAnswerSelect(selectedIdx) {
+            const prob = problemBank[state.topic][state.probIndex];
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            const feedback = document.getElementById('quiz-feedback');
+
+            buttons.forEach((btn, idx) => {
+                btn.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                if (idx === prob.correct) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                } else if (idx === selectedIdx && selectedIdx !== prob.correct) {
+                    btn.classList.add('border-rose-500', 'bg-rose-950/50');
+                }
+            });
+
+            if (selectedIdx === prob.correct) {
+                feedback.className = 'text-[10.5px] font-bold text-emerald-400';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+            } else {
+                feedback.className = 'text-[10.5px] font-bold text-rose-400';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+            }
+
+            // Automatically reveal solution when answered
+            state.showSolution = true;
+            document.getElementById('solution-box').classList.remove('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+        }
+
+        // Pointer Dragging Logic
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function findHitPoint(px, py) {
+            if (state.topic === 'FORCE') return null;
+            const prob = problemBank[state.topic][state.probIndex];
+            let allowedKeys = ['A', 'B', 'C'];
+            if (prob.mode === 'MID_POINT_M') allowedKeys = ['A', 'B', 'M'];
+            else if (prob.mode === 'MID_QUAD') allowedKeys = ['A', 'B', 'C', 'D'];
+            else if (prob.mode === 'CENT_POINT_M') allowedKeys = ['A', 'B', 'C', 'M'];
+
+            for (const key of allowedKeys) {
+                const pt = state.pts[key];
+                const s = mathToScreen(pt.x, pt.y);
+                if (Math.hypot(px - s.x, py - s.y) <= 25) return key;
+            }
+            return null;
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', (e) => {
+                const pos = getPointerPos(e);
+                const hit = findHitPoint(pos.x, pos.y);
+                if (hit) { view.draggingPoint = hit; canvas.style.cursor = 'grabbing'; }
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+                draw();
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                const pos = getPointerPos(e);
+                if (view.draggingPoint) {
+                    const m = screenToMath(pos.x, pos.y);
+                    state.pts[view.draggingPoint].x = state.snapToGrid ? Math.round(m.x * 2) / 2 : m.x;
+                    state.pts[view.draggingPoint].y = state.snapToGrid ? Math.round(m.y * 2) / 2 : m.y;
+                    draw();
+                } else if (view.isPanning) {
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                } else {
+                    canvas.style.cursor = findHitPoint(pos.x, pos.y) ? 'pointer' : 'grab';
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                view.draggingPoint = null;
+                view.isPanning = false;
+                canvas.style.cursor = 'grab';
+                draw();
+            });
+
+            canvas.addEventListener('touchstart', (e) => {
+                const pos = getPointerPos(e);
+                const hit = findHitPoint(pos.x, pos.y);
+                if (hit) view.draggingPoint = hit;
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+                draw();
+            }, { passive: false });
+
+            window.addEventListener('touchmove', (e) => {
+                if (view.draggingPoint || view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    if (view.draggingPoint) {
+                        const m = screenToMath(pos.x, pos.y);
+                        state.pts[view.draggingPoint].x = state.snapToGrid ? Math.round(m.x * 2) / 2 : m.x;
+                        state.pts[view.draggingPoint].y = state.snapToGrid ? Math.round(m.y * 2) / 2 : m.y;
+                    } else {
+                        view.offsetX = pos.x - view.panStartX;
+                        view.offsetY = pos.y - view.panStartY;
+                    }
+                    draw();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.draggingPoint = null; view.isPanning = false; draw(); });
+
+            // Topic Buttons
+            const topicMap = { 'mod-mid': 'MID', 'mod-cent': 'CENT', 'mod-force': 'FORCE', 'mod-decomp': 'DECOMP' };
+            Object.keys(topicMap).forEach(id => {
+                document.getElementById(id).addEventListener('click', () => {
+                    document.querySelectorAll('.mod-btn').forEach(b => {
+                        b.classList.remove('active', 'border-cyan-500/50', 'bg-cyan-950/40');
+                        b.classList.add('border-slate-800', 'bg-slate-800/40');
+                    });
+                    const el = document.getElementById(id);
+                    el.classList.add('active', 'border-cyan-500/50', 'bg-cyan-950/40');
+                    el.classList.remove('border-slate-800', 'bg-slate-800/40');
+                    state.topic = topicMap[id];
+                    loadProblem(0);
+                });
+            });
+
+            // Solution Toggle
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                state.showSolution = !state.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (state.showSolution) {
+                    box.classList.remove('hidden');
+                    txt.innerText = 'Ẩn lời giải chi tiết';
+                } else {
+                    box.classList.add('hidden');
+                    txt.innerText = 'Xem lời giải chi tiết từng bước';
+                }
+            });
+
+            // Force Sliders
+            document.getElementById('slider-f1').addEventListener('input', (e) => {
+                state.f1 = parseInt(e.target.value);
+                syncForceSliders();
+                draw();
+            });
+            document.getElementById('slider-f2').addEventListener('input', (e) => {
+                state.f2 = parseInt(e.target.value);
+                syncForceSliders();
+                draw();
+            });
+            document.getElementById('slider-angle').addEventListener('input', (e) => {
+                state.angleDeg = parseInt(e.target.value);
+                syncForceSliders();
+                draw();
+            });
+
+            // Reset & Utilities
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(state.probIndex));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 0; draw(); });
+            document.getElementById('toggle-grid').addEventListener('change', (e) => { state.showGrid = e.target.checked; draw(); });
+            document.getElementById('toggle-snap').addEventListener('change', (e) => { state.snapToGrid = e.target.checked; });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        window.onload = function () {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
