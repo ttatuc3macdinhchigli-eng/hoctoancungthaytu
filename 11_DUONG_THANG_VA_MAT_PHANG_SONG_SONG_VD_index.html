@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Ôn Tập 3D Đường Thẳng Song Song Mặt Phẳng (Toán 11 KNTT)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #070b14;
+            margin: 0;
+            padding: 0;
+        }
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.85);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.85);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        /* 3D Label Overlays */
+        .label-3d {
+            position: absolute;
+            pointer-events: none;
+            transition: opacity 0.12s ease-out;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            font-weight: 700;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.95);
+            z-index: 10;
+        }
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .katex {
+            font-size: 0.98em;
+        }
+        #canvas-container canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-3d" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-cube mr-1"></i> Mô phỏng 3D
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-book-open mr-1"></i> Đề & Lời giải
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 3D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[450px] lg:w-[490px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center justify-between gap-3 border border-sky-500/30 shadow-lg shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                        <i class="fa-solid fa-shapes"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                            ĐƯỜNG THẲNG & MẶT PHẲNG SONG SONG
+                        </h1>
+                        <p class="text-[11px] text-sky-400 font-medium mt-0.5">
+                            Toán 11 (Kết nối tri thức) • Bài tập & Mô phỏng 3D
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-slate-950/80 px-2.5 py-1.5 rounded-lg border border-amber-500/40 text-center shrink-0">
+                    <div class="text-[10px] text-slate-400">Trạng thái</div>
+                    <div id="status-badge" class="font-mono font-extrabold text-[11px] text-amber-400">Chưa giải</div>
+                </div>
+            </div>
+
+            <!-- SECTION 1: ĐIỀU KHIỂN TRỰC QUAN 3D -->
+            <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-2.5 shrink-0">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                        <i class="fa-solid fa-sliders text-sky-400 mr-1"></i> Tương tác mô hình 3D
+                    </span>
+                    <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="toggle-autorotate" class="w-3.5 h-3.5 accent-sky-400 rounded">
+                        <span>Tự động xoay</span>
+                    </label>
+                </div>
+
+                <!-- Interactive Ratio Slider k = AM/AD -->
+                <div class="space-y-1">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-300">Tỉ số vị trí $k = \frac{AM}{AD}$:</span>
+                        <span id="slider-val" class="font-mono font-bold text-emerald-400">1/3 ≈ 0.33 (Song song!)</span>
+                    </div>
+                    <input type="range" id="slider-param" min="0.15" max="0.65" step="0.01" value="0.3333"
+                           class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-400">
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 pt-0.5">
+                        <span>Kéo thay đổi $M$ trên $AD$ để kiểm chứng Thalès đảo</span>
+                        <button id="btn-snap-third" class="px-2 py-0.5 rounded bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 font-semibold transition">
+                            Đặt $k = \frac{1}{3}$
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step Highlight Pills -->
+                <div class="grid grid-cols-4 gap-1 text-[11px] font-bold pt-0.5">
+                    <button data-step="0" class="step-btn py-1.5 px-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition">Toàn bộ</button>
+                    <button data-step="1" class="step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 1</button>
+                    <button data-step="2" class="step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 2</button>
+                    <button data-step="3" class="step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 3</button>
+                </div>
+
+                <!-- Extra Visual Toggles -->
+                <div class="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-800/80 text-[11px] text-slate-300">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="toggle-plane-scd" checked class="w-3.5 h-3.5 accent-emerald-400 rounded">
+                        <span>Mặt phẳng $(SCD)$ mở rộng</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="toggle-aux-triangles" checked class="w-3.5 h-3.5 accent-purple-400 rounded">
+                        <span>Tam giác phụ $\triangle SIE, \triangle MIA$</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐỀ BÀI & TRẮC NGHIỆM KIỂM TRA KIẾN THỨC -->
+            <div class="glass-card rounded-xl p-3.5 border-l-4 border-sky-500 space-y-2.5 shrink-0">
+                <div class="flex items-center justify-between">
+                    <div class="text-xs font-extrabold text-sky-400 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-lines"></i> 1. ĐỀ BÀI ÔN TẬP (CÂU 3)
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">
+                        Định lí Thalès đảo
+                    </span>
+                </div>
+
+                <div class="text-xs text-slate-200 leading-relaxed bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+                    Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Gọi $G$ là trọng tâm tam giác $SAB$, $I$ là trung điểm của $AB$ và $M$ là điểm trên cạnh $AD$ sao cho $AM = \frac{1}{3}AD$.<br>
+                    <span class="text-amber-400 font-bold">Câu hỏi:</span> Đường thẳng $MG$ song song với mặt phẳng nào sau đây?
+                </div>
+
+                <!-- Interactive Multiple Choice Options -->
+                <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-question"></i> Chọn đáp án đúng trước khi xem lời giải:
+                    </div>
+                    <div id="mcq-container" class="grid grid-cols-2 gap-2 text-xs">
+                        <button data-key="A" class="main-mcq-btn p-2.5 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>A.</strong> $(SBC)$</span>
+                            <span class="mcq-icon"></span>
+                        </button>
+                        <button data-key="B" class="main-mcq-btn p-2.5 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>B.</strong> $(SAD)$</span>
+                            <span class="mcq-icon"></span>
+                        </button>
+                        <button data-key="C" class="main-mcq-btn p-2.5 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>C.</strong> $(SBD)$</span>
+                            <span class="mcq-icon"></span>
+                        </button>
+                        <button data-key="D" class="main-mcq-btn p-2.5 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>D.</strong> $(SCD)$</span>
+                            <span class="mcq-icon"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Immediate Quiz Feedback -->
+                <div id="mcq-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+            </div>
+
+            <!-- SECTION 3: HƯỚNG DẪN GIẢI CHI TIẾT TỪNG BƯỚC -->
+            <div class="glass-card rounded-xl p-3.5 border-l-4 border-emerald-500 space-y-2.5 shrink-0">
+                <div class="flex items-center justify-between">
+                    <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-chalkboard-user"></i> 2. HƯỚNG DẪN GIẢI CHI TIẾT
+                    </div>
+                    <button id="btn-toggle-solution" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow">
+                        <i class="fa-solid fa-eye mr-1"></i> Hiện lời giải
+                    </button>
+                </div>
+
+                <div id="solution-wrapper" class="hidden space-y-2 pt-1">
+                    <div class="inline-block px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-extrabold text-xs">
+                        Chọn D. $(SCD)$
+                    </div>
+                    <div id="solution-content" class="text-xs text-slate-200 leading-relaxed space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: CÂU HỎI MỞ RỘNG VẬN DỤNG -->
+            <div class="glass-card rounded-xl p-3.5 border-l-4 border-amber-500 space-y-2.5 shrink-0 bg-gradient-to-br from-amber-950/30 to-slate-900/90">
+                <div class="flex items-center justify-between">
+                    <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb"></i> 3. CÂU HỎI MỞ RỘNG VẬN DỤNG
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                        Hệ quả Thalès
+                    </span>
+                </div>
+
+                <div class="text-xs text-slate-200 leading-relaxed">
+                    <span class="font-bold text-amber-300">Câu hỏi mở rộng:</span> Khi $GM \parallel SE$, tỉ số độ dài $\frac{GM}{SE}$ bằng bao nhiêu?
+                </div>
+
+                <div id="extension-options" class="grid grid-cols-3 gap-1.5 text-xs">
+                    <button data-key="A" class="ext-mcq-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-center transition flex items-center justify-center gap-1.5">
+                        <span><strong>A.</strong> $\frac{1}{2}$</span>
+                        <span class="ext-icon"></span>
+                    </button>
+                    <button data-key="B" class="ext-mcq-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-center transition flex items-center justify-center gap-1.5">
+                        <span><strong>B.</strong> $\frac{1}{3}$</span>
+                        <span class="ext-icon"></span>
+                    </button>
+                    <button data-key="C" class="ext-mcq-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-center transition flex items-center justify-center gap-1.5">
+                        <span><strong>C.</strong> $\frac{2}{3}$</span>
+                        <span class="ext-icon"></span>
+                    </button>
+                </div>
+
+                <div id="extension-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 3D VIEWPORT CONTAINER -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+
+            <!-- 3D WebGL Canvas -->
+            <div id="canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Top-Left Floating Theorem Summary HUD -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[92%] sm:max-w-lg">
+                <div class="glass-card px-3.5 py-2.5 rounded-xl border border-sky-500/30 shadow-xl space-y-1">
+                    <div class="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-cube"></i>
+                        <span>MÔ HÌNH 3D: HÌNH CHÓP S.ABCD & ĐƯỜNG THẲNG MG</span>
+                    </div>
+                    <div id="hud-formula" class="text-xs sm:text-sm font-bold text-white"></div>
+                    <div id="hud-dynamic-note" class="text-[11px] font-semibold text-emerald-400">
+                        <i class="fa-solid fa-check-circle mr-1"></i> Tại $k = \frac{1}{3}$: $\frac{IG}{IS} = \frac{IM}{IE} = \frac{1}{3} \implies MG \parallel SE \subset (SCD)$
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend Card Bottom-Left (Desktop) -->
+            <div class="hidden sm:block absolute bottom-14 left-3 z-20 pointer-events-none">
+                <div class="glass-card px-3 py-2 rounded-xl border border-slate-800 text-[11px] space-y-1 shadow-lg">
+                    <div class="font-bold text-slate-300 uppercase tracking-wider text-[10px]">Chú thích màu 3D</div>
+                    <div class="flex items-center gap-2 text-rose-400 font-semibold">
+                        <span class="w-3 h-1 rounded bg-rose-500 inline-block"></span> Đường thẳng $MG$ cần chứng minh
+                    </div>
+                    <div class="flex items-center gap-2 text-emerald-400 font-semibold">
+                        <span class="w-3 h-1 rounded bg-emerald-400 inline-block"></span> Giao tuyến phụ $SE \subset (SCD)$
+                    </div>
+                    <div class="flex items-center gap-2 text-amber-400 font-semibold">
+                        <span class="w-3 h-1 rounded bg-amber-400 inline-block"></span> Cát tuyến $IME$ ($E = IM \cap CD$)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic 3D Floating Labels Pool -->
+            <div id="labels-container" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-reset-cam" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg" title="Đặt lại góc nhìn 3D">
+                    <i class="fa-solid fa-camera-rotate mr-1"></i> Góc nhìn chuẩn
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg" title="Toàn màn hình">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-4 py-1.5 rounded-full text-[11px] sm:text-xs text-slate-300 flex items-center justify-center gap-2.5 sm:gap-3 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-mouse text-sky-400"></i> Kéo trái / Vuốt để xoay</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-sky-400"></i> Chuột phải di chuyển</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-magnifying-glass-plus text-sky-400"></i> Cuộn Thu/Phóng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- THREE.JS 3D ENGINE & STEP-BY-STEP SOLUTION LOGIC                  -->
+    <!-- ================================================================= -->
+    <script>
+        /**
+         * 3D INTERACTIVE LESSON: MG // (SCD) IN PYRAMID S.ABCD
+         * HỌC TOÁN CÙNG THẦY TÔN TÚ - TOÁN 11 KẾT NỐI TRI THỨC
+         */
+
+        const SOLUTION_STEPS = [
+            {
+                title: "Bước 1. Dựng điểm phụ $E$ và xác định tỉ số trọng tâm $G$",
+                border: "border-amber-500/50",
+                color: "text-amber-400",
+                html: `Trong mặt phẳng đáy $(ABCD)$, gọi $E = IM \\cap CD \\implies SE \\subset (SCD)$.<br>
+                Do $G$ là trọng tâm tam giác $SAB$ và $I$ là trung điểm cạnh $AB$ nên $S, G, I$ thẳng hàng và:
+                $$\\frac{IG}{IS} = \\frac{1}{3}$$`
+            },
+            {
+                title: "Bước 2. Dùng tam giác đồng dạng tính tỉ số $\\frac{IM}{IE}$",
+                border: "border-purple-500/50",
+                color: "text-purple-400",
+                html: `Vì $ABCD$ là hình bình hành nên $AI \\parallel DE$. Xét hai tam giác đồng dạng $\\triangle MIA \\backsim \\triangle MED$:
+                $$\\frac{MI}{ME} = \\frac{MA}{MD}$$
+                Mà $AM = \\frac{1}{3}AD \\implies \\frac{MA}{MD} = \\frac{1}{2}$, suy ra $\\frac{MI}{ME} = \\frac{1}{2} \\implies \\frac{IM}{IE} = \\frac{1}{3}$.`
+            },
+            {
+                title: "Bước 3. Áp dụng định lí Thalès đảo kết luận $GM \\parallel (SCD)$",
+                border: "border-emerald-500/50",
+                color: "text-emerald-400",
+                html: `Xét $\\triangle SIE$ có $\\frac{IG}{IS} = \\frac{IM}{IE} = \\frac{1}{3} \\implies GM \\parallel SE$ (theo định lí Thalès đảo).<br>
+                Mà $SE \\subset (SCD)$ và $GM \\not\\subset (SCD)$. Vậy:
+                $$\\boxed{GM \\parallel (SCD)}$$`
+            }
+        ];
+
+        const state = {
+            k: 1 / 3,            // Ratio AM / AD (exact 1/3 by default)
+            highlightStep: 0,    // 0: All, 1: Step 1, 2: Step 2, 3: Step 3
+            autoRotate: false,
+            showPlaneSCD: true,
+            showAuxTriangles: true
+        };
+
+        let scene, camera, renderer, controls;
+        let modelGroup;
+        let tempVec;
+        let activeLabels = [];
+
+        const container = document.getElementById('canvas-container');
+        const labelsContainer = document.getElementById('labels-container');
+
+        function safeRenderKaTeX(latex, elementId, options = {}) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            try {
+                if (typeof katex !== 'undefined') {
+                    katex.render(latex, el, { throwOnError: false, ...options });
+                } else {
+                    el.innerText = latex;
+                }
+            } catch (err) {
+                el.innerText = latex;
+            }
+        }
+
+        function renderMathInPage() {
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(document.body, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '\\[', right: '\\]', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false}
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function init3D() {
+            if (typeof THREE === 'undefined') return;
+            tempVec = new THREE.Vector3();
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x070b14);
+
+            camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 1000);
+            // Carefully chosen camera angle matching classic textbook view while showing 3D depth clearly
+            camera.position.set(11.5, 8.2, 13.5);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            // Center target slightly right to accommodate extended point E
+            controls.target.set(1.2, 2.1, -0.4);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(12, 24, 15);
+            scene.add(dirLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+            rimLight.position.set(-12, -8, -10);
+            scene.add(rimLight);
+
+            // Subtle Ground Reference Grid
+            const grid = new THREE.GridHelper(20, 20, 0x1e293b, 0x0f172a);
+            grid.position.set(1.5, -0.02, 0);
+            scene.add(grid);
+
+            modelGroup = new THREE.Group();
+            scene.add(modelGroup);
+
+            rebuild3DScene();
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // --- 3D GEOMETRY HELPERS ---
+        function clearModelGroup() {
+            while (modelGroup.children.length > 0) {
+                const child = modelGroup.children[0];
+                if (child.geometry) child.geometry.dispose();
+                modelGroup.remove(child);
+            }
+            activeLabels = [];
+        }
+
+        function addSegment(p1, p2, color, radius = 0.045, dashed = false) {
+            if (dashed) {
+                const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+                const mat = new THREE.LineDashedMaterial({ color: color, dashSize: 0.24, gapSize: 0.16 });
+                const line = new THREE.Line(geo, mat);
+                line.computeLineDistances();
+                modelGroup.add(line);
+                return line;
+            } else {
+                const dir = new THREE.Vector3().subVectors(p2, p1);
+                const len = dir.length();
+                if (len < 1e-4) return null;
+                const geo = new THREE.CylinderGeometry(radius, radius, len, 16);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: color,
+                    emissive: color,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.25
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+                mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+                modelGroup.add(mesh);
+                return mesh;
+            }
+        }
+
+        function addVertexSphere(pos, color, radius = 0.13) {
+            const geo = new THREE.SphereGeometry(radius, 20, 20);
+            const mat = new THREE.MeshStandardMaterial({
+                color: color,
+                emissive: color,
+                emissiveIntensity: 0.65
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.copy(pos);
+            modelGroup.add(mesh);
+            return mesh;
+        }
+
+        function addPolygonSurface(points, color, opacity = 0.28) {
+            if (points.length < 3) return;
+            const positions = [];
+            for (let i = 1; i < points.length - 1; i++) {
+                positions.push(
+                    points[0].x, points[0].y, points[0].z,
+                    points[i].x, points[i].y, points[i].z,
+                    points[i + 1].x, points[i + 1].y, points[i + 1].z
+                );
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.computeVertexNormals();
+
+            const mat = new THREE.MeshPhysicalMaterial({
+                color: color,
+                transparent: true,
+                opacity: opacity,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                roughness: 0.2
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.renderOrder = 2;
+            modelGroup.add(mesh);
+        }
+
+        function registerLabel(text, pos, bgClass = "bg-slate-800/90 text-white border-slate-500") {
+            activeLabels.push({ text, pos: pos.clone(), bgClass });
+        }
+
+        // --- BUILD THE EXACT 3D MODEL FOR PYRAMID S.ABCD ---
+        function rebuild3DScene() {
+            clearModelGroup();
+
+            const k = state.k; // k = AM / AD
+            const step = state.highlightStep;
+            const isParallel = Math.abs(k - 1 / 3) < 0.008;
+
+            // Coordinates of Parallelogram ABCD on y = 0
+            // AB goes forward-left, AD goes right
+            const A = new THREE.Vector3(-2.6, 0, -1.8);
+            const B = new THREE.Vector3(-4.0, 0, 2.2);
+            const D = new THREE.Vector3(2.8, 0, -1.8);
+            const C = new THREE.Vector3(1.4, 0, 2.2); // C = B + (D - A)
+
+            // Apex S positioned above front-left for clear interior visibility
+            const S = new THREE.Vector3(-2.8, 5.8, -0.4);
+
+            // I is midpoint of AB
+            const I = new THREE.Vector3().addVectors(A, B).multiplyScalar(0.5);
+
+            // G is centroid of triangle SAB => IG / IS = 1/3 => G = lerp(I, S, 1/3)
+            const G = new THREE.Vector3().lerpVectors(I, S, 1 / 3);
+
+            // M on AD such that AM = k * AD
+            const M = new THREE.Vector3().lerpVectors(A, D, k);
+
+            // E = intersection of line IM with line CD
+            // Since AB // CD, vector(DE) = ((1 - k) / k) * vector(IA)
+            // Let's verify: IA = A - I = 0.5 * (A - B).
+            // Triangle MIA ~ Triangle MED => DE / IA = MD / MA = (1 - k) / k
+            // Direction from D to E is same as from I to A (i.e. vector(C -> D))
+            const vecIA = new THREE.Vector3().subVectors(A, I);
+            const ratioDE = (1 - k) / k;
+            const E = D.clone().addScaledVector(vecIA, ratioDE);
+
+            // 1. Base Parallelogram ABCD
+            addPolygonSurface([A, B, C, D], 0x0f172a, 0.45);
+            addSegment(B, C, 0x94a3b8, 0.05);
+            addSegment(C, D, 0x94a3b8, 0.05);
+            addSegment(A, B, 0x64748b, 0.04, true);
+            addSegment(A, D, 0x64748b, 0.04, true);
+
+            // 2. Pyramid Lateral Edges
+            addSegment(S, B, 0x94a3b8, 0.05);
+            addSegment(S, C, 0x94a3b8, 0.05);
+            addSegment(S, D, 0x94a3b8, 0.05);
+            addSegment(S, A, 0x64748b, 0.04, true);
+
+            // 3. Extended Plane (SCD) -> Triangle (SCE) in Emerald
+            if (state.showPlaneSCD) {
+                const planeOpacity = (step === 3) ? 0.36 : 0.22;
+                addPolygonSurface([S, C, E], 0x10b981, planeOpacity);
+            }
+            // Extended segment DE & SE
+            addSegment(D, E, 0x10b981, step === 1 ? 0.065 : 0.045);
+            addSegment(S, E, 0x10b981, (step === 1 || step === 3) ? 0.08 : 0.055);
+
+            // 4. Median SI (dashed inside SAB)
+            addSegment(S, I, step === 1 ? 0xf59e0b : 0x38bdf8, step === 1 ? 0.06 : 0.038, true);
+
+            // 5. Transversal Line IME (dashed on base)
+            addSegment(I, E, 0xf59e0b, (step === 1 || step === 2) ? 0.065 : 0.042, true);
+
+            // 6. Auxiliary Triangles highlight (Step 2 & Step 3)
+            if (state.showAuxTriangles) {
+                if (step === 2) {
+                    // Highlight similar triangles MIA and MED
+                    addPolygonSurface([M, I, A], 0xa855f7, 0.42);
+                    addPolygonSurface([M, E, D], 0xc084fc, 0.35);
+                    addSegment(I, A, 0xc084fc, 0.065);
+                    addSegment(D, E, 0xc084fc, 0.065);
+                } else if (step === 3 || step === 0) {
+                    // Subtle tint on triangle SIE to show Thalès plane (SIE)
+                    addPolygonSurface([S, I, E], 0x38bdf8, step === 3 ? 0.24 : 0.10);
+                }
+            }
+
+            // 7. TARGET LINE SEGMENT MG (Hero Crimson/Rose segment!)
+            const mgColor = isParallel ? 0xf43f5e : 0xf97316;
+            const mgRadius = (step === 3 || step === 0) ? 0.08 : 0.065;
+            addSegment(M, G, mgColor, mgRadius, false);
+
+            // 8. Vertices & Special Points
+            [S, A, B, C, D].forEach(v => addVertexSphere(v, 0x38bdf8, 0.12));
+            addVertexSphere(I, 0xf59e0b, 0.13);
+            addVertexSphere(G, 0xf43f5e, 0.15);
+            addVertexSphere(M, 0xf43f5e, 0.15);
+            addVertexSphere(E, 0x10b981, 0.15);
+
+            // 9. Labels
+            registerLabel("S", S.clone().add(new THREE.Vector3(0, 0.38, 0)), "bg-sky-600/95 text-white border-sky-300/50");
+            registerLabel("A", A.clone().add(new THREE.Vector3(-0.35, 0.1, -0.25)));
+            registerLabel("B", B.clone().add(new THREE.Vector3(-0.35, 0, 0.3)));
+            registerLabel("C", C.clone().add(new THREE.Vector3(0.35, 0, 0.3)));
+            registerLabel("D", D.clone().add(new THREE.Vector3(0.15, -0.1, -0.35)));
+
+            registerLabel("I", I.clone().add(new THREE.Vector3(-0.4, 0.15, 0.1)), "bg-amber-500 text-slate-950 border-white");
+            registerLabel("G", G.clone().add(new THREE.Vector3(-0.42, 0.15, 0)), "bg-rose-600 text-white border-rose-200");
+            registerLabel("M", M.clone().add(new THREE.Vector3(0, 0.22, -0.32)), "bg-rose-600 text-white border-rose-200");
+            registerLabel("E", E.clone().add(new THREE.Vector3(0.38, 0.15, -0.2)), "bg-emerald-600 text-white border-emerald-200");
+
+            // Dynamic Relationship Callout in 3D Space
+            const midMG = new THREE.Vector3().addVectors(M, G).multiplyScalar(0.5);
+            if (isParallel) {
+                registerLabel("MG // SE ⊂ (SCD)", midMG.clone().add(new THREE.Vector3(0.2, 0.45, 0.2)), "bg-rose-600/95 text-white border-rose-200");
+            } else {
+                registerLabel("MG ∦ SE (k ≠ 1/3)", midMG.clone().add(new THREE.Vector3(0.2, 0.45, 0.2)), "bg-orange-600/95 text-white border-orange-200");
+            }
+
+            rebuildLabelDOM();
+        }
+
+        function rebuildLabelDOM() {
+            labelsContainer.innerHTML = '';
+            activeLabels.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.id = `dyn-label-${idx}`;
+                div.className = `label-3d px-2 py-0.5 rounded text-xs border shadow-lg ${item.bgClass}`;
+                div.innerText = item.text;
+                labelsContainer.appendChild(div);
+            });
+        }
+
+        function updateScreenLabels() {
+            if (!tempVec || !camera) return;
+            const widthHalf = container.clientWidth / 2;
+            const heightHalf = container.clientHeight / 2;
+
+            activeLabels.forEach((item, idx) => {
+                const el = document.getElementById(`dyn-label-${idx}`);
+                if (!el) return;
+
+                tempVec.copy(item.pos);
+                tempVec.project(camera);
+
+                if (tempVec.z > 1) {
+                    el.style.opacity = '0';
+                    return;
+                }
+
+                const x = (tempVec.x * widthHalf) + widthHalf;
+                const y = (-(tempVec.y * heightHalf)) + heightHalf;
+                el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+                el.style.opacity = '1';
+            });
+        }
+
+        function renderSolutionSteps() {
+            const s = state.highlightStep;
+            const containerEl = document.getElementById('solution-content');
+
+            containerEl.innerHTML = SOLUTION_STEPS.map((st, idx) => {
+                const stepNum = idx + 1;
+                const active = (s === 0 || s === stepNum);
+                return `
+                    <div class="p-2.5 rounded-lg border transition-all ${
+                        active ? `bg-slate-950/85 ${st.border} opacity-100` : 'bg-slate-950/30 border-slate-800/50 opacity-40'
+                    }">
+                        <div class="font-bold ${st.color} mb-1">${st.title}</div>
+                        <div>${st.html}</div>
+                    </div>
+                `;
+            }).join('');
+
+            renderMathInPage();
+        }
+
+        function updateSliderUI(val) {
+            state.k = val;
+            const isParallel = Math.abs(val - 1 / 3) < 0.008;
+            const valEl = document.getElementById('slider-val');
+            const hudNoteEl = document.getElementById('hud-dynamic-note');
+
+            if (isParallel) {
+                state.k = 1 / 3;
+                valEl.className = "font-mono font-bold text-emerald-400";
+                valEl.innerText = "1/3 ≈ 0.33 (Song song!)";
+                hudNoteEl.className = "text-[11px] font-semibold text-emerald-400";
+                hudNoteEl.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> Tại $k = \\frac{1}{3}$: $\\frac{IG}{IS} = \\frac{IM}{IE} = \\frac{1}{3} \\implies MG \\parallel SE \\subset (SCD)$`;
+            } else {
+                const imOverIe = (val / (2 - val)).toFixed(2);
+                valEl.className = "font-mono font-bold text-amber-400";
+                valEl.innerText = `${val.toFixed(2)} (IM/IE ≈ ${imOverIe})`;
+                hudNoteEl.className = "text-[11px] font-semibold text-amber-400";
+                hudNoteEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Khi $k = ${val.toFixed(2)} \\neq \\frac{1}{3}$: $\\frac{IG}{IS} = 0.33 \\neq \\frac{IM}{IE} \\approx ${imOverIe}$ nên $MG$ cắt $SE$!`;
+            }
+
+            rebuild3DScene();
+            renderMathInPage();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) {
+                controls.autoRotate = state.autoRotate;
+                controls.autoRotateSpeed = 1.8;
+                controls.update();
+            }
+            renderer.render(scene, camera);
+            updateScreenLabels();
+        }
+
+        function onWindowResize() {
+            if (!container || !camera || !renderer) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function setupUIEventListeners() {
+            // Mobile Tab Switcher
+            const mobileBtn3D = document.getElementById('mobile-tab-3d');
+            const mobileBtnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            if (mobileBtn3D && mobileBtnMath) {
+                mobileBtn3D.addEventListener('click', () => {
+                    mobileBtn3D.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                    mobileBtnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                    sidebar.classList.add('hidden');
+                    viewport.classList.remove('hidden');
+                    onWindowResize();
+                });
+
+                mobileBtnMath.addEventListener('click', () => {
+                    mobileBtnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                    mobileBtn3D.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                    sidebar.classList.remove('hidden');
+                    viewport.classList.add('hidden');
+                });
+            }
+
+            // Ratio Slider k = AM / AD
+            const sliderEl = document.getElementById('slider-param');
+            sliderEl.addEventListener('input', (e) => {
+                updateSliderUI(parseFloat(e.target.value));
+            });
+
+            document.getElementById('btn-snap-third').addEventListener('click', () => {
+                sliderEl.value = 0.3333;
+                updateSliderUI(1 / 3);
+            });
+
+            // Auto-rotate toggle
+            document.getElementById('toggle-autorotate').addEventListener('change', (e) => {
+                state.autoRotate = e.target.checked;
+            });
+
+            // Visual layer checkboxes
+            document.getElementById('toggle-plane-scd').addEventListener('change', (e) => {
+                state.showPlaneSCD = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.getElementById('toggle-aux-triangles').addEventListener('change', (e) => {
+                state.showAuxTriangles = e.target.checked;
+                rebuild3DScene();
+            });
+
+            // Step highlight buttons
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.highlightStep = parseInt(btn.getAttribute('data-step'), 10);
+                    document.querySelectorAll('.step-btn').forEach(b => {
+                        b.className = "step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+                    });
+                    btn.className = "step-btn py-1.5 px-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition";
+
+                    // Auto-open solution panel when clicking a step
+                    document.getElementById('solution-wrapper').classList.remove('hidden');
+                    document.getElementById('btn-toggle-solution').innerHTML = `<i class="fa-solid fa-eye-slash mr-1"></i> Ẩn lời giải`;
+
+                    renderSolutionSteps();
+                    rebuild3DScene();
+                });
+            });
+
+            // Main MCQ Logic
+            const mcqFeedback = document.getElementById('mcq-feedback');
+            document.querySelectorAll('.main-mcq-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = btn.getAttribute('data-key');
+                    mcqFeedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.main-mcq-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.mcq-icon').innerHTML = '';
+                    });
+
+                    if (chosen === 'D') {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.mcq-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        mcqFeedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        mcqFeedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Chính xác (Chọn D)!</strong> Trong $\\triangle SIE$, ta có $\\frac{IG}{IS} = \\frac{IM}{IE} = \\frac{1}{3}$ nên $GM \\parallel SE$. Vì $SE \\subset (SCD)$ nên $GM \\parallel (SCD)$.`;
+
+                        const badge = document.getElementById('status-badge');
+                        badge.innerText = "Hoàn thành";
+                        badge.className = "font-mono font-extrabold text-[11px] text-emerald-400";
+
+                        // Reveal full solution automatically
+                        document.getElementById('solution-wrapper').classList.remove('hidden');
+                        document.getElementById('btn-toggle-solution').innerHTML = `<i class="fa-solid fa-eye-slash mr-1"></i> Ẩn lời giải`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.mcq-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        mcqFeedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        mcqFeedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa đúng!</strong> Gợi ý: Kéo dài $IM$ cắt $CD$ tại $E$, khi đó $SE$ nằm trong mặt phẳng nào của hình chóp?`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            // Toggle Solution Visibility
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                const wrapper = document.getElementById('solution-wrapper');
+                const btn = document.getElementById('btn-toggle-solution');
+                const isHidden = wrapper.classList.contains('hidden');
+                if (isHidden) {
+                    wrapper.classList.remove('hidden');
+                    btn.innerHTML = `<i class="fa-solid fa-eye-slash mr-1"></i> Ẩn lời giải`;
+                } else {
+                    wrapper.classList.add('hidden');
+                    btn.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Hiện lời giải`;
+                }
+            });
+
+            // Extension MCQ Logic
+            const extFeedback = document.getElementById('extension-feedback');
+            document.querySelectorAll('.ext-mcq-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = btn.getAttribute('data-key');
+                    extFeedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.ext-mcq-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.ext-icon').innerHTML = '';
+                    });
+
+                    if (chosen === 'B') {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.ext-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        extFeedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        extFeedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-star mr-1"></i> Tuyệt vời!</strong> Áp dụng hệ quả định lí Thalès trong $\\triangle SIE$ với $GM \\parallel SE$: $\\frac{GM}{SE} = \\frac{IG}{IS} = \\frac{1}{3}$.`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.ext-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        extFeedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        extFeedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-rotate-right mr-1"></i> Thử lại nhé!</strong> Xét $\\triangle SIE$ có $GM \\parallel SE$, tỉ số $\\frac{GM}{SE}$ bằng đúng tỉ số $\\frac{IG}{IS}$ của trọng tâm $G$.`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            // Reset Camera
+            document.getElementById('btn-reset-cam').addEventListener('click', () => {
+                const startPos = camera.position.clone();
+                const startLook = controls.target.clone();
+                const targetPos = new THREE.Vector3(11.5, 8.2, 13.5);
+                const targetLook = new THREE.Vector3(1.2, 2.1, -0.4);
+                const startTime = performance.now();
+
+                function step(now) {
+                    const progress = Math.min((now - startTime) / 600, 1);
+                    const ease = 1 - Math.pow(1 - progress, 3);
+                    camera.position.lerpVectors(startPos, targetPos, ease);
+                    controls.target.lerpVectors(startLook, targetLook, ease);
+                    controls.update();
+                    if (progress < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            });
+
+            // Fullscreen
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    } else {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                } catch (err) {}
+            });
+        }
+
+        window.onload = function() {
+            safeRenderKaTeX("\\frac{IG}{IS} = \\frac{IM}{IE} = \\frac{1}{3} \\implies GM \\parallel SE \\subset (SCD) \\implies GM \\parallel (SCD)", "hud-formula");
+            init3D();
+            setupUIEventListeners();
+            renderSolutionSteps();
+            renderMathInPage();
+            animate();
+        };
+    </script>
+</body>
+</html>
