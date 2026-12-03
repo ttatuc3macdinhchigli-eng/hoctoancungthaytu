@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KJZMK78J"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Học Toán cùng Thầy Tôn Tú</title>
@@ -15,12 +9,6 @@
     tex: {
       inlineMath: [['$', '$'], ['\\(', '\\)']],
       displayMath: [['$$', '$$'], ['\\[', '\\]']]
-    },
-    startup: {
-      ready: () => {
-        MathJax.startup.defaultReady();
-        MathJax.typesetPromise();
-      }
     }
   };
 </script>
@@ -47,6 +35,29 @@
     min-height: 100vh;
     overflow-x: hidden;
     line-height: 1.6;
+  }
+
+  /* Ký hiệu vectơ chuẩn HTML/CSS */
+  .vec {
+    position: relative;
+    display: inline-block;
+    font-style: italic;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    padding-top: 2px;
+  }
+  .vec::before {
+    content: "→";
+    position: absolute;
+    top: -0.62em;
+    left: 50%;
+    transform: translateX(-50%) scaleX(1.15);
+    font-size: 0.78em;
+    font-style: normal;
+    line-height: 1;
+  }
+  .math-i {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-style: italic;
   }
 
   /* ---------- Nền động ---------- */
@@ -81,11 +92,23 @@
     font-size: 1.3rem; animation: pulse 2.5s ease-in-out infinite;
   }
   @keyframes pulse { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.08) rotate(-6deg); } }
+  nav { display: flex; align-items: center; gap: 18px; }
   nav a {
-    color: var(--muted); text-decoration: none; margin-left: 18px; font-weight: 500;
+    color: var(--muted); text-decoration: none; font-weight: 500;
     transition: color .2s;
   }
   nav a:hover { color: var(--text); }
+  .nav-coffee {
+    background: rgba(251,191,36,.15);
+    border: 1px solid rgba(251,191,36,.45);
+    color: var(--accent) !important;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700 !important;
+    font-size: .9rem;
+    transition: transform .2s, background .2s;
+  }
+  .nav-coffee:hover { background: rgba(251,191,36,.25); transform: translateY(-2px); }
 
   /* ---------- Hero & 3D Canvas ---------- */
   .hero {
@@ -103,8 +126,9 @@
   @keyframes shine { to { background-position: 300% center; } }
   .hero p.sub { color: var(--muted); font-size: 1.1rem; margin-top: 14px; max-width: 580px; }
   .hero .formula {
-    margin-top: 20px; font-size: 1.2rem; color: var(--accent);
+    margin-top: 20px; font-size: 1.35rem; color: var(--accent);
     font-family: "Cambria Math", "Times New Roman", serif;
+    letter-spacing: .03em;
   }
   .stats {
     display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px;
@@ -146,32 +170,33 @@
   .quiz-wrap { max-width: 1200px; margin: 14px auto 0; padding: 0 20px; }
   .quiz-box {
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-    padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between;
+    padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between;
   }
   .quiz-q { flex: 1 1 340px; }
   .quiz-badge {
     display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .05em;
     padding: 3px 10px; border-radius: 999px; background: rgba(34,211,238,.15); color: var(--c10);
-    margin-bottom: 6px; text-transform: uppercase;
+    margin-bottom: 8px; text-transform: uppercase;
   }
-  .quiz-q p { font-size: 1rem; font-weight: 600; }
-  .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
+  .quiz-q p { font-size: 1.02rem; font-weight: 600; line-height: 1.7; }
+  .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 340px; }
   .q-opt {
     border: 1px solid var(--line); background: var(--bg); color: var(--text);
-    padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: .95rem;
-    transition: all .2s;
+    padding: 13px 16px 10px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: .98rem;
+    transition: all .2s; line-height: 1.5;
   }
   .q-opt:hover:not(:disabled) { border-color: var(--c10); transform: translateY(-2px); }
   .q-opt.correct { background: rgba(52,211,153,.2); border-color: var(--ok); color: var(--ok); }
   .q-opt.wrong { background: rgba(248,113,113,.18); border-color: #f87171; color: #f87171; }
   .quiz-exp {
-    width: 100%; font-size: .92rem; color: var(--muted); padding-top: 10px;
+    width: 100%; font-size: .95rem; color: var(--muted); padding-top: 12px;
     border-top: 1px solid var(--line); display: none; justify-content: space-between; align-items: center; gap: 12px;
+    line-height: 1.7;
   }
   .quiz-exp.show { display: flex; flex-wrap: wrap; }
   .next-q {
     border: 1px solid var(--line); background: var(--bg); color: var(--accent);
-    padding: 6px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: .85rem;
+    padding: 7px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: .86rem;
   }
 
   /* ---------- Tìm kiếm & lọc ---------- */
@@ -203,7 +228,7 @@
   .search::before { content: "🔍"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); }
 
   /* ---------- Lưới bài học ---------- */
-  main { max-width: 1200px; margin: auto; padding: 16px 20px 70px; }
+  main { max-width: 1200px; margin: auto; padding: 16px 20px 60px; }
   .grade-section { margin-top: 36px; animation: fadeUp .6s both; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
   .grade-head {
@@ -274,7 +299,7 @@
 
   /* ---------- Mẹo / Lời nhắn ---------- */
   .tip {
-    margin: 20px auto 0; max-width: 1200px; padding: 22px 26px; border-radius: 18px;
+    margin: 10px auto 0; max-width: 1200px; padding: 22px 26px; border-radius: 18px;
     background: linear-gradient(135deg, rgba(34,211,238,.12), rgba(244,114,182,.12));
     border: 1px dashed rgba(251,191,36,.5);
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
@@ -288,6 +313,53 @@
   }
   .tip-btn:hover { background: rgba(251,191,36,.15); transform: translateY(-2px); }
 
+  /* ---------- Khung QR Mời Thầy Ly Cà Phê ---------- */
+  .coffee-box {
+    margin: 26px auto 0; max-width: 1200px; padding: 28px 30px; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(251,191,36,.12), rgba(167,139,250,.12));
+    border: 1.5px solid rgba(251,191,36,.35);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.25);
+  }
+  .coffee-text { flex: 1 1 380px; }
+  .coffee-badge {
+    display: inline-block; font-size: .78rem; font-weight: 800;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(251,191,36,.2); color: var(--accent); margin-bottom: 10px;
+  }
+  .coffee-text h3 {
+    font-size: 1.45rem; color: var(--text); margin-bottom: 8px; line-height: 1.3;
+  }
+  .coffee-text p { color: var(--muted); font-size: .98rem; line-height: 1.65; }
+  .coffee-note {
+    margin-top: 12px; display: inline-block; font-size: .88rem; color: var(--ok);
+    background: rgba(52,211,153,.12); padding: 6px 12px; border-radius: 10px;
+  }
+  .coffee-qr-card {
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,.35);
+    flex-shrink: 0;
+    margin-inline: auto;
+  }
+  .coffee-qr-card img {
+    width: 175px;
+    height: 175px;
+    object-fit: contain;
+    display: block;
+    border-radius: 10px;
+  }
+  .coffee-qr-card span {
+    display: block;
+    margin-top: 8px;
+    color: #0f1224;
+    font-weight: 800;
+    font-size: .82rem;
+    letter-spacing: .02em;
+  }
+
   footer {
     text-align: center; color: var(--muted); padding: 30px 20px 50px; font-size: .9rem;
     border-top: 1px solid var(--line); margin-top: 40px;
@@ -299,9 +371,10 @@
     .hero-text { text-align: center; }
     .hero p.sub { margin-inline: auto; }
     .stats, .hero-actions { justify-content: center; }
+    .coffee-box { text-align: center; }
   }
   @media (max-width: 640px) {
-    nav a { display: none; }
+    nav a:not(.nav-coffee) { display: none; }
     .toolbar { flex-direction: column; align-items: stretch; }
     .search { max-width: none; }
   }
@@ -322,6 +395,7 @@
       <a href="#lop11">Lớp 11</a>
       <a href="#lop12">Lớp 12</a>
       <a href="#tip">Lời khuyên</a>
+      <a class="nav-coffee" href="#ung-ho">☕ Mời thầy cà phê</a>
     </nav>
   </div>
 </header>
@@ -331,7 +405,7 @@
     <h1>Toán học không khó,<br>chỉ cần đúng cách!</h1>
     <p class="sub">Bài giảng trực quan, hình động 3D, ví dụ gần gũi và bài tập theo từng chương.
        Chọn lớp và bắt đầu thôi nào. 🚀</p>
-    <div class="formula">$$ a^2 + b^2 = c^2 \qquad e^{i\pi} + 1 = 0 $$</div>
+    <div class="formula"><span class="math-i">a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup></span> &qquad; <span class="math-i">e<sup>iπ</sup> + 1 = 0</span></div>
 
     <div class="stats">
       <div class="stat"><b data-grade-count="10">0</b><small>Bài học Toán 10</small></div>
@@ -387,6 +461,23 @@
     </div>
     <button class="tip-btn" type="button" id="nextTipBtn">Xem mẹo khác 💡</button>
   </section>
+
+  <!-- KHUNG MÃ QR ỦNG HỘ THẦY LY CÀ PHÊ -->
+  <section class="coffee-box" id="ung-ho">
+    <div class="coffee-text">
+      <span class="coffee-badge">☕ Góc nạp năng lượng thức đêm soạn bài</span>
+      <h3>Nếu học thấy hay thì ủng hộ thầy ly cà phê nhé! 😄</h3>
+      <p>
+        Mỗi mô hình hình học 3D quay mượt mà trên đây đều đổi bằng vài đêm thầy ngồi "căng mắt" căn tọa độ và vài ly cà phê đen không đường.
+        Nếu bài giảng giúp các em bớt sợ môn Toán (hoặc qua được bài kiểm tra 15 phút), hãy quét mã bên cạnh mời thầy một ly cà phê lấy sức ra tiếp bài mới nha!
+      </p>
+      <span class="coffee-note">✨ Tùy tâm 5k – 10k – 20k, không có điều kiện thì chỉ cần chăm học là thầy vui rồi!</span>
+    </div>
+    <div class="coffee-qr-card">
+      <img src="qr_cafe.jpg" alt="Mã QR mời Thầy Tôn Tú ly cà phê">
+      <span>Quét mã mời Thầy ☕</span>
+    </div>
+  </section>
 </div>
 
 <footer>
@@ -431,13 +522,6 @@ const GRADES = [
     ]
   }
 ];
-
-/* ---------- Hàm hỗ trợ render MathJax an toàn ---------- */
-function typesetMath(nodes) {
-  if (window.MathJax && typeof MathJax.typesetPromise === "function") {
-    MathJax.typesetPromise(nodes ? [nodes] : undefined).catch(() => {});
-  }
-}
 
 /* ---------- Lưu tiến độ học của học sinh ---------- */
 const DONE_KEY = "thaytu_done_lessons";
@@ -572,8 +656,6 @@ function render() {
   requestAnimationFrame(() => {
     document.querySelectorAll(".progress > div").forEach(b => b.style.width = b.dataset.w + "%");
   });
-
-  typesetMath(content);
 }
 
 /* ---------- Tabs & tìm kiếm ---------- */
@@ -690,30 +772,35 @@ document.querySelectorAll("[data-grade-count]").forEach(el => {
 /* ---------- Thử thách trắc nghiệm 1 phút ---------- */
 const QUIZZES = [
   {
-    q: "Trong không gian \\(Oxyz\\), cho \\(\\vec{u} = (2; -1; 3)\\) và \\(\\vec{v} = (1; 4; -2)\\). Tích vô hướng \\(\\vec{u} \\cdot \\vec{v}\\) bằng:",
-    opts: ["\\(-8\\)", "\\(4\\)", "\\(-4\\)", "\\(12\\)"],
+    q: 'Trong không gian <span class="math-i">Oxyz</span>, cho <span class="vec">u</span> = (2; −1; 3) và <span class="vec">v</span> = (1; 4; −2). Tích vô hướng <span class="vec">u</span> · <span class="vec">v</span> bằng:',
+    opts: ["−8", "4", "−4", "12"],
     ans: 0,
-    exp: "\\(\\vec{u}\\cdot\\vec{v} = 2\\cdot 1 + (-1)\\cdot 4 + 3\\cdot(-2) = 2 - 4 - 6 = -8\\)."
+    exp: '<span class="vec">u</span> · <span class="vec">v</span> = 2·1 + (−1)·4 + 3·(−2) = 2 − 4 − 6 = <b>−8</b>.'
   },
   {
-    q: "Cho tứ diện \\(ABCD\\). Gọi \\(G\\) là trọng tâm tam giác \\(BCD\\). Đẳng thức nào sau đây đúng?",
+    q: 'Cho tứ diện <span class="math-i">ABCD</span>. Gọi <span class="math-i">G</span> là trọng tâm tam giác <span class="math-i">BCD</span>. Đẳng thức nào sau đây đúng?',
     opts: [
-      "\\(\\overrightarrow{AB} + \\overrightarrow{AC} + \\overrightarrow{AD} = 3\\overrightarrow{AG}\\)",
-      "\\(\\overrightarrow{AB} + \\overrightarrow{AC} + \\overrightarrow{AD} = \\overrightarrow{AG}\\)",
-      "\\(\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\vec{0}\\)",
-      "\\(\\overrightarrow{AB} + \\overrightarrow{AC} = 2\\overrightarrow{AG}\\)"
+      '<span class="vec">AB</span> + <span class="vec">AC</span> + <span class="vec">AD</span> = 3<span class="vec">AG</span>',
+      '<span class="vec">AB</span> + <span class="vec">AC</span> + <span class="vec">AD</span> = <span class="vec">AG</span>',
+      '<span class="vec">GA</span> + <span class="vec">GB</span> + <span class="vec">GC</span> = <span class="vec">0</span>',
+      '<span class="vec">AB</span> + <span class="vec">AC</span> = 2<span class="vec">AG</span>'
     ],
     ans: 0,
-    exp: "Vì \\(G\\) là trọng tâm \\(\\triangle BCD\\) nên \\(\\overrightarrow{GB}+\\overrightarrow{GC}+\\overrightarrow{GD}=\\vec{0}\\), suy ra \\(\\overrightarrow{AB}+\\overrightarrow{AC}+\\overrightarrow{AD}=3\\overrightarrow{AG}\\)."
+    exp: 'Vì <span class="math-i">G</span> là trọng tâm △<span class="math-i">BCD</span> nên <span class="vec">GB</span> + <span class="vec">GC</span> + <span class="vec">GD</span> = <span class="vec">0</span>, suy ra <span class="vec">AB</span> + <span class="vec">AC</span> + <span class="vec">AD</span> = 3<span class="vec">AG</span>.'
   },
   {
-    q: "Nếu đường thẳng \\(d\\) không nằm trong mặt phẳng \\((P)\\) và \\(d\\) song song với một đường thẳng \\(d' \\subset (P)\\) thì:",
-    opts: ["\\(d \\parallel (P)\\)", "\\(d \\perp (P)\\)", "\\(d\\) cắt \\((P)\\)", "\\(d \\subset (P)\\)"],
+    q: 'Nếu đường thẳng <span class="math-i">d</span> không nằm trong mặt phẳng (<span class="math-i">P</span>) và <span class="math-i">d</span> song song với một đường thẳng <span class="math-i">d\'</span> ⊂ (<span class="math-i">P</span>) thì:',
+    opts: [
+      '<span class="math-i">d</span> ∥ (<span class="math-i">P</span>)',
+      '<span class="math-i">d</span> ⊥ (<span class="math-i">P</span>)',
+      '<span class="math-i">d</span> cắt (<span class="math-i">P</span>)',
+      '<span class="math-i">d</span> ⊂ (<span class="math-i">P</span>)'
+    ],
     ans: 0,
-    exp: "Đây chính là định lý dấu hiệu nhận biết đường thẳng song song với mặt phẳng (Toán 11)."
+    exp: 'Đây chính là định lý dấu hiệu nhận biết đường thẳng song song với mặt phẳng (Toán 11).'
   }
 ];
-let quizIdx = Math.floor(Math.random() * QUIZZES.length);
+let quizIdx = 1;
 function renderQuiz() {
   const item = QUIZZES[quizIdx];
   document.getElementById("quizQuestion").innerHTML = item.q;
@@ -735,11 +822,9 @@ function renderQuiz() {
       document.getElementById("quizExpText").innerHTML =
         (i === item.ans ? "🎯 Chính xác! " : "💡 Chưa đúng rồi! ") + item.exp;
       expEl.classList.add("show");
-      typesetMath(expEl);
     });
     optsEl.appendChild(b);
   });
-  typesetMath(document.querySelector(".quiz-box"));
 }
 document.getElementById("nextQuizBtn").addEventListener("click", () => {
   quizIdx = (quizIdx + 1) % QUIZZES.length;
@@ -752,14 +837,12 @@ const TIPS = [
   "Mỗi bài học nên học theo thứ tự: <i>xem hình → tự làm ví dụ → làm bài tập nhỏ</i>. Đừng ngại sai, sai là cách não bộ học nhanh nhất!",
   "Khi học Hình học không gian, hãy tự xoay mô hình 3D ở nhiều góc nhìn khác nhau để thấy rõ mặt phẳng khuất và giao tuyến.",
   "Với bài toán Vectơ trong không gian, hãy luôn nhớ quy tắc 3 điểm, quy tắc hình hộp và tính chất trọng tâm để phân tích nhanh.",
-  "Trước khi tính tọa độ \\(Oxyz\\), hãy kiểm tra xem hình đã có sẵn 3 đường thẳng đôi một vuông góc tại một đỉnh để chọn gốc tọa độ đẹp nhất."
+  'Trước khi tính tọa độ <span class="math-i">Oxyz</span>, hãy kiểm tra xem hình đã có sẵn 3 đường thẳng đôi một vuông góc tại một đỉnh để chọn gốc tọa độ đẹp nhất.'
 ];
 let tipIdx = 0;
 document.getElementById("nextTipBtn").addEventListener("click", () => {
   tipIdx = (tipIdx + 1) % TIPS.length;
-  const el = document.getElementById("tipText");
-  el.innerHTML = TIPS[tipIdx];
-  typesetMath(el);
+  document.getElementById("tipText").innerHTML = TIPS[tipIdx];
 });
 
 render();
