@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Tổng Hợp Mô Phỏng 3D Luyện Tập Chung Oxyz (Toán 12)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #070b14;
+            margin: 0;
+            padding: 0;
+        }
+        .math-font {
+            font-family: 'STIX Two Math', 'Times New Roman', serif;
+            font-style: italic;
+        }
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.85);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.85);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        /* 3D Label Overlays */
+        .label-3d {
+            position: absolute;
+            pointer-events: none;
+            transition: opacity 0.12s ease-out;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            font-weight: 700;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.95);
+            z-index: 10;
+        }
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .katex {
+            font-size: 0.98em;
+        }
+        #canvas-container canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER + LESSON SELECTOR TABS               -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex flex-wrap items-center justify-between gap-2 z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+
+        <!-- Lesson Switcher Tabs -->
+        <div class="flex items-center bg-slate-950/85 p-1 rounded-xl gap-1 shadow-inner normal-case tracking-normal">
+            <button data-lesson="1" class="lesson-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-extrabold bg-amber-400 text-slate-950 shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-cube"></i> <span>Bài 1: Hình hộp</span>
+            </button>
+            <button data-lesson="2" class="lesson-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-draw-polygon"></i> <span>Bài 2: Hình bình hành</span>
+            </button>
+            <button data-lesson="3" class="lesson-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-arrows-to-dot"></i> <span>Bài 3: Hệ thức vectơ</span>
+            </button>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white normal-case tracking-normal">
+            <button id="mobile-tab-3d" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-cube mr-1"></i> 3D
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-book-open mr-1"></i> Đề & Giải
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 3D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[465px] lg:w-[510px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- ========================================================= -->
+            <!-- BÀI 1 CONTENT                                             -->
+            <!-- ========================================================= -->
+            <div id="sidebar-lesson-1" class="lesson-sidebar-group flex flex-col gap-3">
+                <!-- HEADER BADGE -->
+                <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-sky-500/30 shadow-lg shrink-0">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                        <i class="fa-solid fa-cube"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                            LUYỆN TẬP CHUNG - BÀI 1: HÌNH HỘP TRONG $Oxyz$
+                        </h1>
+                        <p class="text-[11px] text-sky-400 font-medium mt-0.5">
+                            Toán 12 • Hệ trục tọa độ trong không gian (Kết nối tri thức)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 1: ĐIỀU KHIỂN TRỰC QUAN 3D -->
+                <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                            <i class="fa-solid fa-sliders text-sky-400 mr-1"></i> Khám phá hình hộp $ABCD.A'B'C'D'$
+                        </span>
+                        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                            <input type="checkbox" class="autorotate-sync w-3.5 h-3.5 accent-sky-400 rounded">
+                            <span>Tự động xoay</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-1 text-[10px] sm:text-[11px] font-bold">
+                        <button data-l1-step="0" class="l1-step-btn py-1.5 px-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition">Tất cả</button>
+                        <button data-l1-step="1" class="l1-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Điểm $D$</button>
+                        <button data-l1-step="2" class="l1-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Điểm $B'$</button>
+                        <button data-l1-step="3" class="l1-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Điểm $C'$</button>
+                        <button data-l1-step="4" class="l1-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Điểm $D'$</button>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1.5 text-center font-mono text-[11px]">
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-emerald-500/40">
+                            <div class="text-[10px] text-emerald-400 font-bold">Đỉnh $D$</div>
+                            <div class="text-white font-semibold">(2; -1; -3)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-amber-500/40">
+                            <div class="text-[10px] text-amber-400 font-bold">Đỉnh $B'$</div>
+                            <div class="text-white font-semibold">(1; 5; 3)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-purple-500/40">
+                            <div class="text-[10px] text-purple-400 font-bold">Đỉnh $C'$</div>
+                            <div class="text-white font-semibold">(3; 4; 0)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-rose-500/40">
+                            <div class="text-[10px] text-rose-400 font-bold">Đỉnh $D'$</div>
+                            <div class="text-white font-semibold">(3; 1; 0)</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 text-xs text-slate-300 border-t border-slate-800/80">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="l1-toggle-vectors" checked class="w-3.5 h-3.5 accent-amber-400 rounded">
+                            <span>Vectơ bằng nhau ($\overrightarrow{AA'} = \overrightarrow{BB'} = \dots$)</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="l1-toggle-faces" checked class="w-3.5 h-3.5 accent-sky-400 rounded">
+                            <span>Mặt hình hộp</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: ĐỀ BÀI -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-sky-500 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-sky-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines"></i> 1. ĐỀ BÀI (LUYỆN TẬP CHUNG - BÀI 1)
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">
+                            SGK Toán 12
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                        <p>
+                            Trong không gian $Oxyz$, cho hình hộp $ABCD.A'B'C'D'$ có:
+                            $$A(0; 0; 0), \quad B(0; 3; 0), \quad C(2; 2; -3), \quad A'(1; 2; 3)$$
+                        </p>
+                        <p class="text-amber-300 font-semibold">
+                            Tìm tọa độ của các đỉnh còn lại của hình hộp (tức tìm tọa độ các đỉnh $D, B', C', D'$).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: LỜI GIẢI CHI TIẾT -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-emerald-500 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i> 2. HƯỚNG DẪN GIẢI CHI TIẾT TỪNG ĐỈNH
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
+                            Chuẩn SGK
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed space-y-2">
+                        <div id="l1-sol-step-1" class="p-2.5 rounded-lg border border-emerald-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-emerald-400">Bước 1. Tìm tọa độ đỉnh $D(x_D; y_D; z_D)$</div>
+                            <p>Vì $ABCD$ là hình bình hành nên $\overrightarrow{AD} = \overrightarrow{BC}$.</p>
+                            <p>Ta có $\overrightarrow{AD} = (x_D; y_D; z_D)$ (do $A(0;0;0)$) và $\overrightarrow{BC} = (2 - 0; \; 2 - 3; \; -3 - 0) = (2; -1; -3)$:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\overrightarrow{AD} = \overrightarrow{BC} \iff D(2; -1; -3)$$
+                            </div>
+                        </div>
+
+                        <div id="l1-sol-step-2" class="p-2.5 rounded-lg border border-amber-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-amber-400">Bước 2. Tìm tọa độ đỉnh $B'(x_{B'}; y_{B'}; z_{B'})$</div>
+                            <p>Vì $ABB'A'$ là hình bình hành nên $\overrightarrow{BB'} = \overrightarrow{AA'}$.</p>
+                            <p>Ta có $\overrightarrow{AA'} = (1; 2; 3)$ và $\overrightarrow{BB'} = (x_{B'} - 0; \; y_{B'} - 3; \; z_{B'} - 0)$:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\begin{cases} x_{B'} = 1 \\ y_{B'} - 3 = 2 \\ z_{B'} = 3 \end{cases} \iff B'(1; 5; 3)$$
+                            </div>
+                        </div>
+
+                        <div id="l1-sol-step-3" class="p-2.5 rounded-lg border border-purple-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-purple-400">Bước 3. Tìm tọa độ đỉnh $C'(x_{C'}; y_{C'}; z_{C'})$</div>
+                            <p>Vì $ACC'A'$ là hình bình hành nên $\overrightarrow{CC'} = \overrightarrow{AA'} = (1; 2; 3)$:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\begin{cases} x_{C'} - 2 = 1 \\ y_{C'} - 2 = 2 \\ z_{C'} - (-3) = 3 \end{cases} \iff \begin{cases} x_{C'} = 3 \\ y_{C'} = 4 \\ z_{C'} = 0 \end{cases} \implies C'(3; 4; 0)$$
+                            </div>
+                        </div>
+
+                        <div id="l1-sol-step-4" class="p-2.5 rounded-lg border border-rose-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-rose-400">Bước 4. Tìm tọa độ đỉnh $D'(x_{D'}; y_{D'}; z_{D'})$</div>
+                            <p>Vì $ADD'A'$ là hình bình hành nên $\overrightarrow{DD'} = \overrightarrow{AA'} = (1; 2; 3)$. Với $D(2; -1; -3)$:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\begin{cases} x_{D'} - 2 = 1 \\ y_{D'} - (-1) = 2 \\ z_{D'} - (-3) = 3 \end{cases} \iff \begin{cases} x_{D'} = 3 \\ y_{D'} = 1 \\ z_{D'} = 0 \end{cases} \implies D'(3; 1; 0)$$
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-emerald-950/50 border border-emerald-500/50 text-center font-bold text-emerald-300">
+                            Vậy tọa độ các đỉnh còn lại là: $D(2; -1; -3)$, $B'(1; 5; 3)$, $C'(3; 4; 0)$, $D'(3; 1; 0)$.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: CÂU HỎI MỞ RỘNG -->
+                <div class="glass-card rounded-xl p-3.5 border-l-4 border-amber-500 space-y-2.5 shrink-0 bg-gradient-to-br from-amber-950/30 to-slate-900/90">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i> 3. CÂU HỎI MỞ RỘNG TƯƠNG TỰ
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                            Luyện tập
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        <span class="font-bold text-amber-300">Câu hỏi:</span> Với hình hộp $ABCD.A'B'C'D'$ đã cho ở trên, tâm $I$ của hình hộp (trung điểm của đường chéo $AC'$) có tọa độ là bao nhiêu?
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <button data-l1-ans="A" class="l1-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>A.</strong> $I\left(\dfrac{3}{2}; 2; 0\right)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l1-ans="B" class="l1-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>B.</strong> $I\left(3; 4; 0\right)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l1-ans="C" class="l1-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>C.</strong> $I\left(1; 1; -\dfrac{3}{2}\right)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l1-ans="D" class="l1-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>D.</strong> $I\left(\dfrac{3}{2}; \dfrac{5}{2}; 0\right)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                    </div>
+
+                    <div id="l1-quiz-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- BÀI 2 CONTENT                                             -->
+            <!-- ========================================================= -->
+            <div id="sidebar-lesson-2" class="lesson-sidebar-group hidden flex-col gap-3">
+                <!-- HEADER BADGE -->
+                <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-sky-500/30 shadow-lg shrink-0">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                        <i class="fa-solid fa-draw-polygon"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                            LUYỆN TẬP CHUNG - BÀI 2: HÌNH BÌNH HÀNH $ABCD$
+                        </h1>
+                        <p class="text-[11px] text-sky-400 font-medium mt-0.5">
+                            Toán 12 • Biểu thức tọa độ các phép toán vectơ (Kết nối tri thức)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 1: ĐIỀU KHIỂN TRỰC QUAN 3D -->
+                <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                            <i class="fa-solid fa-sliders text-sky-400 mr-1"></i> Khám phá hình bình hành $ABCD$
+                        </span>
+                        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                            <input type="checkbox" class="autorotate-sync w-3.5 h-3.5 accent-sky-400 rounded">
+                            <span>Tự động xoay</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+                        <button data-l2-step="0" class="l2-step-btn py-1.5 px-2 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition">Toàn bộ hình</button>
+                        <button data-l2-step="1" class="l2-step-btn py-1.5 px-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Ý a: Đỉnh $A, B, C$</button>
+                        <button data-l2-step="2" class="l2-step-btn py-1.5 px-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Ý b: Đỉnh $D$ & $\overrightarrow{AD}$</button>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1.5 text-center font-mono text-[11px]">
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-sky-500/40">
+                            <div class="text-[10px] text-sky-400 font-bold">Đỉnh $A$</div>
+                            <div class="text-white font-semibold">(2; 1; -1)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-sky-500/40">
+                            <div class="text-[10px] text-sky-400 font-bold">Đỉnh $B$</div>
+                            <div class="text-white font-semibold">(1; 2; 3)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-sky-500/40">
+                            <div class="text-[10px] text-sky-400 font-bold">Đỉnh $C$</div>
+                            <div class="text-white font-semibold">(-2; -1; 0)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-emerald-500/50">
+                            <div class="text-[10px] text-emerald-400 font-bold">Đỉnh $D$</div>
+                            <div class="text-white font-semibold">(-1; -2; -4)</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 text-xs text-slate-300 border-t border-slate-800/80">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="l2-toggle-posvecs" checked class="w-3.5 h-3.5 accent-amber-400 rounded">
+                            <span>Vectơ vị trí $\overrightarrow{OA}, \overrightarrow{OB}, \overrightarrow{OC}$</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="l2-toggle-diagonals" checked class="w-3.5 h-3.5 accent-purple-400 rounded">
+                            <span>Đường chéo & Tâm $I$</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: ĐỀ BÀI -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-sky-500 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-sky-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines"></i> 1. ĐỀ BÀI (LUYỆN TẬP CHUNG - BÀI 2)
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">
+                            SGK Toán 12
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                        <p>
+                            Trong không gian $Oxyz$, cho hình bình hành $ABCD$ có:
+                            $$\overrightarrow{OA} = 2\vec{i} + \vec{j} - \vec{k}, \quad \overrightarrow{OB} = \vec{i} + 2\vec{j} + 3\vec{k}, \quad \overrightarrow{OC} = -2\vec{i} - \vec{j}$$
+                        </p>
+                        <p class="text-amber-300 font-semibold">
+                            a) Tìm tọa độ của các điểm $A, B, C$.<br>
+                            b) Tìm tọa độ của điểm $D$ và của vectơ $\overrightarrow{AD}$.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: LỜI GIẢI CHI TIẾT -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-emerald-500 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i> 2. HƯỚNG DẪN GIẢI CHI TIẾT
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
+                            Chuẩn SGK
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed space-y-2">
+                        <div id="l2-sol-step-1" class="p-2.5 rounded-lg border border-sky-500/40 bg-slate-950/75 space-y-1.5 transition-all overflow-x-auto">
+                            <div class="font-bold text-sky-400">a) Tìm tọa độ của các điểm $A, B, C$</div>
+                            <p>Theo định nghĩa tọa độ của điểm trong không gian $Oxyz$, với mọi điểm $M$, nếu $\overrightarrow{OM} = x\vec{i} + y\vec{j} + z\vec{k}$ thì $M(x; y; z)$. Do đó:</p>
+                            <ul class="list-disc pl-4 space-y-1 text-white font-medium">
+                                <li>$\overrightarrow{OA} = 2\vec{i} + 1\vec{j} + (-1)\vec{k} \implies A(2; 1; -1)$.</li>
+                                <li>$\overrightarrow{OB} = 1\vec{i} + 2\vec{j} + 3\vec{k} \implies B(1; 2; 3)$.</li>
+                                <li>$\overrightarrow{OC} = (-2)\vec{i} + (-1)\vec{j} + 0\vec{k} \implies C(-2; -1; 0)$.</li>
+                            </ul>
+                        </div>
+
+                        <div id="l2-sol-step-2" class="p-2.5 rounded-lg border border-emerald-500/40 bg-slate-950/75 space-y-1.5 transition-all overflow-x-auto">
+                            <div class="font-bold text-emerald-400">b) Tìm tọa độ của điểm $D$ và của vectơ $\overrightarrow{AD}$</div>
+                            <p>Gọi $D(x_D; y_D; z_D)$. Vì $ABCD$ là hình bình hành nên ta có đẳng thức vectơ:</p>
+                            <div class="text-center font-bold text-amber-300 py-0.5">
+                                $$\overrightarrow{AD} = \overrightarrow{BC}$$
+                            </div>
+                            <p>Ta tính tọa độ vectơ $\overrightarrow{BC}$ với $B(1; 2; 3)$ và $C(-2; -1; 0)$:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\overrightarrow{BC} = (-2 - 1; \; -1 - 2; \; 0 - 3) = (-3; -3; -3)$$
+                            </div>
+                            <p>Vì $\overrightarrow{AD} = \overrightarrow{BC}$ nên ngay lập tức suy ra:</p>
+                            <div class="text-center font-bold text-emerald-300 py-0.5">
+                                $$\overrightarrow{AD} = (-3; -3; -3)$$
+                            </div>
+                            <p>Mặt khác, $\overrightarrow{AD} = (x_D - 2; \; y_D - 1; \; z_D - (-1))$, do đó:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\begin{cases} x_D - 2 = -3 \\ y_D - 1 = -3 \\ z_D + 1 = -3 \end{cases} \iff \begin{cases} x_D = -1 \\ y_D = -2 \\ z_D = -4 \end{cases} \implies D(-1; -2; -4)$$
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-emerald-950/50 border border-emerald-500/50 text-center font-bold text-emerald-300">
+                            Kết luận: $A(2; 1; -1)$, $B(1; 2; 3)$, $C(-2; -1; 0)$, $D(-1; -2; -4)$ và $\overrightarrow{AD} = (-3; -3; -3)$.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: CÂU HỎI MỞ RỘNG -->
+                <div class="glass-card rounded-xl p-3.5 border-l-4 border-amber-500 space-y-2.5 shrink-0 bg-gradient-to-br from-amber-950/30 to-slate-900/90">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i> 3. CÂU HỎI MỞ RỘNG TƯƠNG TỰ
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                            Luyện tập
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        <span class="font-bold text-amber-300">Câu hỏi:</span> Với hình bình hành $ABCD$ đã cho ở trên, giao điểm $I$ của hai đường chéo $AC$ và $BD$ có tọa độ là bao nhiêu?
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <button data-l2-ans="A" class="l2-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>A.</strong> $I\left(0; 0; -\dfrac{1}{2}\right)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l2-ans="B" class="l2-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>B.</strong> $I\left(0; 0; \dfrac{1}{2}\right)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l2-ans="C" class="l2-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>C.</strong> $I\left(2; 1; -\dfrac{1}{2}\right)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l2-ans="D" class="l2-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>D.</strong> $I\left(0; 1; -\dfrac{1}{2}\right)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                    </div>
+
+                    <div id="l2-quiz-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- BÀI 3 CONTENT                                             -->
+            <!-- ========================================================= -->
+            <div id="sidebar-lesson-3" class="lesson-sidebar-group hidden flex-col gap-3">
+                <!-- HEADER BADGE -->
+                <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-sky-500/30 shadow-lg shrink-0">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                        <i class="fa-solid fa-arrows-to-dot"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                            LUYỆN TẬP CHUNG - BÀI 3: HỆ THỨC VECTƠ
+                        </h1>
+                        <p class="text-[11px] text-sky-400 font-medium mt-0.5">
+                            Toán 12 • Biểu thức tọa độ các phép toán vectơ (Kết nối tri thức)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 1: ĐIỀU KHIỂN TRỰC QUAN 3D -->
+                <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                            <i class="fa-solid fa-sliders text-sky-400 mr-1"></i> Trực quan hóa vectơ trong $Oxyz$
+                        </span>
+                        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                            <input type="checkbox" class="autorotate-sync w-3.5 h-3.5 accent-sky-400 rounded">
+                            <span>Tự động xoay</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1 text-[11px] font-bold">
+                        <button data-l3-step="0" class="l3-step-btn py-1.5 px-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition">Toàn bộ</button>
+                        <button data-l3-step="1" class="l3-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">1. Vectơ $\overrightarrow{BA}$</button>
+                        <button data-l3-step="2" class="l3-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">2. $-2\overrightarrow{BA}$</button>
+                        <button data-l3-step="3" class="l3-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">3. Điểm $C$</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]">
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-sky-500/40">
+                            <div class="text-[10px] text-sky-400 font-bold">Điểm $A$</div>
+                            <div class="text-white font-semibold">(2; -1; 3)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-sky-500/40">
+                            <div class="text-[10px] text-sky-400 font-bold">Điểm $B$</div>
+                            <div class="text-white font-semibold">(4; 0; 1)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-emerald-500/50">
+                            <div class="text-[10px] text-emerald-400 font-bold">Điểm $C$</div>
+                            <div class="text-white font-semibold">(8; 2; -3)</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 text-xs text-slate-300 border-t border-slate-800/80">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="l3-toggle-projections" checked class="w-3.5 h-3.5 accent-amber-400 rounded">
+                            <span>Đường gióng tọa độ</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="l3-toggle-collinear" checked class="w-3.5 h-3.5 accent-purple-400 rounded">
+                            <span>Đường thẳng qua $A, B, C$</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: ĐỀ BÀI -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-sky-500 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-sky-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines"></i> 1. ĐỀ BÀI (LUYỆN TẬP CHUNG - BÀI 3)
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">
+                            SGK Toán 12
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                        <p>
+                            Trong không gian $Oxyz$, cho hai điểm $A(2; -1; 3)$ và $B(4; 0; 1)$.
+                        </p>
+                        <p class="text-amber-300 font-semibold">
+                            Tìm tọa độ của điểm $C$ thỏa mãn hệ thức:
+                            $$\overrightarrow{BC} = -2\overrightarrow{BA}$$
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: LỜI GIẢI CHI TIẾT -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-emerald-500 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i> 2. HƯỚNG DẪN GIẢI CHI TIẾT
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
+                            Chuẩn SGK
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed space-y-2">
+                        <div id="l3-sol-step-1" class="p-2.5 rounded-lg border border-sky-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-sky-400">Bước 1. Tính tọa độ vectơ $\overrightarrow{BA}$</div>
+                            <p>Với $A(2; -1; 3)$ và $B(4; 0; 1)$, ta có:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\overrightarrow{BA} = (2 - 4; \; -1 - 0; \; 3 - 1) = (-2; -1; 2)$$
+                            </div>
+                            <p class="text-[11px] text-slate-300">
+                                (Nhận xét: $\overrightarrow{BC} = -2\overrightarrow{BA} = 2\overrightarrow{AB}$ nên $B$ nằm giữa $A$ và $C$ với $BC = 2AB$.)
+                            </p>
+                        </div>
+
+                        <div id="l3-sol-step-2" class="p-2.5 rounded-lg border border-amber-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-amber-400">Bước 2. Tính tọa độ vectơ $-2\overrightarrow{BA}$</div>
+                            <p>Nhân mỗi tọa độ của vectơ $\overrightarrow{BA}$ với $-2$, ta được:</p>
+                            <div class="text-center font-bold text-amber-300 py-0.5">
+                                $$-2\overrightarrow{BA} = (-2 \cdot (-2); \; -2 \cdot (-1); \; -2 \cdot 2) = (4; 2; -4)$$
+                            </div>
+                        </div>
+
+                        <div id="l3-sol-step-3" class="p-2.5 rounded-lg border border-emerald-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-emerald-400">Bước 3. Tìm tọa độ điểm $C(x_C; y_C; z_C)$</div>
+                            <p>Gọi $C(x_C; y_C; z_C)$. Ta có $\overrightarrow{BC} = (x_C - 4; \; y_C - 0; \; z_C - 1)$.</p>
+                            <p>Do $\overrightarrow{BC} = -2\overrightarrow{BA}$ nên hai vectơ có các tọa độ tương ứng bằng nhau:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\begin{cases} x_C - 4 = 4 \\ y_C - 0 = 2 \\ z_C - 1 = -4 \end{cases} \iff \begin{cases} x_C = 8 \\ y_C = 2 \\ z_C = -3 \end{cases} \implies C(8; 2; -3)$$
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-emerald-950/50 border border-emerald-500/50 text-center font-bold text-emerald-300">
+                            Kết luận: Điểm cần tìm có tọa độ là $\boxed{C(8; 2; -3)}$.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: CÂU HỎI MỞ RỘNG -->
+                <div class="glass-card rounded-xl p-3.5 border-l-4 border-amber-500 space-y-2.5 shrink-0 bg-gradient-to-br from-amber-950/30 to-slate-900/90">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i> 3. CÂU HỎI MỞ RỘNG TƯƠNG TỰ
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                            Luyện tập
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        <span class="font-bold text-amber-300">Câu hỏi:</span> Với cùng hai điểm $A(2; -1; 3)$ và $B(4; 0; 1)$, nếu điểm $D$ thỏa mãn hệ thức $\overrightarrow{AD} = 3\overrightarrow{AB}$ thì tọa độ của điểm $D$ là bao nhiêu?
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <button data-l3-ans="A" class="l3-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>A.</strong> $D(6; 3; -6)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l3-ans="B" class="l3-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>B.</strong> $D(8; 2; -3)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l3-ans="C" class="l3-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>C.</strong> $D(-4; -4; 9)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-l3-ans="D" class="l3-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>D.</strong> $D(10; 3; -5)$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                    </div>
+
+                    <div id="l3-quiz-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 3D VIEWPORT CONTAINER -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+
+            <!-- 3D WebGL Canvas -->
+            <div id="canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Top-Left Floating Formula HUD -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[92%] sm:max-w-lg">
+                <div class="glass-card px-3.5 py-2.5 rounded-xl border border-sky-500/30 shadow-xl space-y-1">
+                    <div class="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-vector-square"></i>
+                        <span id="hud-title">QUY TẮC HÌNH HỘP TRONG KHÔNG GIAN Oxyz</span>
+                    </div>
+                    <div id="hud-formula" class="text-xs sm:text-sm font-bold text-white"></div>
+                </div>
+            </div>
+
+            <!-- Dynamic 3D Floating Labels Overlay -->
+            <div id="labels-container" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-reset-cam" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg" title="Đặt lại góc nhìn 3D">
+                    <i class="fa-solid fa-camera-rotate mr-1"></i> Góc nhìn chuẩn
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg" title="Toàn màn hình">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[92%] md:w-auto">
+                <div class="glass-card px-4 py-1.5 rounded-full text-xs text-slate-300 flex items-center justify-center gap-3 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-mouse text-sky-400"></i> Kéo chuột trái / Vuốt để xoay 3D</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-sky-400"></i> Chuột phải để di chuyển</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-magnifying-glass-plus text-sky-400"></i> Cuộn chuột để Thu/Phóng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- UNIFIED THREE.JS 3D ENGINE & MATHEMATICAL LOGIC (BÀI 1, 2, 3)     -->
+    <!-- ================================================================= -->
+    <script>
+        /**
+         * UNIFIED 3D VISUALIZATION ENGINE (BÀI 1 + BÀI 2 + BÀI 3)
+         * HỌC TOÁN CÙNG THẦY TÔN TÚ
+         * Strict right-handed Oxyz mapping with +Oz UP:
+         *   Math X -> Three.js +Z (front-left)
+         *   Math Y -> Three.js +X (front-right)
+         *   Math Z -> Three.js +Y (vertical up)
+         */
+
+        function mathToWorld(x, y, z) {
+            return new THREE.Vector3(y, z, x);
+        }
+
+        const appState = {
+            currentLesson: 1,
+            autoRotate: false,
+            l1: {
+                step: 0,
+                showVectors: true,
+                showFaces: true
+            },
+            l2: {
+                step: 0,
+                showPosVecs: true,
+                showDiagonals: true
+            },
+            l3: {
+                step: 0,
+                showProjections: true,
+                showCollinear: true
+            }
+        };
+
+        const CAMERA_PRESETS = {
+            1: { pos: [10.5, 7.5, 11.0], target: [2.0, 0.2, 1.5] },
+            2: { pos: [10.5, 6.5, 11.5], target: [0.0, -0.5, 0.0] },
+            3: { pos: [11.5, 7.5, 13.5], target: [0.5, 0.2, 4.5] }
+        };
+
+        let scene, camera, renderer, controls;
+        let axesGroup, mainGroup;
+        let tempVec;
+        let activeLabels = [];
+
+        const container = document.getElementById('canvas-container');
+        const labelsContainer = document.getElementById('labels-container');
+
+        function safeRenderKaTeX(latex, elementId, options = {}) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            try {
+                if (typeof katex !== 'undefined') {
+                    katex.render(latex, el, { throwOnError: false, ...options });
+                } else {
+                    el.innerText = latex;
+                }
+            } catch (err) {
+                el.innerText = latex;
+            }
+        }
+
+        function renderMathInPage() {
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(document.body, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '\\[', right: '\\]', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false}
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function init3D() {
+            if (typeof THREE === 'undefined') return;
+            tempVec = new THREE.Vector3();
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x070b14);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(...CAMERA_PRESETS[1].pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(...CAMERA_PRESETS[1].target);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(14, 22, 16);
+            scene.add(dirLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+            rimLight.position.set(-12, -8, -12);
+            scene.add(rimLight);
+
+            axesGroup = new THREE.Group();
+            scene.add(axesGroup);
+
+            mainGroup = new THREE.Group();
+            scene.add(mainGroup);
+
+            rebuild3DScene();
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function clearGroup(grp) {
+            while (grp.children.length > 0) {
+                const child = grp.children[0];
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) {
+                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                    else child.material.dispose();
+                }
+                grp.remove(child);
+            }
+        }
+
+        function createAxisArrow(pStart, pEnd, color) {
+            const dir = new THREE.Vector3().subVectors(pEnd, pStart);
+            const len = dir.length();
+            const unit = dir.clone().normalize();
+            const headLen = 0.32;
+            const shaftLen = len - headLen;
+
+            const mat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.4 });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, shaftLen, 14), mat);
+            shaft.position.copy(pStart).addScaledVector(unit, shaftLen * 0.5);
+            shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            axesGroup.add(shaft);
+
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, headLen, 16), mat);
+            cone.position.copy(pStart).addScaledVector(unit, shaftLen + headLen * 0.5);
+            cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            axesGroup.add(cone);
+        }
+
+        function buildAxesForLesson(lessonId) {
+            clearGroup(axesGroup);
+            if (lessonId === 1) {
+                const grid = new THREE.GridHelper(12, 12, 0x334155, 0x1e293b);
+                axesGroup.add(grid);
+                createAxisArrow(mathToWorld(-2.5, 0, 0), mathToWorld(5.8, 0, 0), 0xef4444);
+                createAxisArrow(mathToWorld(0, -2.5, 0), mathToWorld(0, 6.5, 0), 0x10b981);
+                createAxisArrow(mathToWorld(0, 0, -4.2), mathToWorld(0, 0, 5.2), 0x3b82f6);
+            } else if (lessonId === 2) {
+                const grid = new THREE.GridHelper(12, 12, 0x334155, 0x1e293b);
+                axesGroup.add(grid);
+                const origMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.14, 20, 20),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x94a3b8, emissiveIntensity: 0.6 })
+                );
+                axesGroup.add(origMesh);
+                createAxisArrow(mathToWorld(-4.5, 0, 0), mathToWorld(5.5, 0, 0), 0xef4444);
+                createAxisArrow(mathToWorld(0, -4.5, 0), mathToWorld(0, 5.5, 0), 0x10b981);
+                createAxisArrow(mathToWorld(0, 0, -5.2), mathToWorld(0, 0, 5.2), 0x3b82f6);
+            } else {
+                const grid = new THREE.GridHelper(16, 16, 0x334155, 0x1e293b);
+                grid.position.set(0, 0, 3);
+                axesGroup.add(grid);
+                const origMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.14, 20, 20),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x94a3b8, emissiveIntensity: 0.6 })
+                );
+                axesGroup.add(origMesh);
+                createAxisArrow(mathToWorld(-2.5, 0, 0), mathToWorld(9.5, 0, 0), 0xef4444);
+                createAxisArrow(mathToWorld(0, -3.5, 0), mathToWorld(0, 5.5, 0), 0x10b981);
+                createAxisArrow(mathToWorld(0, 0, -4.5), mathToWorld(0, 0, 5.2), 0x3b82f6);
+            }
+        }
+
+        function addDashedLine(p1, p2, color) {
+            const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+            const mat = new THREE.LineDashedMaterial({ color: color, dashSize: 0.2, gapSize: 0.14 });
+            const line = new THREE.Line(geo, mat);
+            line.computeLineDistances();
+            mainGroup.add(line);
+            return line;
+        }
+
+        function addEdge3D(p1, p2, color, radius = 0.042, dashed = false) {
+            if (dashed) {
+                return addDashedLine(p1, p2, color);
+            } else {
+                const dir = new THREE.Vector3().subVectors(p2, p1);
+                const len = dir.length();
+                if (len < 1e-4) return null;
+                const geo = new THREE.CylinderGeometry(radius, radius, len, 14);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: color,
+                    emissive: color,
+                    emissiveIntensity: 0.4,
+                    roughness: 0.25
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+                mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+                mainGroup.add(mesh);
+                return mesh;
+            }
+        }
+
+        function addVectorArrow3D(p1, p2, color, radius = 0.065) {
+            const dir = new THREE.Vector3().subVectors(p2, p1);
+            const len = dir.length();
+            if (len < 0.05) return;
+            const unit = dir.clone().normalize();
+            const headLen = 0.36;
+            const shaftLen = Math.max(0.01, len - headLen);
+
+            const mat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.55 });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftLen, 16), mat);
+            shaft.position.copy(p1).addScaledVector(unit, shaftLen * 0.5);
+            shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            mainGroup.add(shaft);
+
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.5, headLen, 16), mat);
+            cone.position.copy(p1).addScaledVector(unit, shaftLen + headLen * 0.5);
+            cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            mainGroup.add(cone);
+        }
+
+        function addVertexSphere(pos, color, radius = 0.16) {
+            const geo = new THREE.SphereGeometry(radius, 24, 24);
+            const mat = new THREE.MeshStandardMaterial({
+                color: color,
+                emissive: color,
+                emissiveIntensity: 0.75
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.copy(pos);
+            mainGroup.add(mesh);
+            return mesh;
+        }
+
+        function addQuadFace(pts, color, opacity = 0.18) {
+            const positions = [
+                pts[0].x, pts[0].y, pts[0].z,
+                pts[1].x, pts[1].y, pts[1].z,
+                pts[2].x, pts[2].y, pts[2].z,
+                pts[0].x, pts[0].y, pts[0].z,
+                pts[2].x, pts[2].y, pts[2].z,
+                pts[3].x, pts[3].y, pts[3].z
+            ];
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.computeVertexNormals();
+            const mat = new THREE.MeshPhysicalMaterial({
+                color: color,
+                transparent: true,
+                opacity: opacity,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                roughness: 0.25
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.renderOrder = 1;
+            mainGroup.add(mesh);
+        }
+
+        function addProjectionBox(mathPt, color) {
+            const [x, y, z] = mathPt;
+            const p = mathToWorld(x, y, z);
+            const pXY = mathToWorld(x, y, 0);
+            const pX = mathToWorld(x, 0, 0);
+            const pY = mathToWorld(0, y, 0);
+            const pZ = mathToWorld(0, 0, z);
+
+            addDashedLine(p, pXY, color);
+            addDashedLine(pXY, pX, color);
+            addDashedLine(pXY, pY, color);
+            addDashedLine(p, pZ, color);
+        }
+
+        function registerLabel(text, pos, bgClass) {
+            activeLabels.push({ text, pos: pos.clone(), bgClass });
+        }
+
+        // =============================================================
+        // RENDER LESSON 1: HÌNH HỘP ABCD.A'B'C'D'
+        // =============================================================
+        function buildLesson1Scene() {
+            const s = appState.l1.step;
+            const VERTS = {
+                A:  [0, 0, 0],
+                B:  [0, 3, 0],
+                C:  [2, 2, -3],
+                D:  [2, -1, -3],
+                Ap: [1, 2, 3],
+                Bp: [1, 5, 3],
+                Cp: [3, 4, 0],
+                Dp: [3, 1, 0]
+            };
+
+            registerLabel("x", mathToWorld(6.1, 0, 0), "bg-red-600/90 text-white border-red-300/40");
+            registerLabel("y", mathToWorld(0, 6.8, 0), "bg-emerald-600/90 text-white border-emerald-300/40");
+            registerLabel("z", mathToWorld(0, 0, 5.5), "bg-blue-600/90 text-white border-blue-300/40");
+
+            const wA  = mathToWorld(...VERTS.A);
+            const wB  = mathToWorld(...VERTS.B);
+            const wC  = mathToWorld(...VERTS.C);
+            const wD  = mathToWorld(...VERTS.D);
+            const wAp = mathToWorld(...VERTS.Ap);
+            const wBp = mathToWorld(...VERTS.Bp);
+            const wCp = mathToWorld(...VERTS.Cp);
+            const wDp = mathToWorld(...VERTS.Dp);
+
+            if (appState.l1.showFaces) {
+                addQuadFace([wA, wB, wC, wD], 0x0284c7, 0.16);
+                addQuadFace([wAp, wBp, wCp, wDp], 0x8b5cf6, 0.16);
+                addQuadFace([wA, wB, wBp, wAp], 0x38bdf8, 0.10);
+                addQuadFace([wD, wC, wCp, wDp], 0x38bdf8, 0.10);
+                addQuadFace([wB, wC, wCp, wBp], 0x38bdf8, 0.10);
+                addQuadFace([wA, wD, wDp, wAp], 0x38bdf8, 0.10);
+            }
+
+            const baseCol = 0x475569;
+            addEdge3D(wA, wB, baseCol, 0.04);
+            addEdge3D(wB, wC, baseCol, 0.04);
+            addEdge3D(wC, wD, baseCol, 0.04);
+            addEdge3D(wD, wA, baseCol, 0.04);
+
+            addEdge3D(wAp, wBp, baseCol, 0.04);
+            addEdge3D(wBp, wCp, baseCol, 0.04);
+            addEdge3D(wCp, wDp, baseCol, 0.04);
+            addEdge3D(wDp, wAp, baseCol, 0.04);
+
+            addEdge3D(wA, wAp, baseCol, 0.04);
+            addEdge3D(wB, wBp, baseCol, 0.04);
+            addEdge3D(wC, wCp, baseCol, 0.04);
+            addEdge3D(wD, wDp, baseCol, 0.04);
+
+            if (appState.l1.showVectors) {
+                if (s === 0 || s === 1) {
+                    addVectorArrow3D(wB, wC, 0x10b981, s === 1 ? 0.08 : 0.06);
+                    addVectorArrow3D(wA, wD, 0x10b981, s === 1 ? 0.08 : 0.06);
+                }
+                if (s === 0 || s === 2 || s === 3 || s === 4) {
+                    addVectorArrow3D(wA, wAp, 0x38bdf8, 0.075);
+                }
+                if (s === 0 || s === 2) {
+                    addVectorArrow3D(wB, wBp, 0xf59e0b, s === 2 ? 0.085 : 0.06);
+                }
+                if (s === 0 || s === 3) {
+                    addVectorArrow3D(wC, wCp, 0xa855f7, s === 3 ? 0.085 : 0.06);
+                }
+                if (s === 0 || s === 4) {
+                    addVectorArrow3D(wD, wDp, 0xf43f5e, s === 4 ? 0.085 : 0.06);
+                }
+            }
+
+            addVertexSphere(wA, 0x38bdf8, 0.16);
+            addVertexSphere(wB, 0x38bdf8, 0.16);
+            addVertexSphere(wC, 0x38bdf8, 0.16);
+            addVertexSphere(wAp, 0x38bdf8, 0.16);
+
+            addVertexSphere(wD, 0x10b981, s === 1 ? 0.24 : 0.18);
+            addVertexSphere(wBp, 0xf59e0b, s === 2 ? 0.24 : 0.18);
+            addVertexSphere(wCp, 0xa855f7, s === 3 ? 0.24 : 0.18);
+            addVertexSphere(wDp, 0xf43f5e, s === 4 ? 0.24 : 0.18);
+
+            registerLabel("A ≡ O(0;0;0)", wA.clone().add(new THREE.Vector3(-0.6, 0.3, -0.3)), "bg-sky-600/90 text-white border-sky-300/40");
+            registerLabel("B(0;3;0)", wB.clone().add(new THREE.Vector3(0.5, 0.25, -0.2)), "bg-sky-600/90 text-white border-sky-300/40");
+            registerLabel("C(2;2;-3)", wC.clone().add(new THREE.Vector3(0.5, -0.25, 0.3)), "bg-sky-600/90 text-white border-sky-300/40");
+            registerLabel("A'(1;2;3)", wAp.clone().add(new THREE.Vector3(-0.3, 0.38, -0.2)), "bg-sky-600/90 text-white border-sky-300/40");
+
+            registerLabel("D(2;-1;-3)", wD.clone().add(new THREE.Vector3(-0.55, -0.25, 0.3)), "bg-emerald-600/95 text-white border-emerald-200");
+            registerLabel("B'(1;5;3)", wBp.clone().add(new THREE.Vector3(0.55, 0.35, 0.1)), "bg-amber-500 text-slate-950 font-extrabold border-white");
+            registerLabel("C'(3;4;0)", wCp.clone().add(new THREE.Vector3(0.55, 0.25, 0.3)), "bg-purple-600/95 text-white border-purple-200");
+            registerLabel("D'(3;1;0)", wDp.clone().add(new THREE.Vector3(-0.55, 0.25, 0.3)), "bg-rose-600/95 text-white border-rose-200");
+
+            const hudTitle = document.getElementById('hud-title');
+            if (s === 1) {
+                hudTitle.innerText = "BÀI 1 - BƯỚC 1: TÌM TỌA ĐỘ ĐỈNH D";
+                safeRenderKaTeX(`\\overrightarrow{AD} = \\overrightarrow{BC} = (2; -1; -3) \\implies D(2; -1; -3)`, 'hud-formula');
+            } else if (s === 2) {
+                hudTitle.innerText = "BÀI 1 - BƯỚC 2: TÌM TỌA ĐỘ ĐỈNH B'";
+                safeRenderKaTeX(`\\overrightarrow{BB'} = \\overrightarrow{AA'} = (1; 2; 3) \\implies B'(1; 5; 3)`, 'hud-formula');
+            } else if (s === 3) {
+                hudTitle.innerText = "BÀI 1 - BƯỚC 3: TÌM TỌA ĐỘ ĐỈNH C'";
+                safeRenderKaTeX(`\\overrightarrow{CC'} = \\overrightarrow{AA'} = (1; 2; 3) \\implies C'(3; 4; 0)`, 'hud-formula');
+            } else if (s === 4) {
+                hudTitle.innerText = "BÀI 1 - BƯỚC 4: TÌM TỌA ĐỘ ĐỈNH D'";
+                safeRenderKaTeX(`\\overrightarrow{DD'} = \\overrightarrow{AA'} = (1; 2; 3) \\implies D'(3; 1; 0)`, 'hud-formula');
+            } else {
+                hudTitle.innerText = "BÀI 1: QUY TẮC HÌNH HỘP TRONG KHÔNG GIAN Oxyz";
+                safeRenderKaTeX(`\\overrightarrow{AD} = \\overrightarrow{BC} \\quad \\text{và} \\quad \\overrightarrow{BB'} = \\overrightarrow{CC'} = \\overrightarrow{DD'} = \\overrightarrow{AA'}`, 'hud-formula');
+            }
+        }
+
+        // =============================================================
+        // RENDER LESSON 2: HÌNH BÌNH HÀNH ABCD
+        // =============================================================
+        function buildLesson2Scene() {
+            const s = appState.l2.step;
+            const PTS = {
+                O: [0, 0, 0],
+                A: [2, 1, -1],
+                B: [1, 2, 3],
+                C: [-2, -1, 0],
+                D: [-1, -2, -4],
+                I: [0, 0, -0.5]
+            };
+
+            registerLabel("O(0;0;0)", mathToWorld(0, 0, 0).add(new THREE.Vector3(-0.4, 0.25, -0.3)), "bg-slate-800/90 text-white border-slate-400");
+            registerLabel("x", mathToWorld(5.8, 0, 0), "bg-red-600/90 text-white border-red-300/40");
+            registerLabel("y", mathToWorld(0, 5.8, 0), "bg-emerald-600/90 text-white border-emerald-300/40");
+            registerLabel("z", mathToWorld(0, 0, 5.5), "bg-blue-600/90 text-white border-blue-300/40");
+
+            const wO = mathToWorld(...PTS.O);
+            const wA = mathToWorld(...PTS.A);
+            const wB = mathToWorld(...PTS.B);
+            const wC = mathToWorld(...PTS.C);
+            const wD = mathToWorld(...PTS.D);
+            const wI = mathToWorld(...PTS.I);
+
+            addQuadFace([wA, wB, wC, wD], 0x0284c7, 0.22);
+            addEdge3D(wA, wB, 0x38bdf8, 0.045);
+            addEdge3D(wC, wD, 0x38bdf8, 0.045);
+
+            if (s === 0 || s === 2) {
+                addVectorArrow3D(wB, wC, 0x10b981, s === 2 ? 0.085 : 0.065);
+                addVectorArrow3D(wA, wD, 0xf59e0b, s === 2 ? 0.085 : 0.065);
+                registerLabel("BC = (-3;-3;-3)", wB.clone().lerp(wC, 0.5).add(new THREE.Vector3(0, 0.4, 0)), "bg-emerald-600/95 text-white border-emerald-200");
+                registerLabel("AD = (-3;-3;-3)", wA.clone().lerp(wD, 0.5).add(new THREE.Vector3(0, -0.4, 0)), "bg-amber-500 text-slate-950 font-extrabold border-white");
+            } else {
+                addEdge3D(wB, wC, 0x38bdf8, 0.045);
+                addEdge3D(wA, wD, 0x38bdf8, 0.045);
+            }
+
+            if (appState.l2.showPosVecs || s === 1) {
+                const rad = s === 1 ? 0.07 : 0.045;
+                addVectorArrow3D(wO, wA, 0xf43f5e, rad);
+                addVectorArrow3D(wO, wB, 0xa855f7, rad);
+                addVectorArrow3D(wO, wC, 0x06b6d4, rad);
+            }
+
+            if (appState.l2.showDiagonals) {
+                addEdge3D(wA, wC, 0x94a3b8, 0.03, true);
+                addEdge3D(wB, wD, 0x94a3b8, 0.03, true);
+                addVertexSphere(wI, 0xa855f7, 0.14);
+                registerLabel("I(0; 0; -1/2)", wI.clone().add(new THREE.Vector3(0.55, 0.25, 0)), "bg-purple-600/95 text-white border-purple-200");
+            }
+
+            addVertexSphere(wA, 0x38bdf8, 0.17);
+            addVertexSphere(wB, 0x38bdf8, 0.17);
+            addVertexSphere(wC, 0x38bdf8, 0.17);
+            addVertexSphere(wD, 0x10b981, s === 2 ? 0.24 : 0.19);
+
+            registerLabel("A(2; 1; -1)", wA.clone().add(new THREE.Vector3(0.45, 0.25, 0.3)), "bg-sky-600/95 text-white border-sky-200");
+            registerLabel("B(1; 2; 3)", wB.clone().add(new THREE.Vector3(0.45, 0.3, 0.2)), "bg-sky-600/95 text-white border-sky-200");
+            registerLabel("C(-2; -1; 0)", wC.clone().add(new THREE.Vector3(-0.55, 0.25, -0.3)), "bg-sky-600/95 text-white border-sky-200");
+            registerLabel("D(-1; -2; -4)", wD.clone().add(new THREE.Vector3(-0.55, -0.35, -0.2)), "bg-emerald-600/95 text-white border-emerald-200 font-extrabold");
+
+            const hudTitle = document.getElementById('hud-title');
+            if (s === 1) {
+                hudTitle.innerText = "BÀI 2 - Ý A: TỌA ĐỘ CÁC ĐIỂM TỪ VECTƠ VỊ TRÍ";
+                safeRenderKaTeX(`\\overrightarrow{OM} = x\\vec{i} + y\\vec{j} + z\\vec{k} \\iff M(x; y; z)`, 'hud-formula');
+            } else if (s === 2) {
+                hudTitle.innerText = "BÀI 2 - Ý B: QUY TẮC HÌNH BÌNH HÀNH ABCD";
+                safeRenderKaTeX(`\\overrightarrow{AD} = \\overrightarrow{BC} = (-3; -3; -3) \\implies D(-1; -2; -4)`, 'hud-formula');
+            } else {
+                hudTitle.innerText = "BÀI 2: HÌNH BÌNH HÀNH ABCD TRONG KHÔNG GIAN Oxyz";
+                safeRenderKaTeX(`ABCD \\text{ là hình bình hành } \\iff \\overrightarrow{AD} = \\overrightarrow{BC} = (-3; -3; -3)`, 'hud-formula');
+            }
+        }
+
+        // =============================================================
+        // RENDER LESSON 3: HỆ THỨC VECTƠ BC = -2 BA
+        // =============================================================
+        function buildLesson3Scene() {
+            const s = appState.l3.step;
+            const PTS = {
+                O: [0, 0, 0],
+                A: [2, -1, 3],
+                B: [4, 0, 1],
+                C: [8, 2, -3]
+            };
+
+            registerLabel("O(0;0;0)", mathToWorld(0, 0, 0).add(new THREE.Vector3(-0.4, 0.25, -0.3)), "bg-slate-800/90 text-white border-slate-400");
+            registerLabel("x", mathToWorld(9.8, 0, 0), "bg-red-600/90 text-white border-red-300/40");
+            registerLabel("y", mathToWorld(0, 5.8, 0), "bg-emerald-600/90 text-white border-emerald-300/40");
+            registerLabel("z", mathToWorld(0, 0, 5.5), "bg-blue-600/90 text-white border-blue-300/40");
+
+            const wA = mathToWorld(...PTS.A);
+            const wB = mathToWorld(...PTS.B);
+            const wC = mathToWorld(...PTS.C);
+
+            if (appState.l3.showCollinear) {
+                const dirAC = new THREE.Vector3().subVectors(wC, wA).normalize();
+                addDashedLine(
+                    wA.clone().addScaledVector(dirAC, -1.6),
+                    wC.clone().addScaledVector(dirAC, 1.6),
+                    0xa855f7
+                );
+            }
+
+            if (appState.l3.showProjections) {
+                addProjectionBox(PTS.A, 0x38bdf8);
+                addProjectionBox(PTS.B, 0x38bdf8);
+                addProjectionBox(PTS.C, 0x10b981);
+            }
+
+            const radBA = s === 1 ? 0.085 : 0.065;
+            addVectorArrow3D(wB, wA, 0xef4444, radBA);
+            registerLabel("BA = (-2; -1; 2)", wB.clone().lerp(wA, 0.5).add(new THREE.Vector3(-0.55, 0.45, 0)), "bg-red-600/95 text-white border-red-200");
+
+            const radBC = (s === 2 || s === 3) ? 0.09 : 0.07;
+            addVectorArrow3D(wB, wC, 0xf59e0b, radBC);
+            registerLabel("BC = -2 BA = (4; 2; -4)", wB.clone().lerp(wC, 0.5).add(new THREE.Vector3(0.65, 0.45, 0)), "bg-amber-500 text-slate-950 font-extrabold border-white");
+
+            const wMidBC = wB.clone().lerp(wC, 0.5);
+            addVertexSphere(wMidBC, 0xf59e0b, 0.11);
+
+            addVertexSphere(wA, 0x38bdf8, 0.18);
+            addVertexSphere(wB, 0x38bdf8, 0.18);
+            addVertexSphere(wC, 0x10b981, s === 3 ? 0.25 : 0.20);
+
+            registerLabel("A(2; -1; 3)", wA.clone().add(new THREE.Vector3(-0.5, 0.35, -0.2)), "bg-sky-600/95 text-white border-sky-200");
+            registerLabel("B(4; 0; 1)", wB.clone().add(new THREE.Vector3(0.45, 0.35, -0.2)), "bg-sky-600/95 text-white border-sky-200");
+            registerLabel("C(8; 2; -3)", wC.clone().add(new THREE.Vector3(0.55, -0.35, 0.2)), "bg-emerald-600/95 text-white border-emerald-200 font-extrabold");
+
+            const hudTitle = document.getElementById('hud-title');
+            if (s === 1) {
+                hudTitle.innerText = "BÀI 3 - BƯỚC 1: TÍNH TỌA ĐỘ VECTƠ BA";
+                safeRenderKaTeX(`\\overrightarrow{BA} = (2 - 4; \\; -1 - 0; \\; 3 - 1) = (-2; -1; 2)`, 'hud-formula');
+            } else if (s === 2) {
+                hudTitle.innerText = "BÀI 3 - BƯỚC 2: NHÂN MỘT SỐ VỚI VECTƠ";
+                safeRenderKaTeX(`\\overrightarrow{BC} = -2\\overrightarrow{BA} = -2(-2; -1; 2) = (4; 2; -4)`, 'hud-formula');
+            } else if (s === 3) {
+                hudTitle.innerText = "BÀI 3 - BƯỚC 3: SUY RA TỌA ĐỘ ĐIỂM C";
+                safeRenderKaTeX(`C = B + \\overrightarrow{BC} = (4+4; \\; 0+2; \\; 1-4) = (8; 2; -3)`, 'hud-formula');
+            } else {
+                hudTitle.innerText = "BÀI 3: BIỂU DIỄN HỆ THỨC VECTƠ TRONG Oxyz";
+                safeRenderKaTeX(`\\overrightarrow{BC} = -2\\overrightarrow{BA} = (4; 2; -4) \\implies C(8; 2; -3)`, 'hud-formula');
+            }
+        }
+
+        function rebuild3DScene() {
+            clearGroup(mainGroup);
+            activeLabels = [];
+            buildAxesForLesson(appState.currentLesson);
+
+            if (appState.currentLesson === 1) buildLesson1Scene();
+            else if (appState.currentLesson === 2) buildLesson2Scene();
+            else buildLesson3Scene();
+
+            rebuildLabelDOM();
+        }
+
+        function rebuildLabelDOM() {
+            labelsContainer.innerHTML = '';
+            activeLabels.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.id = `dyn-label-${idx}`;
+                div.className = `label-3d px-2 py-0.5 rounded text-xs border shadow-lg ${item.bgClass}`;
+                div.innerText = item.text;
+                labelsContainer.appendChild(div);
+            });
+        }
+
+        function updateScreenLabels() {
+            if (!tempVec || !camera) return;
+            const widthHalf = container.clientWidth / 2;
+            const heightHalf = container.clientHeight / 2;
+
+            activeLabels.forEach((item, idx) => {
+                const el = document.getElementById(`dyn-label-${idx}`);
+                if (!el) return;
+
+                tempVec.copy(item.pos);
+                tempVec.project(camera);
+
+                if (tempVec.z > 1) {
+                    el.style.opacity = '0';
+                    return;
+                }
+
+                const x = (tempVec.x * widthHalf) + widthHalf;
+                const y = (-(tempVec.y * heightHalf)) + heightHalf;
+                el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+                el.style.opacity = '1';
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) {
+                controls.autoRotate = appState.autoRotate;
+                controls.autoRotateSpeed = 1.6;
+                controls.update();
+            }
+            renderer.render(scene, camera);
+            updateScreenLabels();
+        }
+
+        function onWindowResize() {
+            if (!container || !camera || !renderer) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function smoothResetCamera(lessonId) {
+            const preset = CAMERA_PRESETS[lessonId] || CAMERA_PRESETS[1];
+            const startPos = camera.position.clone();
+            const startLook = controls.target.clone();
+            const targetPos = new THREE.Vector3(...preset.pos);
+            const targetLook = new THREE.Vector3(...preset.target);
+            const startTime = performance.now();
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / 550, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                camera.position.lerpVectors(startPos, targetPos, ease);
+                controls.target.lerpVectors(startLook, targetLook, ease);
+                controls.update();
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function switchLesson(lessonId) {
+            appState.currentLesson = lessonId;
+
+            // Update Top Lesson Tab Buttons
+            document.querySelectorAll('.lesson-tab-btn').forEach(btn => {
+                const id = parseInt(btn.getAttribute('data-lesson'), 10);
+                if (id === lessonId) {
+                    btn.className = "lesson-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-extrabold bg-amber-400 text-slate-950 shadow transition flex items-center gap-1.5";
+                } else {
+                    btn.className = "lesson-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5";
+                }
+            });
+
+            // Switch Sidebar Groups
+            [1, 2, 3].forEach(id => {
+                const grp = document.getElementById(`sidebar-lesson-${id}`);
+                if (grp) {
+                    if (id === lessonId) {
+                        grp.classList.remove('hidden');
+                        grp.classList.add('flex');
+                    } else {
+                        grp.classList.add('hidden');
+                        grp.classList.remove('flex');
+                    }
+                }
+            });
+
+            const sidebar = document.getElementById('sidebar-panel');
+            if (sidebar) sidebar.scrollTop = 0;
+
+            rebuild3DScene();
+            smoothResetCamera(lessonId);
+            renderMathInPage();
+        }
+
+        function setupUIEventListeners() {
+            // Lesson Tab Switcher
+            document.querySelectorAll('.lesson-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.getAttribute('data-lesson'), 10);
+                    switchLesson(id);
+                });
+            });
+
+            // Mobile Tab Switcher
+            const mobileBtn3D = document.getElementById('mobile-tab-3d');
+            const mobileBtnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            if (mobileBtn3D && mobileBtnMath) {
+                mobileBtn3D.addEventListener('click', () => {
+                    mobileBtn3D.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                    mobileBtnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                    sidebar.classList.add('hidden');
+                    viewport.classList.remove('hidden');
+                    onWindowResize();
+                });
+
+                mobileBtnMath.addEventListener('click', () => {
+                    mobileBtnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                    mobileBtn3D.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                    sidebar.classList.remove('hidden');
+                    viewport.classList.add('hidden');
+                });
+            }
+
+            // Sync AutoRotate across all 3 lessons
+            document.querySelectorAll('.autorotate-sync').forEach(chk => {
+                chk.addEventListener('change', (e) => {
+                    appState.autoRotate = e.target.checked;
+                    document.querySelectorAll('.autorotate-sync').forEach(other => {
+                        other.checked = appState.autoRotate;
+                    });
+                });
+            });
+
+            // ---------------- BÀI 1 CONTROLS ----------------
+            document.querySelectorAll('.l1-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.l1.step = parseInt(btn.getAttribute('data-l1-step'), 10);
+                    document.querySelectorAll('.l1-step-btn').forEach(b => {
+                        b.className = "l1-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+                    });
+                    btn.className = "l1-step-btn py-1.5 px-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition";
+
+                    for (let i = 1; i <= 4; i++) {
+                        const card = document.getElementById(`l1-sol-step-${i}`);
+                        if (card) card.style.opacity = (appState.l1.step === 0 || appState.l1.step === i) ? '1' : '0.35';
+                    }
+                    rebuild3DScene();
+                });
+            });
+
+            document.getElementById('l1-toggle-vectors').addEventListener('change', (e) => {
+                appState.l1.showVectors = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.getElementById('l1-toggle-faces').addEventListener('change', (e) => {
+                appState.l1.showFaces = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.querySelectorAll('.l1-quiz-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ans = btn.getAttribute('data-l1-ans');
+                    const feedback = document.getElementById('l1-quiz-feedback');
+                    feedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.l1-quiz-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.quiz-icon').innerHTML = '';
+                    });
+
+                    if (ans === 'A') {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        feedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Chính xác!</strong> Tâm $I$ của hình hộp là trung điểm của đường chéo $AC'$ với $A(0;0;0)$ và $C'(3;4;0)$ nên $I\\left(\\frac{0+3}{2}; \\frac{0+4}{2}; \\frac{0+0}{2}\\right) = I\\left(\\frac{3}{2}; 2; 0\\right)$.`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        feedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa đúng!</strong> Hãy lấy trung bình cộng tọa độ hai đầu mút đường chéo $A(0;0;0)$ và $C'(3;4;0)$.`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            // ---------------- BÀI 2 CONTROLS ----------------
+            document.querySelectorAll('.l2-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.l2.step = parseInt(btn.getAttribute('data-l2-step'), 10);
+                    document.querySelectorAll('.l2-step-btn').forEach(b => {
+                        b.className = "l2-step-btn py-1.5 px-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+                    });
+                    btn.className = "l2-step-btn py-1.5 px-2 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition";
+
+                    const s1 = document.getElementById('l2-sol-step-1');
+                    const s2 = document.getElementById('l2-sol-step-2');
+                    if (s1) s1.style.opacity = (appState.l2.step === 0 || appState.l2.step === 1) ? '1' : '0.35';
+                    if (s2) s2.style.opacity = (appState.l2.step === 0 || appState.l2.step === 2) ? '1' : '0.35';
+                    rebuild3DScene();
+                });
+            });
+
+            document.getElementById('l2-toggle-posvecs').addEventListener('change', (e) => {
+                appState.l2.showPosVecs = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.getElementById('l2-toggle-diagonals').addEventListener('change', (e) => {
+                appState.l2.showDiagonals = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.querySelectorAll('.l2-quiz-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ans = btn.getAttribute('data-l2-ans');
+                    const feedback = document.getElementById('l2-quiz-feedback');
+                    feedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.l2-quiz-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.quiz-icon').innerHTML = '';
+                    });
+
+                    if (ans === 'A') {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        feedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Chính xác!</strong> Giao điểm $I$ của hai đường chéo là trung điểm của $AC$ với $A(2; 1; -1)$ và $C(-2; -1; 0)$ nên $I\\left(\\frac{2+(-2)}{2}; \\frac{1+(-1)}{2}; \\frac{-1+0}{2}\\right) = I\\left(0; 0; -\\frac{1}{2}\\right)$.`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        feedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa đúng!</strong> Hãy lấy trung bình cộng tọa độ hai đầu mút đường chéo $A(2; 1; -1)$ và $C(-2; -1; 0)$ (hoặc $B$ và $D$).`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            // ---------------- BÀI 3 CONTROLS ----------------
+            document.querySelectorAll('.l3-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.l3.step = parseInt(btn.getAttribute('data-l3-step'), 10);
+                    document.querySelectorAll('.l3-step-btn').forEach(b => {
+                        b.className = "l3-step-btn py-1.5 px-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+                    });
+                    btn.className = "l3-step-btn py-1.5 px-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition";
+
+                    for (let i = 1; i <= 3; i++) {
+                        const card = document.getElementById(`l3-sol-step-${i}`);
+                        if (card) card.style.opacity = (appState.l3.step === 0 || appState.l3.step === i) ? '1' : '0.35';
+                    }
+                    rebuild3DScene();
+                });
+            });
+
+            document.getElementById('l3-toggle-projections').addEventListener('change', (e) => {
+                appState.l3.showProjections = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.getElementById('l3-toggle-collinear').addEventListener('change', (e) => {
+                appState.l3.showCollinear = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.querySelectorAll('.l3-quiz-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ans = btn.getAttribute('data-l3-ans');
+                    const feedback = document.getElementById('l3-quiz-feedback');
+                    feedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.l3-quiz-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.quiz-icon').innerHTML = '';
+                    });
+
+                    if (ans === 'B') {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        feedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Chính xác!</strong> Vì $\\overrightarrow{AD} = 3\\overrightarrow{AB} = 3(2; 1; -2) = (6; 3; -6)$ nên $D = (2+6; \\; -1+3; \\; 3-6) = (8; 2; -3)$ (điểm $D$ trùng với điểm $C$ ở trên!).`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        feedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa đúng!</strong> Hãy tính $\\overrightarrow{AB} = (2; 1; -2) \\implies 3\\overrightarrow{AB} = (6; 3; -6)$, sau đó cộng thêm tọa độ điểm đầu $A(2; -1; 3)$.`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            // Camera Reset & Fullscreen
+            document.getElementById('btn-reset-cam').addEventListener('click', () => {
+                smoothResetCamera(appState.currentLesson);
+            });
+
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    } else {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                } catch (err) {}
+            });
+        }
+
+        window.onload = function() {
+            init3D();
+            setupUIEventListeners();
+            renderMathInPage();
+            animate();
+        };
+    </script>
+</body>
+</html>
