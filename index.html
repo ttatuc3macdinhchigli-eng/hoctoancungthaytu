@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Học Toán cùng Thầy Tôn Tú</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        MathJax.typesetPromise();
+      }
+    }
+  };
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js" async></script>
 <style>
   :root {
@@ -138,14 +152,14 @@
   .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
   .q-opt {
     border: 1px solid var(--line); background: var(--bg); color: var(--text);
-    padding: 9px 15px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: .92rem;
+    padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: .95rem;
     transition: all .2s;
   }
-  .q-opt:hover { border-color: var(--c10); transform: translateY(-2px); }
+  .q-opt:hover:not(:disabled) { border-color: var(--c10); transform: translateY(-2px); }
   .q-opt.correct { background: rgba(52,211,153,.2); border-color: var(--ok); color: var(--ok); }
   .q-opt.wrong { background: rgba(248,113,113,.18); border-color: #f87171; color: #f87171; }
   .quiz-exp {
-    width: 100%; font-size: .9rem; color: var(--muted); padding-top: 8px;
+    width: 100%; font-size: .92rem; color: var(--muted); padding-top: 10px;
     border-top: 1px solid var(--line); display: none; justify-content: space-between; align-items: center; gap: 12px;
   }
   .quiz-exp.show { display: flex; flex-wrap: wrap; }
@@ -412,6 +426,13 @@ const GRADES = [
   }
 ];
 
+/* ---------- Hàm hỗ trợ render MathJax an toàn ---------- */
+function typesetMath(nodes) {
+  if (window.MathJax && typeof MathJax.typesetPromise === "function") {
+    MathJax.typesetPromise(nodes ? [nodes] : undefined).catch(() => {});
+  }
+}
+
 /* ---------- Lưu tiến độ học của học sinh ---------- */
 const DONE_KEY = "thaytu_done_lessons";
 const LAST_KEY = "thaytu_last_lesson";
@@ -546,7 +567,7 @@ function render() {
     document.querySelectorAll(".progress > div").forEach(b => b.style.width = b.dataset.w + "%");
   });
 
-  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([content]).catch(() => {});
+  typesetMath(content);
 }
 
 /* ---------- Tabs & tìm kiếm ---------- */
@@ -663,25 +684,25 @@ document.querySelectorAll("[data-grade-count]").forEach(el => {
 /* ---------- Thử thách trắc nghiệm 1 phút ---------- */
 const QUIZZES = [
   {
-    q: "Trong không gian $Oxyz$, cho $\\vec{u} = (2; -1; 3)$ và $\\vec{v} = (1; 4; -2)$. Tích vô hướng $\\vec{u} \\cdot \\vec{v}$ bằng:",
-    opts: ["$-8$", "$4$", "$-4$", "$12$"],
+    q: "Trong không gian \\(Oxyz\\), cho \\(\\vec{u} = (2; -1; 3)\\) và \\(\\vec{v} = (1; 4; -2)\\). Tích vô hướng \\(\\vec{u} \\cdot \\vec{v}\\) bằng:",
+    opts: ["\\(-8\\)", "\\(4\\)", "\\(-4\\)", "\\(12\\)"],
     ans: 0,
-    exp: "$\\vec{u}\\cdot\\vec{v} = 2\\cdot 1 + (-1)\\cdot 4 + 3\\cdot(-2) = 2 - 4 - 6 = -8$."
+    exp: "\\(\\vec{u}\\cdot\\vec{v} = 2\\cdot 1 + (-1)\\cdot 4 + 3\\cdot(-2) = 2 - 4 - 6 = -8\\)."
   },
   {
-    q: "Cho tứ diện $ABCD$. Gọi $G$ là trọng tâm tam giác $BCD$. Đẳng thức nào sau đây đúng?",
+    q: "Cho tứ diện \\(ABCD\\). Gọi \\(G\\) là trọng tâm tam giác \\(BCD\\). Đẳng thức nào sau đây đúng?",
     opts: [
-      "$\\overrightarrow{AB} + \\overrightarrow{AC} + \\overrightarrow{AD} = 3\\overrightarrow{AG}$",
-      "$\\overrightarrow{AB} + \\overrightarrow{AC} + \\overrightarrow{AD} = \\overrightarrow{AG}$",
-      "$\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\vec{0}$",
-      "$\\overrightarrow{AB} + \\overrightarrow{AC} = 2\\overrightarrow{AG}$"
+      "\\(\\overrightarrow{AB} + \\overrightarrow{AC} + \\overrightarrow{AD} = 3\\overrightarrow{AG}\\)",
+      "\\(\\overrightarrow{AB} + \\overrightarrow{AC} + \\overrightarrow{AD} = \\overrightarrow{AG}\\)",
+      "\\(\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\vec{0}\\)",
+      "\\(\\overrightarrow{AB} + \\overrightarrow{AC} = 2\\overrightarrow{AG}\\)"
     ],
     ans: 0,
-    exp: "Vì $G$ là trọng tâm $\\triangle BCD$ nên $\\overrightarrow{GB}+\\overrightarrow{GC}+\\overrightarrow{GD}=\\vec{0}$, suy ra $\\overrightarrow{AB}+\\overrightarrow{AC}+\\overrightarrow{AD}=3\\overrightarrow{AG}$."
+    exp: "Vì \\(G\\) là trọng tâm \\(\\triangle BCD\\) nên \\(\\overrightarrow{GB}+\\overrightarrow{GC}+\\overrightarrow{GD}=\\vec{0}\\), suy ra \\(\\overrightarrow{AB}+\\overrightarrow{AC}+\\overrightarrow{AD}=3\\overrightarrow{AG}\\)."
   },
   {
-    q: "Nếu đường thẳng $d$ không nằm trong mặt phẳng $(P)$ và $d$ song song với một đường thẳng $d' \\subset (P)$ thì:",
-    opts: ["$d \\parallel (P)$", "$d \\perp (P)$", "$d$ cắt $(P)$", "$d \\subset (P)$"],
+    q: "Nếu đường thẳng \\(d\\) không nằm trong mặt phẳng \\((P)\\) và \\(d\\) song song với một đường thẳng \\(d' \\subset (P)\\) thì:",
+    opts: ["\\(d \\parallel (P)\\)", "\\(d \\perp (P)\\)", "\\(d\\) cắt \\((P)\\)", "\\(d \\subset (P)\\)"],
     ans: 0,
     exp: "Đây chính là định lý dấu hiệu nhận biết đường thẳng song song với mặt phẳng (Toán 11)."
   }
@@ -708,13 +729,11 @@ function renderQuiz() {
       document.getElementById("quizExpText").innerHTML =
         (i === item.ans ? "🎯 Chính xác! " : "💡 Chưa đúng rồi! ") + item.exp;
       expEl.classList.add("show");
-      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([expEl]).catch(() => {});
+      typesetMath(expEl);
     });
     optsEl.appendChild(b);
   });
-  if (window.MathJax && MathJax.typesetPromise) {
-    MathJax.typesetPromise([document.querySelector(".quiz-box")]).catch(() => {});
-  }
+  typesetMath(document.querySelector(".quiz-box"));
 }
 document.getElementById("nextQuizBtn").addEventListener("click", () => {
   quizIdx = (quizIdx + 1) % QUIZZES.length;
@@ -727,14 +746,14 @@ const TIPS = [
   "Mỗi bài học nên học theo thứ tự: <i>xem hình → tự làm ví dụ → làm bài tập nhỏ</i>. Đừng ngại sai, sai là cách não bộ học nhanh nhất!",
   "Khi học Hình học không gian, hãy tự xoay mô hình 3D ở nhiều góc nhìn khác nhau để thấy rõ mặt phẳng khuất và giao tuyến.",
   "Với bài toán Vectơ trong không gian, hãy luôn nhớ quy tắc 3 điểm, quy tắc hình hộp và tính chất trọng tâm để phân tích nhanh.",
-  "Trước khi tính tọa độ $Oxyz$, hãy kiểm tra xem hình đã có sẵn 3 đường thẳng đôi một vuông góc tại một đỉnh để chọn gốc tọa độ đẹp nhất."
+  "Trước khi tính tọa độ \\(Oxyz\\), hãy kiểm tra xem hình đã có sẵn 3 đường thẳng đôi một vuông góc tại một đỉnh để chọn gốc tọa độ đẹp nhất."
 ];
 let tipIdx = 0;
 document.getElementById("nextTipBtn").addEventListener("click", () => {
   tipIdx = (tipIdx + 1) % TIPS.length;
   const el = document.getElementById("tipText");
   el.innerHTML = TIPS[tipIdx];
-  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(() => {});
+  typesetMath(el);
 });
 
 render();
