@@ -196,53 +196,6 @@
     border-top: 1px solid var(--line);
   }
 
-
-  /* ---------- Form thêm bài ---------- */
-  .add-btn {
-    border: none; cursor: pointer; font-weight: 700; padding: 10px 18px; border-radius: 12px;
-    background: linear-gradient(90deg, var(--c12), var(--accent)); color: #0b1020; transition: transform .2s;
-  }
-  .add-btn:hover { transform: translateY(-2px); }
-  .panel {
-    max-width: 1200px; margin: 20px auto 0; padding: 0 20px; display: none;
-  }
-  .panel.open { display: block; animation: fadeUp .4s both; }
-  .panel-box {
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px;
-  }
-  .panel-box h3 { margin-bottom: 14px; color: var(--accent); }
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .form-grid label { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; color: var(--muted); }
-  .form-grid .full { grid-column: 1 / -1; }
-  .panel input, .panel select, .panel textarea {
-    background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
-    padding: 10px 12px; font-size: .95rem; font-family: inherit; outline: none;
-  }
-  .panel input:focus, .panel select:focus, .panel textarea:focus { border-color: var(--c10); }
-  .panel textarea { min-height: 70px; resize: vertical; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  .btn {
-    border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer;
-    padding: 10px 16px; border-radius: 10px; font-weight: 600;
-  }
-  .btn.primary { background: var(--c10); color: #0b1020; border-color: transparent; }
-  .hint { color: var(--muted); font-size: .85rem; margin-top: 10px; }
-  .export-box { margin-top: 14px; display: none; }
-  .export-box.open { display: block; }
-  .export-box textarea { width: 100%; font-family: Consolas, monospace; font-size: .85rem; min-height: 120px; }
-  .del {
-    position: absolute; top: 10px; right: 10px; z-index: 2; border: none; cursor: pointer;
-    background: rgba(248,113,113,.15); color: #f87171; width: 30px; height: 30px; border-radius: 50%;
-    font-size: 1rem; line-height: 1;
-  }
-  .del:hover { background: rgba(248,113,113,.3); }
-  .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 99;
-    background: var(--card); border: 1px solid var(--c12); padding: 12px 20px; border-radius: 12px;
-    opacity: 0; transition: opacity .3s; pointer-events: none;
-  }
-  .toast.show { opacity: 1; }
-
   /* ---------- Responsive ---------- */
   @media (max-width: 640px) {
     nav a { display: none; }
@@ -278,9 +231,9 @@
   <div class="formula">$$ a^2 + b^2 = c^2 \qquad e^{i\pi} + 1 = 0 $$</div>
 
   <div class="stats">
-    <div class="stat"><b data-count="0">0</b><small>Bài học Toán 10</small></div>
-    <div class="stat"><b data-count="2">0</b><small>Bài học Toán 11</small></div>
-    <div class="stat"><b data-count="0">0</b><small>Bài học Toán 12</small></div>
+    <div class="stat"><b data-grade-count="10">0</b><small>Bài học Toán 10</small></div>
+    <div class="stat"><b data-grade-count="11">0</b><small>Bài học Toán 11</small></div>
+    <div class="stat"><b data-grade-count="12">0</b><small>Bài học Toán 12</small></div>
   </div>
   <a class="cta" href="#lop10">Bắt đầu học ngay →</a>
 </section>
@@ -295,45 +248,7 @@
   <div class="search">
     <input id="q" type="text" placeholder="Tìm bài học... (VD: vectơ, đạo hàm)">
   </div>
-  <button class="add-btn" id="toggleAdd">＋ Thêm bài mới</button>
 </div>
-
-<section class="panel" id="addPanel">
-  <div class="panel-box">
-    <h3>📝 Thêm bài học mới</h3>
-    <form id="addForm" autocomplete="off">
-      <div class="form-grid">
-        <label>Lớp
-          <select id="fGrade">
-            <option value="10">Lớp 10</option>
-            <option value="11" selected>Lớp 11</option>
-            <option value="12">Lớp 12</option>
-          </select>
-        </label>
-        <label>Tên bài
-          <input id="fTitle" required placeholder="VD: Đường thẳng song song với mặt phẳng">
-        </label>
-        <label>File HTML (tên file hoặc link)
-          <input id="fHref" placeholder="VD: 12_NGUYEN_HAM__index.html">
-        </label>
-        <label class="full">Mô tả ngắn
-          <textarea id="fDesc" placeholder="Một câu mô tả nội dung bài học"></textarea>
-        </label>
-      </div>
-      <div class="btn-row">
-        <button class="btn primary" type="submit">Thêm bài</button>
-        <button class="btn" type="button" id="btnExport">Xuất để lưu vĩnh viễn</button>
-        <button class="btn" type="button" id="btnClose">Đóng</button>
-      </div>
-    </form>
-    <p class="hint">Bài thêm ở đây chỉ lưu trên trình duyệt này. Muốn lưu cho mọi người xem, bấm "Xuất để lưu vĩnh viễn" rồi dán nội dung vào mục GRADES trong file index.html.</p>
-    <div class="export-box" id="exportBox">
-      <textarea id="exportText" readonly></textarea>
-      <div class="btn-row"><button class="btn" type="button" id="btnCopy">Sao chép</button></div>
-    </div>
-  </div>
-</section>
-<div class="toast" id="toast"></div>
 
 <main id="content"></main>
 
@@ -358,8 +273,8 @@ const GRADES = [
     g: "10", id: "lop10", title: "Toán 10", color: "var(--c10)", hex: "#22d3ee",
     desc: "Nền tảng: mệnh đề, tập hợp, hàm số, vectơ, hệ thức lượng",
     lessons: [
-            { t: "VECTO", d: "Bài học mới.", href: "10_VECTO__index.html", status: "ready" },
-         { t: "ÔN TẬP VECTO", d: "Bài học mới.", href: "10_ON_TAP_VECTO_index.html", status: "ready" },
+      { t: "VECTO", d: "Bài học mới.", href: "10_VECTO__index.html", status: "ready" },
+      { t: "ÔN TẬP VECTO", d: "Bài học mới.", href: "10_ON_TAP_VECTO_index.html", status: "ready" },
     ]
   },
   {
@@ -368,46 +283,23 @@ const GRADES = [
     lessons: [
       { t: "Hai đường thẳng", d: "Hai đường thẳng song song: mô hình 3D tương tác, xoay quan sát từ mọi góc.", href: "11_HAI_DUONG_THANG_SONG_SONG__index.html", status: "ready" },
       { t: "Đường thẳng song song với mặt phẳng", d: "Điều kiện song song, tìm giao tuyến và thiết diện với mô hình 3D tương tác.", href: "11_DUONG_THANG_SONG_SONG_MAT_PHANG__index.html", status: "ready" },
-   { t: "Hai mặt phẳng song song", d: "Bài học mới.", href: "hai_m_t_ph_ng_song_song_to_n_11_kntt", status: "ready" },
-    { t: "Bài tập ôn tập hai mặt phẳng song song", d: "Bài học mới.", href: "11_BAI_TAP_HAI_MAT_PHANGSONG_SONG_index.html", status: "ready" },
-  ]
+      { t: "Hai mặt phẳng song song", d: "Bài học mới.", href: "hai_m_t_ph_ng_song_song_to_n_11_kntt", status: "ready" },
+      { t: "Bài tập ôn tập hai mặt phẳng song song", d: "Bài học mới.", href: "11_BAI_TAP_HAI_MAT_PHANGSONG_SONG_index.html", status: "ready" },
+    ]
   },
   {
     g: "12", id: "lop12", title: "Toán 12", color: "var(--c12)", hex: "#f472b6",
     desc: "Khảo sát hàm số, mũ-logarit, tích phân, tọa độ không gian và xác suất",
     lessons: [
-            { t: "BAI TAP VECTO TRONG KHONG GIAN", d: "Bài học mới.", href: "12_BAI_TAP_VECTO_TRONG_KHONG_GIAN__index.html", status: "ready" },
-              { t: "TÍNH CHẤT TRUNG ĐIỂM VÀ TRỌNG TÂM", d: "Bài học mới.", href: "12_VECTO_TRUNG_DIEM_VA_TRONG_TAM__index", status: "ready" },
-          { t: "VECTO TRONG KHONG GIAN", d: "Bài học mới.", href: "12_VECTO_TRONG_KHONG_GIAN__index.html", status: "ready" },
-       { t: "ỨNG DỤNG TỌA ĐỘ VECTO TRONG KHONG GIAN", d: "Bài học mới.", href: "12_VAN_DUNG_VECTO_HE_TRUC_OXYZ_index.html", status: "ready" },
-        { t: "TÂM TỈ CỰ TRONG KHÔNG GIAN OXYZ", d: "Bài học mới.", href: "12_BAI_TAP_TAM_TI_CU_Iindex.html", status: "ready" },
-       { t: "VECTƠ LỰC CẢN MÁY BAY", d: "Bài học mới.", href: "12_VD3_VEC_TO_LUC_CAN_MAY_BAY_index.html", status: "ready" }, ]
+      { t: "BAI TAP VECTO TRONG KHONG GIAN", d: "Bài học mới.", href: "12_BAI_TAP_VECTO_TRONG_KHONG_GIAN__index.html", status: "ready" },
+      { t: "TÍNH CHẤT TRUNG ĐIỂM VÀ TRỌNG TÂM", d: "Bài học mới.", href: "12_VECTO_TRUNG_DIEM_VA_TRONG_TAM__index", status: "ready" },
+      { t: "VECTO TRONG KHONG GIAN", d: "Bài học mới.", href: "12_VECTO_TRONG_KHONG_GIAN__index.html", status: "ready" },
+      { t: "ỨNG DỤNG TỌA ĐỘ VECTO TRONG KHONG GIAN", d: "Bài học mới.", href: "12_VAN_DUNG_VECTO_HE_TRUC_OXYZ_index.html", status: "ready" },
+      { t: "TÂM TỈ CỰ TRONG KHÔNG GIAN OXYZ", d: "Bài học mới.", href: "12_BAI_TAP_TAM_TI_CU_Iindex.html", status: "ready" },
+      { t: "VECTƠ LỰC CẢN MÁY BAY", d: "Bài học mới.", href: "12_VD3_VEC_TO_LUC_CAN_MAY_BAY_index.html", status: "ready" },
+    ]
   }
 ];
-
-/* ---------- Bài do giáo viên tự thêm (lưu trên trình duyệt) ---------- */
-const STORE_KEY = "thaytu_custom_lessons";
-function loadCustom() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); } catch (e) { return []; }
-}
-function saveCustom(arr) {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch (e) {}
-}
-function applyCustom() {
-  const seen = new Set();
-  const clean = [];
-  loadCustom().forEach(c => {
-    const key = c.g + "|" + c.t.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    clean.push(c);
-    const G = GRADES.find(x => x.g === c.g);
-    if (G && c.status === "ready" && !G.lessons.some(x => x.t.toLowerCase() === c.t.toLowerCase()))
-      G.lessons.push({ t: c.t, d: c.d, href: c.href, status: c.status, custom: true });
-  });
-  saveCustom(clean);
-}
-applyCustom();
 
 /* ---------- Render ---------- */
 const content = document.getElementById("content");
@@ -429,7 +321,7 @@ function render() {
     shown += list.length;
 
     const ready = G.lessons.filter(l => l.status === "ready").length;
-    const pct = Math.round(ready / G.lessons.length * 100);
+    const pct = G.lessons.length ? Math.round(ready / G.lessons.length * 100) : 0;
 
     const section = document.createElement("section");
     section.className = "grade-section";
@@ -455,29 +347,14 @@ function render() {
       el.className = "lesson" + (isReady ? "" : " locked");
       if (isReady) el.href = l.href;
       el.style.setProperty("--gc", G.hex);
-      if (l.custom) {
-        const del = document.createElement("button");
-        del.className = "del";
-        del.title = "Xóa bài này";
-        del.textContent = "×";
-        del.addEventListener("click", e => {
-          e.preventDefault(); e.stopPropagation();
-          if (!confirm("Xóa bài \"" + l.t + "\" khỏi trình duyệt này?")) return;
-          const arr = loadCustom().filter(x => !(x.g === G.g && x.t === l.t));
-          saveCustom(arr);
-          G.lessons = G.lessons.filter(x => x !== l);
-          render();
-        });
-        el.appendChild(del);
-      }
-      el.insertAdjacentHTML("beforeend", `
+      el.innerHTML = `
         <span class="idx">Bài ${String(i + 1).padStart(2, "0")} · Lớp ${G.g}</span>
         <h3>${l.t}</h3>
         <p>${l.d}</p>
         <div class="foot">
           <span class="tag ${isReady ? "ready" : "soon"}">${isReady ? "✅ Sẵn sàng" : "⏳ Sắp ra mắt"}</span>
           ${isReady ? `<span class="go">Vào học →</span>` : ""}
-        </div>`);
+        </div>`;
       if (isReady) {
         el.addEventListener("mousemove", e => {
           const r = el.getBoundingClientRect();
@@ -495,7 +372,6 @@ function render() {
     content.innerHTML = `<div class="empty" style="display:block">Không tìm thấy bài nào. Thử từ khóa khác nhé! 🔎</div>`;
   }
 
-  // Animate progress bars
   requestAnimationFrame(() => {
     document.querySelectorAll(".progress > div").forEach(b => b.style.width = b.dataset.w + "%");
   });
@@ -520,7 +396,7 @@ document.getElementById("q").addEventListener("input", e => {
 /* ---------- Nền công thức toán bay lên ---------- */
 const formulas = ["∫", "∑", "π", "√x", "sin θ", "e^{iπ}", "∞", "Δ", "f'(x)", "a²+b²=c²", "lim", "∈", "α", "∇", "log x", "vec(v)"];
 const bg = document.getElementById("bgMath");
-formulas.forEach((f, i) => {
+formulas.forEach(f => {
   const s = document.createElement("span");
   s.textContent = f;
   s.style.left = (Math.random() * 95) + "%";
@@ -530,9 +406,14 @@ formulas.forEach((f, i) => {
   bg.appendChild(s);
 });
 
-/* ---------- Đếm số liệu ---------- */
-document.querySelectorAll("[data-count]").forEach(el => {
-  const target = +el.dataset.count;
+/* ---------- Đếm số liệu tự động từ GRADES ---------- */
+document.querySelectorAll("[data-grade-count]").forEach(el => {
+  const gradeObj = GRADES.find(x => x.g === el.dataset.gradeCount);
+  const target = gradeObj ? gradeObj.lessons.filter(l => l.status === "ready").length : 0;
+  if (target === 0) {
+    el.textContent = 0;
+    return;
+  }
   let n = 0;
   const step = () => {
     n++;
@@ -540,59 +421,6 @@ document.querySelectorAll("[data-count]").forEach(el => {
     if (n < target) setTimeout(step, 80);
   };
   setTimeout(step, 400);
-});
-
-
-/* ---------- Form thêm bài ---------- */
-const addPanel = document.getElementById("addPanel");
-document.getElementById("toggleAdd").addEventListener("click", () => {
-  addPanel.classList.toggle("open");
-  if (addPanel.classList.contains("open")) document.getElementById("fTitle").focus();
-});
-document.getElementById("btnClose").addEventListener("click", () => addPanel.classList.remove("open"));
-
-function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
-}
-
-document.getElementById("addForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const g = document.getElementById("fGrade").value;
-  const t = document.getElementById("fTitle").value.trim();
-  const d = document.getElementById("fDesc").value.trim() || "Bài học mới.";
-  const href = document.getElementById("fHref").value.trim();
-  if (!t) return toast("Thầy nhập tên bài nhé!");
-  const G = GRADES.find(x => x.g === g);
-  if (G.lessons.some(x => x.t.toLowerCase() === t.toLowerCase())) return toast("Bài này đã có trong lớp " + g + " rồi!");
-  const lesson = { t, d, href, status: href ? "ready" : "soon" };
-  const arr = loadCustom();
-  arr.push({ g, ...lesson });
-  saveCustom(arr);
-  G.lessons.push({ ...lesson, custom: true });
-  e.target.reset();
-  document.getElementById("fGrade").value = g;
-  render();
-  document.getElementById(G.id).scrollIntoView({ behavior: "smooth", block: "start" });
-  toast("Đã thêm bài: " + t);
-});
-
-document.getElementById("btnExport").addEventListener("click", () => {
-  const arr = loadCustom();
-  const lines = arr.length
-    ? arr.map(c => `      { t: ${JSON.stringify(c.t)}, d: ${JSON.stringify(c.d)}, href: ${JSON.stringify(c.href)}, status: ${JSON.stringify(c.status)} },`)
-    : ["(Chưa có bài nào được thêm.)"];
-  const box = document.getElementById("exportBox");
-  box.classList.add("open");
-  document.getElementById("exportText").value = lines.join("\n");
-});
-
-document.getElementById("btnCopy").addEventListener("click", () => {
-  const ta = document.getElementById("exportText");
-  ta.select();
-  try { navigator.clipboard.writeText(ta.value); } catch (e) { document.execCommand("copy"); }
-  toast("Đã sao chép");
 });
 
 render();
