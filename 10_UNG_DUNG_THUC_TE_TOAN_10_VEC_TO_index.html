@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Ứng Dụng Thực Tế Véctơ (Toán 10)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .glow-purple { box-shadow: 0 0 15px rgba(168, 85, 247, 0.35); }
+        .glow-rose { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); }
+        .katex { font-size: 1.02em; }
+        #vector-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-compass-drafting mr-1"></i> Mô phỏng
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[450px] lg:w-[485px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-cyan-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-rocket"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        ỨNG DỤNG THỰC TẾ VÉCTƠ (TOÁN 10)
+                    </h1>
+                    <p class="text-[11px] text-cyan-400 font-medium mt-0.5">
+                        5 Bài Tập Từ Dễ Đến Khó • Hợp Lực & Tích Vô Hướng • Không Tọa Độ $\to$ $Oxy$
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP THỰC TẾ (TỪ DỄ ĐẾN KHÓ) -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập thực tế (Cấp độ 1 $\to$ 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: THANH TRƯỢT MÔ PHỎNG TƯƠNG TÁC ĐỘNG -->
+            <div id="interactive-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Bảng điều khiển thông số thực tế:</span>
+                    <span id="control-mode-tag" class="font-mono text-[10px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300">Tương tác trực tiếp</span>
+                </div>
+                <div id="dynamic-sliders" class="space-y-2 text-xs">
+                    <!-- Dynamic Sliders per Problem -->
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-cyan-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 glow-cyan">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Khôi phục số liệu gốc
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ứng dụng thực tế:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Kết quả đo đạc trực tiếp trên mô phỏng:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE GEOMETRY CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="vector-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-cyan-300">
+                        Mô phỏng trực quan bài toán thực tế
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-sliders text-amber-400 mr-1"></i> Điều chỉnh thanh trượt hoặc kéo điểm tọa độ</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển bảng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE REAL-WORLD VECTOR PROBLEMS ENGINE                   -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('vector-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            scale: 44,
+            offsetX: 0,
+            offsetY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            draggingPoint: null
+        };
+
+        // Simulation State across 5 Problems
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            // Prob 1: Two tugboats pulling a ship (No coordinates - Easy)
+            p1: { f1: 600, f2: 800, angle: 90 },
+            // Prob 2: Pulling a crate with inclined rope - Dot product Work (No coordinates - Medium-Easy)
+            p2: { force: 120, dist: 15, angle: 60 },
+            // Prob 3: Hanging traffic light / lamp in equilibrium (No coordinates - Medium)
+            p3: { weight: 100, angleHalf: 60 },
+            // Prob 4: Drone / Robot moving in Oxy under force vector F = (a; b) (With Oxy - Medium-Hard)
+            p4: { fx: 4, fy: 3, ax: 1, ay: 1, bx: 7, by: 5 },
+            // Prob 5: Tugboat + Ocean Current + Wind resultant & Work in Oxy (With Oxy - Hard)
+            p5: { f1x: 5, f1y: 2, f2x: -1, f2y: 4, f3x: 2, f3y: -3, sx: 6, sy: 3 }
+        };
+
+        // 5 Progressive Real-World Problems
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Chưa tọa độ)",
+                shortTitle: "Hai tàu kéo tàu hàng (Hợp lực vuông góc & góc nhọn)",
+                subDesc: "Quy tắc hình bình hành • Tính độ lớn hợp lực",
+                badge: "BÀI 1 • DỄ • HỢP LỰC (CHƯA TỌA ĐỘ)",
+                color: "cyan",
+                hasAxes: false,
+                statement: "Hai tàu kéo cùng lai dắt một tàu chở hàng tại điểm $O$ bằng hai sợi dây cáp tạo với nhau một góc $\\alpha = 90^\\circ$. Biết lực kéo của hai tàu lần lượt có độ lớn $|\\overrightarrow{F_1}| = 600\\text{ N}$ và $|\\overrightarrow{F_2}| = 800\\text{ N}$. Tính độ lớn hợp lực $\\vec{F} = \\overrightarrow{F_1} + \\overrightarrow{F_2}$ tác dụng lên tàu chở hàng.",
+                options: [
+                    "$1400\\text{ N}$",
+                    "$1000\\text{ N}$",
+                    "$200\\text{ N}$",
+                    "$700\\text{ N}$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Dựng hình bình hành $OACB$ với $\\overrightarrow{OA} = \\overrightarrow{F_1}, \\overrightarrow{OB} = \\overrightarrow{F_2}$ và $\\widehat{AOB} = 90^\\circ$.</p>
+                    <p>• Theo quy tắc hình bình hành: $\\vec{F} = \\overrightarrow{F_1} + \\overrightarrow{F_2} = \\overrightarrow{OC}$.</p>
+                    <p>• Vì $\\widehat{AOB} = 90^\\circ$ nên $OACB$ là hình chữ nhật, độ dài đường chéo $OC$ là:</p>
+                    <p class="pl-2 font-mono text-amber-300">$|\\vec{F}| = \\sqrt{F_1^2 + F_2^2 + 2F_1F_2\\cos 90^\\circ} = \\sqrt{600^2 + 800^2} = 1000\\text{ N}$.</p>
+                    <p>• <b>Đáp án đúng: B.</b> (Bạn có thể thử kéo thanh trượt góc $\\alpha$ để xem hợp lực thay đổi thế nào khi hai tàu không vuông góc!)</p>
+                `,
+                reset: () => { sim.p1 = { f1: 600, f2: 800, angle: 90 }; }
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Chưa tọa độ)",
+                shortTitle: "Kéo thùng hàng bằng dây nghiêng (Tích vô hướng & Công)",
+                subDesc: "Công cơ học $A = \\vec{F} \\cdot \\vec{d} = |\\vec{F}|\\cdot|\\vec{d}|\\cos\\alpha$",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • TÍCH VÔ HƯỚNG (CHƯA TỌA ĐỘ)",
+                color: "emerald",
+                hasAxes: false,
+                statement: "Một người công nhân dùng dây kéo một thùng hàng trượt trên sàn ngang một đoạn đường $|\\vec{d}| = 15\\text{ m}$. Lực kéo có độ lớn $|\\vec{F}| = 120\\text{ N}$ và sợi dây hợp với phương dịch chuyển nằm ngang một góc $\\alpha = 60^\\circ$. Tính công cơ học $A = \\vec{F} \\cdot \\vec{d}$ mà người đó thực hiện được.",
+                options: [
+                    "$1800\\text{ J}$",
+                    "$900\\sqrt{3}\\text{ J}$",
+                    "$900\\text{ J}$",
+                    "$600\\text{ J}$"
+                ],
+                correct: 2,
+                solution: `
+                    <p>• Trong Vật lý và Hình học 10, công cơ học sinh bởi lực $\\vec{F}$ làm vật dịch chuyển theo véctơ $\\vec{d}$ chính là <b>tích vô hướng</b> của hai véctơ $\\vec{F}$ và $\\vec{d}$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$A = \\vec{F} \\cdot \\vec{d} = |\\vec{F}| \\cdot |\\vec{d}| \\cdot \\cos(\\vec{F}, \\vec{d})$</p>
+                    <p>• Thay số liệu đề bài ($|\\vec{F}| = 120\\text{ N}, |\\vec{d}| = 15\\text{ m}, \\alpha = 60^\\circ$):</p>
+                    <p class="pl-2 font-mono text-emerald-300">$A = 120 \\cdot 15 \\cdot \\cos 60^\\circ = 1800 \\cdot \\frac{1}{2} = 900\\text{ J}$.</p>
+                    <p>• <b>Đáp án đúng: C.</b></p>
+                `,
+                reset: () => { sim.p2 = { force: 120, dist: 15, angle: 60 }; }
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Chưa tọa độ)",
+                shortTitle: "Treo đèn tín hiệu giao thông (Cân bằng hợp lực)",
+                subDesc: "Phân tích lực căng dây $\\overrightarrow{T_1} + \\overrightarrow{T_2} + \\vec{P} = \\vec{0}$",
+                badge: "BÀI 3 • TRUNG BÌNH • CÂN BẰNG LỰC (CHƯA TỌA ĐỘ)",
+                color: "amber",
+                hasAxes: false,
+                statement: "Một đèn tín hiệu giao thông có trọng lượng $|\\vec{P}| = 100\\text{ N}$ được treo cân bằng tại điểm $O$ bởi hai dây cáp đối xứng $OA, OB$ cùng hợp với phương thẳng đứng một góc $\\theta = 60^\\circ$ (góc giữa hai dây là $120^\\circ$). Tính độ lớn lực căng $|\\overrightarrow{T_1}|$ trên mỗi dây cáp.",
+                options: [
+                    "$50\\text{ N}$",
+                    "$100\\text{ N}$",
+                    "$100\\sqrt{3}\\text{ N}$",
+                    "$200\\text{ N}$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Điều kiện để đèn cân bằng tại $O$ là tổng các véctơ lực tác dụng bằng véctơ-không:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\overrightarrow{T_1} + \\overrightarrow{T_2} + \\vec{P} = \\vec{0} \\iff \\overrightarrow{T_1} + \\overrightarrow{T_2} = -\\vec{P}$</p>
+                    <p>• Do hai dây đối xứng nên $|\\overrightarrow{T_1}| = |\\overrightarrow{T_2}| = T$. Hình bình hành dựng bởi $\\overrightarrow{T_1}, \\overrightarrow{T_2}$ là hình thoi có góc nhọn là $60^\\circ$ (tạo bởi mỗi dây với đường chéo thẳng đứng).</p>
+                    <p>• Chiếu lên phương thẳng đứng: $2T\\cos 60^\\circ = P \\iff 2T \\cdot \\frac{1}{2} = 100 \\iff T = 100\\text{ N}$.</p>
+                    <p>• <b>Đáp án đúng: B.</b> (Hãy thử kéo góc $\\theta$ lên $80^\\circ$ trên thanh trượt để thấy dây càng căng ngang thì lực căng $T$ tăng vọt cực lớn!)</p>
+                `,
+                reset: () => { sim.p3 = { weight: 100, angleHalf: 60 }; }
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá (Có hệ tọa độ Oxy)",
+                shortTitle: "Điều khiển Robot tự hành trên mặt phẳng tọa độ Oxy",
+                subDesc: "Tọa độ tích vô hướng $\\vec{F}\\cdot\\overrightarrow{AB} = x_1x_2 + y_1y_2$",
+                badge: "BÀI 4 • KHÁ • TỌA ĐỘ OXY & TÍCH VÔ HƯỚNG",
+                color: "purple",
+                hasAxes: true,
+                statement: "Trong hệ trục tọa độ $Oxy$ (đơn vị trên mỗi trục là mét), một robot tự hành di chuyển thẳng từ điểm $A(1; 1)$ đến điểm $B(7; 5)$ dưới tác dụng của lực đẩy không đổi $\\vec{F} = (4; 3)$ (đơn vị: Newton). Tính công cơ học $W = \\vec{F} \\cdot \\overrightarrow{AB}$ mà lực $\\vec{F}$ thực hiện trong quá trình robot di chuyển.",
+                options: [
+                    "$24\\text{ J}$",
+                    "$12\\text{ J}$",
+                    "$36\\text{ J}$",
+                    "$42\\text{ J}$"
+                ],
+                correct: 2,
+                solution: `
+                    <p>• Bước 1: Tính tọa độ véctơ dịch chuyển $\\overrightarrow{AB}$ từ $A(1; 1)$ đến $B(7; 5)$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\overrightarrow{AB} = (7 - 1; 5 - 1) = (6; 4)$</p>
+                    <p>• Bước 2: Áp dụng công thức biểu thức tọa độ của tích vô hướng trong hệ $Oxy$ với $\\vec{F} = (4; 3)$:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$W = \\vec{F} \\cdot \\overrightarrow{AB} = 4 \\cdot 6 + 3 \\cdot 4 = 24 + 12 = 36\\text{ J}$.</p>
+                    <p>• <b>Đáp án đúng: C.</b> (Bạn có thể kéo trực tiếp điểm $A$ hoặc điểm $B$ trên lưới tọa độ $Oxy$ để kiểm chứng công thức!)</p>
+                `,
+                reset: () => { sim.p4 = { fx: 4, fy: 3, ax: 1, ay: 1, bx: 7, by: 5 }; }
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao (Có hệ tọa độ Oxy)",
+                shortTitle: "Tàu thủy vượt dòng chảy & gió ngược (Tổng hợp lực + Công Oxy)",
+                subDesc: "Tổng hợp nhiều véctơ lực & Tính công trên quỹ đạo $\\vec{s}$",
+                badge: "BÀI 5 • VẬN DỤNG CAO • HỢP LỰC & TÍCH VÔ HƯỚNG OXY",
+                color: "rose",
+                hasAxes: true,
+                statement: "Trên mặt biển gắn hệ tọa độ $Oxy$ (1 đơn vị = $10\\text{ m}$), một tàu thủy chịu đồng thời 3 lực: lực đẩy động cơ $\\overrightarrow{F_1} = (5; 2)\\text{ kN}$, lực dòng hải lưu $\\overrightarrow{F_2} = (-1; 4)\\text{ kN}$ và lực cản gió $\\overrightarrow{F_3} = (2; -3)\\text{ kN}$. Tàu di chuyển thẳng theo véctơ dịch chuyển $\\vec{s} = (6; 3)$ (đơn vị hệ tọa độ). Tính tổng công cơ học $W = \\vec{F} \\cdot \\vec{s}$ (biết $1\\text{ kN} \\cdot 10\\text{ m} = 10\\text{ kJ}$).",
+                options: [
+                    "$450\\text{ kJ}$",
+                    "$360\\text{ kJ}$",
+                    "$270\\text{ kJ}$",
+                    "$540\\text{ kJ}$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Bước 1: Tìm tọa độ véctơ hợp lực $\\vec{F} = \\overrightarrow{F_1} + \\overrightarrow{F_2} + \\overrightarrow{F_3}$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\vec{F} = (5 + (-1) + 2;\\; 2 + 4 + (-3)) = (6; 3)\\text{ (kN)}$</p>
+                    <p>• Bước 2: Tính tích vô hướng giữa hợp lực $\\vec{F} = (6; 3)$ và véctơ dịch chuyển $\\vec{s} = (6; 3)$:</p>
+                    <p class="pl-2 font-mono text-amber-300">$\\vec{F} \\cdot \\vec{s} = 6 \\cdot 6 + 3 \\cdot 3 = 36 + 9 = 45\\text{ (kN}\\cdot\\text{đv)}$.</p>
+                    <p>• Bước 3: Quy đổi đơn vị thực tế ($1\\text{ đơn vị trục} = 10\\text{ m}$): $W = 45 \\times 10 = 450\\text{ kJ}$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Nhận xét: Hợp lực $\\vec{F}$ cùng hướng hoàn toàn với véctơ dịch chuyển $\\vec{s}$ nên hiệu suất đẩy đạt tối đa!)</p>
+                `,
+                reset: () => { sim.p5 = { f1x: 5, f1y: 2, f2x: -1, f2y: 4, f3x: 2, f3y: -3, sx: 6, sy: 3 }; }
+            }
+        ];
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function mathToScreen(mx, my) {
+            const cx = canvas.clientWidth / 2 + view.offsetX;
+            const cy = canvas.clientHeight / 2 + view.offsetY;
+            return { x: cx + mx * view.scale, y: cy - my * view.scale };
+        }
+
+        function screenToMath(sx, sy) {
+            const cx = canvas.clientWidth / 2 + view.offsetX;
+            const cy = canvas.clientHeight / 2 + view.offsetY;
+            return { x: (sx - cx) / view.scale, y: (cy - sy) / view.scale };
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawGridAndAxes(showAxes) {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY;
+            const step = view.scale;
+
+            // Background Grid
+            ctx.strokeStyle = showAxes ? 'rgba(30, 41, 59, 0.8)' : 'rgba(30, 41, 59, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = cx % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = cy % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+
+            if (!showAxes) return;
+
+            // Bold Oxy Coordinate Axes
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+            ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+            ctx.stroke();
+
+            // Axis Arrows & Labels x, y, O
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 13px Inter';
+            ctx.fillText('O', cx - 16, cy + 16);
+            ctx.fillText('x', w - 20, cy - 10);
+            ctx.fillText('y', cx + 10, 20);
+
+            // Unit numbers along axes
+            ctx.font = '500 10px Inter';
+            ctx.fillStyle = '#64748b';
+            for (let i = -12; i <= 12; i++) {
+                if (i === 0) continue;
+                const px = cx + i * step;
+                const py = cy - i * step;
+                if (px > 10 && px < w - 10) {
+                    ctx.fillText(i.toString(), px - 4, cy + 14);
+                }
+                if (py > 10 && py < h - 10) {
+                    ctx.fillText(i.toString(), cx - 18, py + 3);
+                }
+            }
+        }
+
+        function drawVectorArrow(p1, p2, color, options = {}) {
+            const { width = 3.5, dashed = false, label = '', labelOffset = { x: 0, y: -14 }, glow = false } = options;
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(16, len * 0.35);
+            const headAngle = Math.PI / 7;
+
+            ctx.save();
+            if (glow) {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 12;
+            }
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            if (dashed) ctx.setLineDash([6, 5]);
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x - Math.cos(angle) * (headLen * 0.75), p2.y - Math.sin(angle) * (headLen * 0.75));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(p2.x, p2.y);
+            ctx.lineTo(p2.x - headLen * Math.cos(angle - headAngle), p2.y - headLen * Math.sin(angle - headAngle));
+            ctx.lineTo(p2.x - headLen * Math.cos(angle + headAngle), p2.y - headLen * Math.sin(angle + headAngle));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            if (label) {
+                const midX = (p1.x + p2.x) / 2 + labelOffset.x;
+                const midY = (p1.y + p2.y) / 2 + labelOffset.y;
+                drawPillLabel(midX, midY, label, 'rgba(15, 23, 42, 0.92)', color, color);
+            }
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 11.5px Inter';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 14;
+            const boxH = 21;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        function drawPointHandle(mx, my, label, color, isDraggable = false, isActive = false) {
+            const s = mathToScreen(mx, my);
+            ctx.save();
+            if (isDraggable) {
+                ctx.fillStyle = color;
+                ctx.globalAlpha = isActive ? 0.35 : 0.2;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, isActive ? 19 : 14, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = color;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, isDraggable ? 6.5 : 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '800 13px Inter';
+            ctx.shadowColor = 'rgba(0,0,0,0.9)';
+            ctx.shadowBlur = 4;
+            ctx.fillText(label, s.x + 10, s.y - 9);
+            ctx.restore();
+        }
+
+        // Main Render Loop
+        function draw() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const prob = problems[sim.probIdx];
+            drawGridAndAxes(prob.hasAxes);
+
+            const pill = document.getElementById('canvas-live-pill');
+
+            if (sim.probIdx === 0) {
+                // PROBLEM 1: Two Tugboats Pulling Ship (No coordinates)
+                const { f1, f2, angle } = sim.p1;
+                const O = { x: -2.5, y: -2 };
+                const scaleF = 0.0055; // 1000N = 5.5 units
+                const rad = (angle * Math.PI) / 180;
+
+                const end1 = { x: O.x + f1 * scaleF, y: O.y };
+                const end2 = { x: O.x + f2 * scaleF * Math.cos(rad), y: O.y + f2 * scaleF * Math.sin(rad) };
+                const endRes = { x: end1.x + (end2.x - O.x), y: end1.y + (end2.y - O.y) };
+
+                const sO = mathToScreen(O.x, O.y);
+                const s1 = mathToScreen(end1.x, end1.y);
+                const s2 = mathToScreen(end2.x, end2.y);
+                const sR = mathToScreen(endRes.x, endRes.y);
+
+                // Parallelogram fill
+                ctx.save();
+                ctx.fillStyle = 'rgba(6, 182, 212, 0.12)';
+                ctx.beginPath();
+                ctx.moveTo(sO.x, sO.y); ctx.lineTo(s1.x, s1.y); ctx.lineTo(sR.x, sR.y); ctx.lineTo(s2.x, s2.y);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(s1.x, s1.y); ctx.lineTo(sR.x, sR.y);
+                ctx.moveTo(s2.x, s2.y); ctx.lineTo(sR.x, sR.y);
+                ctx.stroke();
+                ctx.restore();
+
+                // Angle arc
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(sO.x, sO.y, 32, -rad, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 11px Inter';
+                ctx.fillText(`${angle}°`, sO.x + 36, sO.y - 10);
+                ctx.restore();
+
+                const resMag = Math.sqrt(f1 * f1 + f2 * f2 + 2 * f1 * f2 * Math.cos(rad));
+
+                drawVectorArrow(sO, s1, '#06b6d4', { width: 3.8, label: `Tàu 1: F₁ = ${f1} N`, labelOffset: { x: 0, y: 18 } });
+                drawVectorArrow(sO, s2, '#10b981', { width: 3.8, label: `Tàu 2: F₂ = ${f2} N`, labelOffset: { x: -32, y: -10 } });
+                drawVectorArrow(sO, sR, '#f59e0b', { width: 4.8, label: `Hợp lực F = ${resMag.toFixed(1)} N`, labelOffset: { x: 24, y: -18 }, glow: true });
+                drawPointHandle(O.x, O.y, 'Tàu hàng (O)', '#ffffff', false);
+
+                renderMixedMath(`• Công thức hợp lực: $|\\vec{F}| = \\sqrt{${f1}^2 + ${f2}^2 + 2\\cdot${f1}\\cdot${f2}\\cos ${angle}^\\circ}$`, 'live-verify-1');
+                renderMixedMath(`• Độ lớn hợp lực tác dụng lên tàu hàng: $|\\vec{F}| = ${resMag.toFixed(2)}\\text{ N}$`, 'live-verify-2');
+                pill.innerText = `Bài 1: F₁ = ${f1}N, F₂ = ${f2}N, góc ${angle}° ⇒ Hợp lực F = ${resMag.toFixed(1)}N`;
+            }
+            else if (sim.probIdx === 1) {
+                // PROBLEM 2: Pulling Crate - Mechanical Work (Dot Product, no coordinates)
+                const { force, dist, angle } = sim.p2;
+                const O = { x: -4.5, y: -1.5 };
+                const dScale = 0.5;
+                const fScale = 0.03;
+                const rad = (angle * Math.PI) / 180;
+
+                const dEnd = { x: O.x + dist * dScale, y: O.y };
+                const fEnd = { x: O.x + force * fScale * Math.cos(rad), y: O.y + force * fScale * Math.sin(rad) };
+                const projEnd = { x: fEnd.x, y: O.y };
+
+                const sO = mathToScreen(O.x, O.y);
+                const sD = mathToScreen(dEnd.x, dEnd.y);
+                const sF = mathToScreen(fEnd.x, fEnd.y);
+                const sProj = mathToScreen(projEnd.x, projEnd.y);
+
+                // Floor line
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(sO.x - 40, sO.y + 18);
+                ctx.lineTo(sD.x + 60, sO.y + 18);
+                ctx.stroke();
+
+                // Crate box at O
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.fillRect(sO.x - 18, sO.y - 18, 36, 36);
+                ctx.strokeRect(sO.x - 18, sO.y - 18, 36, 36);
+
+                // Projection dashed line
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.6)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(sF.x, sF.y); ctx.lineTo(sProj.x, sProj.y);
+                ctx.stroke();
+                ctx.restore();
+
+                // Angle arc
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(sO.x, sO.y, 32, -rad, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 11px Inter';
+                ctx.fillText(`${angle}°`, sO.x + 36, sO.y - 8);
+                ctx.restore();
+
+                const work = force * dist * Math.cos(rad);
+
+                drawVectorArrow(sO, sD, '#06b6d4', { width: 4, label: `Độ dịch chuyển |d| = ${dist} m`, labelOffset: { x: 0, y: 26 } });
+                drawVectorArrow(sO, sF, '#f59e0b', { width: 4, label: `Lực kéo |F| = ${force} N`, labelOffset: { x: -10, y: -22 }, glow: true });
+                drawVectorArrow(sO, sProj, '#10b981', { width: 2.5, dashed: true, label: `F·cos(${angle}°)`, labelOffset: { x: 0, y: -12 } });
+
+                renderMixedMath(`• Tích vô hướng: $A = \\vec{F}\\cdot\\vec{d} = ${force} \\times ${dist} \\times \\cos ${angle}^\\circ$`, 'live-verify-1');
+                renderMixedMath(`• Công cơ học thực hiện: $A = ${work.toFixed(1)}\\text{ J}$`, 'live-verify-2');
+                pill.innerText = `Bài 2: |F| = ${force}N, |d| = ${dist}m, α = ${angle}° ⇒ Công A = ${work.toFixed(1)} J`;
+            }
+            else if (sim.probIdx === 2) {
+                // PROBLEM 3: Traffic Light Equilibrium (No coordinates)
+                const { weight, angleHalf } = sim.p3;
+                const O = { x: 0, y: 0.5 };
+                const rad = (angleHalf * Math.PI) / 180;
+                const cosA = Math.max(0.15, Math.cos(rad));
+                const tension = weight / (2 * cosA);
+
+                const pScale = 0.025;
+                const lenP = weight * pScale;
+                const lenT = Math.min(5.5, tension * pScale);
+
+                const PEnd = { x: O.x, y: O.y - lenP };
+                const RUpEnd = { x: O.x, y: O.y + lenP };
+                const T1End = { x: O.x - lenT * Math.sin(rad), y: O.y + lenT * Math.cos(rad) };
+                const T2End = { x: O.x + lenT * Math.sin(rad), y: O.y + lenT * Math.cos(rad) };
+
+                const sO = mathToScreen(O.x, O.y);
+                const sP = mathToScreen(PEnd.x, PEnd.y);
+                const sUp = mathToScreen(RUpEnd.x, RUpEnd.y);
+                const sT1 = mathToScreen(T1End.x, T1End.y);
+                const sT2 = mathToScreen(T2End.x, T2End.y);
+
+                // Cable extensions
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(sO.x, sO.y); ctx.lineTo(sO.x - 240 * Math.sin(rad), sO.y - 240 * Math.cos(rad));
+                ctx.moveTo(sO.x, sO.y); ctx.lineTo(sO.x + 240 * Math.sin(rad), sO.y - 240 * Math.cos(rad));
+                ctx.stroke();
+
+                // Rhombus dashed lines
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(sT1.x, sT1.y); ctx.lineTo(sUp.x, sUp.y);
+                ctx.moveTo(sT2.x, sT2.y); ctx.lineTo(sUp.x, sUp.y);
+                ctx.stroke();
+                ctx.restore();
+
+                drawVectorArrow(sO, sP, '#ef4444', { width: 4, label: `Trọng lực P = ${weight} N`, labelOffset: { x: 68, y: 0 } });
+                drawVectorArrow(sO, sUp, '#f59e0b', { width: 3.5, dashed: true, label: `T₁ + T₂ = -P (${weight} N)`, labelOffset: { x: 78, y: -10 } });
+                drawVectorArrow(sO, sT1, '#06b6d4', { width: 4, label: `T₁ = ${tension.toFixed(1)} N`, labelOffset: { x: -45, y: 10 }, glow: true });
+                drawVectorArrow(sO, sT2, '#10b981', { width: 4, label: `T₂ = ${tension.toFixed(1)} N`, labelOffset: { x: 45, y: 10 }, glow: true });
+                drawPointHandle(O.x, O.y, 'Đèn (O)', '#ffffff', false);
+
+                renderMixedMath(`• Điều kiện cân bằng: $2T\\cos ${angleHalf}^\\circ = P = ${weight}\\text{ N}$`, 'live-verify-1');
+                renderMixedMath(`• Lực căng mỗi dây cáp: $T_1 = T_2 = ${tension.toFixed(2)}\\text{ N}$`, 'live-verify-2');
+                pill.innerText = `Bài 3: Trọng lượng P = ${weight}N, góc θ = ${angleHalf}° ⇒ Lực căng T = ${tension.toFixed(1)}N`;
+            }
+            else if (sim.probIdx === 3) {
+                // PROBLEM 4: Robot in Oxy Coordinate System
+                const { fx, fy, ax, ay, bx, by } = sim.p4;
+                const sA = mathToScreen(ax, ay);
+                const sB = mathToScreen(bx, by);
+                const sFEnd = mathToScreen(ax + fx, ay + fy);
+
+                const dx = bx - ax;
+                const dy = by - ay;
+                const work = fx * dx + fy * dy;
+
+                drawVectorArrow(sA, sB, '#06b6d4', { width: 4, label: `AB = (${dx}; ${dy})`, labelOffset: { x: 0, y: 18 }, glow: true });
+                drawVectorArrow(sA, sFEnd, '#f59e0b', { width: 3.8, label: `F = (${fx}; ${fy})`, labelOffset: { x: -18, y: -16 }, glow: true });
+
+                drawPointHandle(ax, ay, `A(${ax}; ${ay})`, '#ef4444', true, view.draggingPoint === 'A');
+                drawPointHandle(bx, by, `B(${bx}; ${by})`, '#10b981', true, view.draggingPoint === 'B');
+
+                renderMixedMath(`• Véctơ dịch chuyển $\\overrightarrow{AB} = (${dx}; ${dy})$, lực $\\vec{F} = (${fx}; ${fy})$`, 'live-verify-1');
+                renderMixedMath(`• Công cơ học $W = \\vec{F}\\cdot\\overrightarrow{AB} = (${fx})(${dx}) + (${fy})(${dy}) = ${work}\\text{ J}$`, 'live-verify-2');
+                pill.innerText = `Bài 4 (Oxy): F = (${fx}; ${fy}), AB = (${dx}; ${dy}) ⇒ Công W = ${work} J`;
+            }
+            else if (sim.probIdx === 4) {
+                // PROBLEM 5: Ship under 3 forces + Displacement in Oxy
+                const { f1x, f1y, f2x, f2y, f3x, f3y, sx, sy } = sim.p5;
+                const fx = f1x + f2x + f3x;
+                const fy = f1y + f2y + f3y;
+
+                const sO = mathToScreen(0, 0);
+                const sF1 = mathToScreen(f1x, f1y);
+                const sF2 = mathToScreen(f2x, f2y);
+                const sF3 = mathToScreen(f3x, f3y);
+                const sFRes = mathToScreen(fx, fy);
+                const sDisp = mathToScreen(sx, sy);
+
+                // Polygon addition guide lines (F1 -> F1+F2 -> F1+F2+F3)
+                const s12 = mathToScreen(f1x + f2x, f1y + f2y);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(sF1.x, sF1.y); ctx.lineTo(s12.x, s12.y); ctx.lineTo(sFRes.x, sFRes.y);
+                ctx.stroke();
+                ctx.restore();
+
+                drawVectorArrow(sO, sF1, '#06b6d4', { width: 2.5, label: `F₁(${f1x};${f1y})`, labelOffset: { x: 0, y: 15 } });
+                drawVectorArrow(sO, sF2, '#10b981', { width: 2.5, label: `F₂(${f2x};${f2y})`, labelOffset: { x: -25, y: 0 } });
+                drawVectorArrow(sO, sF3, '#a855f7', { width: 2.5, label: `F₃(${f3x};${f3y})`, labelOffset: { x: 25, y: 12 } });
+                drawVectorArrow(sO, sDisp, '#38bdf8', { width: 3.5, dashed: true, label: `Dịch chuyển s(${sx};${sy})`, labelOffset: { x: 35, y: 18 } });
+                drawVectorArrow(sO, sFRes, '#f59e0b', { width: 4.5, label: `Hợp lực F(${fx};${fy})`, labelOffset: { x: -20, y: -18 }, glow: true });
+
+                drawPointHandle(sx, sy, `Đích S(${sx}; ${sy})`, '#38bdf8', true, view.draggingPoint === 'S');
+
+                const dotProd = fx * sx + fy * sy;
+                const totalWorkKJ = dotProd * 10;
+
+                renderMixedMath(`• Hợp lực $\\vec{F} = (${fx}; ${fy})\\text{ kN}$, dịch chuyển $\\vec{s} = (${sx}; ${sy})$`, 'live-verify-1');
+                renderMixedMath(`• Tổng công $W = (\\vec{F}\\cdot\\vec{s}) \\times 10 = (${dotProd}) \\times 10 = ${totalWorkKJ}\\text{ kJ}$`, 'live-verify-2');
+                pill.innerText = `Bài 5 (Oxy): Hợp lực F(${fx}; ${fy}), s(${sx}; ${sy}) ⇒ Công W = ${totalWorkKJ} kJ`;
+            }
+        }
+
+        function renderDynamicSliders() {
+            const box = document.getElementById('dynamic-sliders');
+            box.innerHTML = '';
+
+            if (sim.probIdx === 0) {
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-cyan-300"><span>Lực tàu 1 $|\\overrightarrow{F_1}|$:</span><span id="lbl-p1-f1" class="font-mono font-bold">${sim.p1.f1} N</span></div>
+                            <input type="range" id="in-p1-f1" min="200" max="1200" step="50" value="${sim.p1.f1}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-cyan-400">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-emerald-300"><span>Lực tàu 2 $|\\overrightarrow{F_2}|$:</span><span id="lbl-p1-f2" class="font-mono font-bold">${sim.p1.f2} N</span></div>
+                            <input type="range" id="in-p1-f2" min="200" max="1200" step="50" value="${sim.p1.f2}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-emerald-400">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] text-amber-300"><span>Góc giữa hai dây cáp $\\alpha$:</span><span id="lbl-p1-ang" class="font-mono font-bold">${sim.p1.angle}°</span></div>
+                        <input type="range" id="in-p1-ang" min="0" max="180" step="5" value="${sim.p1.angle}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-amber-400">
+                    </div>
+                `;
+                document.getElementById('in-p1-f1').addEventListener('input', e => { sim.p1.f1 = +e.target.value; document.getElementById('lbl-p1-f1').innerText = sim.p1.f1 + ' N'; draw(); });
+                document.getElementById('in-p1-f2').addEventListener('input', e => { sim.p1.f2 = +e.target.value; document.getElementById('lbl-p1-f2').innerText = sim.p1.f2 + ' N'; draw(); });
+                document.getElementById('in-p1-ang').addEventListener('input', e => { sim.p1.angle = +e.target.value; document.getElementById('lbl-p1-ang').innerText = sim.p1.angle + '°'; draw(); });
+            }
+            else if (sim.probIdx === 1) {
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-amber-300"><span>Lực kéo $|\\vec{F}|$:</span><span id="lbl-p2-f" class="font-mono font-bold">${sim.p2.force} N</span></div>
+                            <input type="range" id="in-p2-f" min="40" max="250" step="10" value="${sim.p2.force}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-amber-400">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-cyan-300"><span>Quãng đường $|\\vec{d}|$:</span><span id="lbl-p2-d" class="font-mono font-bold">${sim.p2.dist} m</span></div>
+                            <input type="range" id="in-p2-d" min="5" max="25" step="1" value="${sim.p2.dist}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-cyan-400">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] text-emerald-300"><span>Góc nghiêng dây kéo $\\alpha$:</span><span id="lbl-p2-ang" class="font-mono font-bold">${sim.p2.angle}°</span></div>
+                        <input type="range" id="in-p2-ang" min="0" max="90" step="5" value="${sim.p2.angle}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-emerald-400">
+                    </div>
+                `;
+                document.getElementById('in-p2-f').addEventListener('input', e => { sim.p2.force = +e.target.value; document.getElementById('lbl-p2-f').innerText = sim.p2.force + ' N'; draw(); });
+                document.getElementById('in-p2-d').addEventListener('input', e => { sim.p2.dist = +e.target.value; document.getElementById('lbl-p2-d').innerText = sim.p2.dist + ' m'; draw(); });
+                document.getElementById('in-p2-ang').addEventListener('input', e => { sim.p2.angle = +e.target.value; document.getElementById('lbl-p2-ang').innerText = sim.p2.angle + '°'; draw(); });
+            }
+            else if (sim.probIdx === 2) {
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-rose-300"><span>Trọng lượng đèn $|\\vec{P}|$:</span><span id="lbl-p3-w" class="font-mono font-bold">${sim.p3.weight} N</span></div>
+                            <input type="range" id="in-p3-w" min="50" max="200" step="10" value="${sim.p3.weight}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-rose-400">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-cyan-300"><span>Góc lệch thẳng đứng $\\theta$:</span><span id="lbl-p3-ang" class="font-mono font-bold">${sim.p3.angleHalf}°</span></div>
+                            <input type="range" id="in-p3-ang" min="15" max="80" step="5" value="${sim.p3.angleHalf}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-cyan-400">
+                        </div>
+                    </div>
+                `;
+                document.getElementById('in-p3-w').addEventListener('input', e => { sim.p3.weight = +e.target.value; document.getElementById('lbl-p3-w').innerText = sim.p3.weight + ' N'; draw(); });
+                document.getElementById('in-p3-ang').addEventListener('input', e => { sim.p3.angleHalf = +e.target.value; document.getElementById('lbl-p3-ang').innerText = sim.p3.angleHalf + '°'; draw(); });
+            }
+            else if (sim.probIdx === 3) {
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-amber-300"><span>Tọa độ lực $F_x$:</span><span id="lbl-p4-fx" class="font-mono font-bold">${sim.p4.fx} N</span></div>
+                            <input type="range" id="in-p4-fx" min="-6" max="8" step="1" value="${sim.p4.fx}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-amber-400">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-amber-300"><span>Tọa độ lực $F_y$:</span><span id="lbl-p4-fy" class="font-mono font-bold">${sim.p4.fy} N</span></div>
+                            <input type="range" id="in-p4-fy" min="-6" max="8" step="1" value="${sim.p4.fy}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-amber-400">
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-400 italic">Mẹo: Kéo trực tiếp điểm $A$ và $B$ trên lưới tọa độ $Oxy$ bên phải!</div>
+                `;
+                document.getElementById('in-p4-fx').addEventListener('input', e => { sim.p4.fx = +e.target.value; document.getElementById('lbl-p4-fx').innerText = sim.p4.fx + ' N'; draw(); });
+                document.getElementById('in-p4-fy').addEventListener('input', e => { sim.p4.fy = +e.target.value; document.getElementById('lbl-p4-fy').innerText = sim.p4.fy + ' N'; draw(); });
+            }
+            else if (sim.probIdx === 4) {
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-cyan-300"><span>Động cơ $F_{1x}$:</span><span id="lbl-p5-f1x" class="font-mono font-bold">${sim.p5.f1x} kN</span></div>
+                            <input type="range" id="in-p5-f1x" min="1" max="8" step="1" value="${sim.p5.f1x}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-cyan-400">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-rose-300"><span>Cản gió $F_{3y}$:</span><span id="lbl-p5-f3y" class="font-mono font-bold">${sim.p5.f3y} kN</span></div>
+                            <input type="range" id="in-p5-f3y" min="-6" max="2" step="1" value="${sim.p5.f3y}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-rose-400">
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-400 italic">Mẹo: Kéo điểm đích $S(x; y)$ trên lưới $Oxy$ để đổi hướng tàu chạy!</div>
+                `;
+                document.getElementById('in-p5-f1x').addEventListener('input', e => { sim.p5.f1x = +e.target.value; document.getElementById('lbl-p5-f1x').innerText = sim.p5.f1x + ' kN'; draw(); });
+                document.getElementById('in-p5-f3y').addEventListener('input', e => { sim.p5.f3y = +e.target.value; document.getElementById('lbl-p5-f3y').innerText = sim.p5.f3y + ' kN'; draw(); });
+            }
+            renderMixedMath(box.innerHTML, 'dynamic-sliders');
+            // Re-bind listeners after KaTeX re-render
+            rebindSliderEvents();
+        }
+
+        function rebindSliderEvents() {
+            if (sim.probIdx === 0) {
+                document.getElementById('in-p1-f1').oninput = e => { sim.p1.f1 = +e.target.value; document.getElementById('lbl-p1-f1').innerText = sim.p1.f1 + ' N'; draw(); };
+                document.getElementById('in-p1-f2').oninput = e => { sim.p1.f2 = +e.target.value; document.getElementById('lbl-p1-f2').innerText = sim.p1.f2 + ' N'; draw(); };
+                document.getElementById('in-p1-ang').oninput = e => { sim.p1.angle = +e.target.value; document.getElementById('lbl-p1-ang').innerText = sim.p1.angle + '°'; draw(); };
+            } else if (sim.probIdx === 1) {
+                document.getElementById('in-p2-f').oninput = e => { sim.p2.force = +e.target.value; document.getElementById('lbl-p2-f').innerText = sim.p2.force + ' N'; draw(); };
+                document.getElementById('in-p2-d').oninput = e => { sim.p2.dist = +e.target.value; document.getElementById('lbl-p2-d').innerText = sim.p2.dist + ' m'; draw(); };
+                document.getElementById('in-p2-ang').oninput = e => { sim.p2.angle = +e.target.value; document.getElementById('lbl-p2-ang').innerText = sim.p2.angle + '°'; draw(); };
+            } else if (sim.probIdx === 2) {
+                document.getElementById('in-p3-w').oninput = e => { sim.p3.weight = +e.target.value; document.getElementById('lbl-p3-w').innerText = sim.p3.weight + ' N'; draw(); };
+                document.getElementById('in-p3-ang').oninput = e => { sim.p3.angleHalf = +e.target.value; document.getElementById('lbl-p3-ang').innerText = sim.p3.angleHalf + '°'; draw(); };
+            } else if (sim.probIdx === 3) {
+                document.getElementById('in-p4-fx').oninput = e => { sim.p4.fx = +e.target.value; document.getElementById('lbl-p4-fx').innerText = sim.p4.fx + ' N'; draw(); };
+                document.getElementById('in-p4-fy').oninput = e => { sim.p4.fy = +e.target.value; document.getElementById('lbl-p4-fy').innerText = sim.p4.fy + ' N'; draw(); };
+            } else if (sim.probIdx === 4) {
+                document.getElementById('in-p5-f1x').oninput = e => { sim.p5.f1x = +e.target.value; document.getElementById('lbl-p5-f1x').innerText = sim.p5.f1x + ' kN'; draw(); };
+                document.getElementById('in-p5-f3y').oninput = e => { sim.p5.f3y = +e.target.value; document.getElementById('lbl-p5-f3y').innerText = sim.p5.f3y + ' kN'; draw(); };
+            }
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+            p.reset();
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            renderDynamicSliders();
+            draw();
+        }
+
+        // Pointer Dragging for Oxy Coordinate Points (Problems 4 & 5)
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function findHitPoint(px, py) {
+            if (sim.probIdx === 3) {
+                const sA = mathToScreen(sim.p4.ax, sim.p4.ay);
+                const sB = mathToScreen(sim.p4.bx, sim.p4.by);
+                if (Math.hypot(px - sA.x, py - sA.y) <= 24) return 'A';
+                if (Math.hypot(px - sB.x, py - sB.y) <= 24) return 'B';
+            } else if (sim.probIdx === 4) {
+                const sS = mathToScreen(sim.p5.sx, sim.p5.sy);
+                if (Math.hypot(px - sS.x, py - sS.y) <= 24) return 'S';
+            }
+            return null;
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                const hit = findHitPoint(pos.x, pos.y);
+                if (hit) { view.draggingPoint = hit; canvas.style.cursor = 'grabbing'; }
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+                draw();
+            });
+
+            window.addEventListener('mousemove', e => {
+                const pos = getPointerPos(e);
+                if (view.draggingPoint) {
+                    const m = screenToMath(pos.x, pos.y);
+                    const rx = Math.round(m.x);
+                    const ry = Math.round(m.y);
+                    if (view.draggingPoint === 'A') { sim.p4.ax = rx; sim.p4.ay = ry; }
+                    else if (view.draggingPoint === 'B') { sim.p4.bx = rx; sim.p4.by = ry; }
+                    else if (view.draggingPoint === 'S') { sim.p5.sx = rx; sim.p5.sy = ry; }
+                    draw();
+                } else if (view.isPanning) {
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                } else {
+                    canvas.style.cursor = findHitPoint(pos.x, pos.y) ? 'pointer' : 'grab';
+                }
+            });
+
+            window.addEventListener('mouseup', () => { view.draggingPoint = null; view.isPanning = false; canvas.style.cursor = 'grab'; draw(); });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                const hit = findHitPoint(pos.x, pos.y);
+                if (hit) view.draggingPoint = hit;
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+                draw();
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.draggingPoint || view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    if (view.draggingPoint) {
+                        const m = screenToMath(pos.x, pos.y);
+                        const rx = Math.round(m.x);
+                        const ry = Math.round(m.y);
+                        if (view.draggingPoint === 'A') { sim.p4.ax = rx; sim.p4.ay = ry; }
+                        else if (view.draggingPoint === 'B') { sim.p4.bx = rx; sim.p4.by = ry; }
+                        else if (view.draggingPoint === 'S') { sim.p5.sx = rx; sim.p5.sy = ry; }
+                    } else {
+                        view.offsetX = pos.x - view.panStartX;
+                        view.offsetY = pos.y - view.panStartY;
+                    }
+                    draw();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.draggingPoint = null; view.isPanning = false; draw(); });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 0; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        window.onload = function () {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
