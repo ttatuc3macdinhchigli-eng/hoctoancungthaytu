@@ -702,4 +702,127 @@ document.querySelectorAll("[data-grade-count]").forEach(el => {
     if (!dragging) return;
     ay += (e.clientX - lx) * 0.012;
     ax += (e.clientY - ly) * 0.012;
-    lx = e.
+    lx = e.clientX; ly = e.clientY;
+  });
+
+  function draw() {
+    if (!dragging) { ay += 0.01; ax += 0.003; }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const cx = canvas.width / 2, cy = canvas.height / 2, scale = 88;
+
+    const proj = pts.map(([x, y, z]) => {
+      const y1 = y * Math.cos(ax) - z * Math.sin(ax);
+      const z1 = y * Math.sin(ax) + z * Math.cos(ax);
+      const x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
+      const z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+      const f = 3.6 / (3.6 - z2);
+      return { x: cx + x2 * scale * f, y: cy + y1 * scale * f, z: z2 };
+    });
+
+    edges.forEach(([i, j], idx) => {
+      const a = proj[i], b = proj[j];
+      const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      grad.addColorStop(0, idx < 4 ? "#22d3ee" : "#a78bfa");
+      grad.addColorStop(1, "#f472b6");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = (a.z + b.z) > 0 ? 2.4 : 1.1;
+      ctx.globalAlpha = (a.z + b.z) > 0 ? 0.95 : 0.35;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    });
+
+    ctx.globalAlpha = 1;
+    proj.forEach((p, idx) => {
+      ctx.fillStyle = idx === 0 ? "#fbbf24" : "#22d3ee";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.z > 0 ? 4.5 : 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ---------- Thử thách trắc nghiệm 1 phút ---------- */
+const QUIZZES = [
+  {
+    q: 'Trong không gian <span class="math-i">Oxyz</span>, cho <span class="vec">u</span> = (2; −1; 3) và <span class="vec">v</span> = (1; 4; −2). Tích vô hướng <span class="vec">u</span> · <span class="vec">v</span> bằng:',
+    opts: ["−8", "4", "−4", "12"],
+    ans: 0,
+    exp: '<span class="vec">u</span> · <span class="vec">v</span> = 2·1 + (−1)·4 + 3·(−2) = 2 − 4 − 6 = <b>−8</b>.'
+  },
+  {
+    q: 'Cho tứ diện <span class="math-i">ABCD</span>. Gọi <span class="math-i">G</span> là trọng tâm tam giác <span class="math-i">BCD</span>. Đẳng thức nào sau đây đúng?',
+    opts: [
+      '<span class="vec">AB</span> + <span class="vec">AC</span> + <span class="vec">AD</span> = 3<span class="vec">AG</span>',
+      '<span class="vec">AB</span> + <span class="vec">AC</span> + <span class="vec">AD</span> = <span class="vec">AG</span>',
+      '<span class="vec">GA</span> + <span class="vec">GB</span> + <span class="vec">GC</span> = <span class="vec">0</span>',
+      '<span class="vec">AB</span> + <span class="vec">AC</span> = 2<span class="vec">AG</span>'
+    ],
+    ans: 0,
+    exp: 'Vì <span class="math-i">G</span> là trọng tâm △<span class="math-i">BCD</span> nên <span class="vec">GB</span> + <span class="vec">GC</span> + <span class="vec">GD</span> = <span class="vec">0</span>, suy ra <span class="vec">AB</span> + <span class="vec">AC</span> + <span class="vec">AD</span> = 3<span class="vec">AG</span>.'
+  },
+  {
+    q: 'Nếu đường thẳng <span class="math-i">d</span> không nằm trong mặt phẳng (<span class="math-i">P</span>) và <span class="math-i">d</span> song song với một đường thẳng <span class="math-i">d\'</span> ⊂ (<span class="math-i">P</span>) thì:',
+    opts: [
+      '<span class="math-i">d</span> ∥ (<span class="math-i">P</span>)',
+      '<span class="math-i">d</span> ⊥ (<span class="math-i">P</span>)',
+      '<span class="math-i">d</span> cắt (<span class="math-i">P</span>)',
+      '<span class="math-i">d</span> ⊂ (<span class="math-i">P</span>)'
+    ],
+    ans: 0,
+    exp: 'Đây chính là định lý dấu hiệu nhận biết đường thẳng song song với mặt phẳng (Toán 11).'
+  }
+];
+let quizIdx = 1;
+function renderQuiz() {
+  const item = QUIZZES[quizIdx];
+  document.getElementById("quizQuestion").innerHTML = item.q;
+  const optsEl = document.getElementById("quizOptions");
+  const expEl = document.getElementById("quizExp");
+  expEl.classList.remove("show");
+  optsEl.innerHTML = "";
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "q-opt";
+    b.innerHTML = opt;
+    b.addEventListener("click", () => {
+      optsEl.querySelectorAll(".q-opt").forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === item.ans) btn.classList.add("correct");
+        else if (idx === i) btn.classList.add("wrong");
+      });
+      document.getElementById("quizExpText").innerHTML =
+        (i === item.ans ? "🎯 Chính xác! " : "💡 Chưa đúng rồi! ") + item.exp;
+      expEl.classList.add("show");
+    });
+    optsEl.appendChild(b);
+  });
+}
+document.getElementById("nextQuizBtn").addEventListener("click", () => {
+  quizIdx = (quizIdx + 1) % QUIZZES.length;
+  renderQuiz();
+});
+renderQuiz();
+
+/* ---------- Đổi mẹo học tập ---------- */
+const TIPS = [
+  "Mỗi bài học nên học theo thứ tự: <i>xem hình → tự làm ví dụ → làm bài tập nhỏ</i>. Đừng ngại sai, sai là cách não bộ học nhanh nhất!",
+  "Khi học Hình học không gian, hãy tự xoay mô hình 3D ở nhiều góc nhìn khác nhau để thấy rõ mặt phẳng khuất và giao tuyến.",
+  "Với bài toán Vectơ trong không gian, hãy luôn nhớ quy tắc 3 điểm, quy tắc hình hộp và tính chất trọng tâm để phân tích nhanh.",
+  'Trước khi tính tọa độ <span class="math-i">Oxyz</span>, hãy kiểm tra xem hình đã có sẵn 3 đường thẳng đôi một vuông góc tại một đỉnh để chọn gốc tọa độ đẹp nhất.'
+];
+let tipIdx = 0;
+document.getElementById("nextTipBtn").addEventListener("click", () => {
+  tipIdx = (tipIdx + 1) % TIPS.length;
+  document.getElementById("tipText").innerHTML = TIPS[tipIdx];
+});
+
+render();
+</script>
+</body>
+</html>
