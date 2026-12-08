@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Ôn Tập Tập Hợp (Toán 10)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .glow-purple { box-shadow: 0 0 15px rgba(168, 85, 247, 0.35); }
+        .glow-rose { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); }
+        .katex { font-size: 1.02em; }
+        #set-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-circle-nodes mr-1"></i> Biểu đồ Ven
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[455px] lg:w-[490px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-cyan-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-diagram-venn fa-circle-nodes"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        ÔN TẬP TẬP HỢP & BIỂU ĐỒ VEN (TOÁN 10)
+                    </h1>
+                    <p class="text-[11px] text-cyan-400 font-medium mt-0.5">
+                        5 Bài Tập Từ Dễ Đến Khó • Hợp 2 & 3 Tập Hợp • Kéo Thả Trực Quan
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP TẬP HỢP TỪ DỄ ĐẾN KHÓ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập luyện tập (Cấp độ 1 $\to$ 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN TRỰC QUAN TẬP HỢP (KÉO VÒNG TRÒN / CHẾ ĐỘ GIAO NHAU) -->
+            <div id="interactive-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-hand-pointer mr-1"></i> Tương tác trực quan trên Biểu đồ Ven:</span>
+                    <span id="venn-state-tag" class="font-mono text-[10px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300">Kéo thả vòng tròn</span>
+                </div>
+                <div id="dynamic-controls" class="space-y-2 text-xs">
+                    <!-- Dynamic Preset State Buttons & Info -->
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-cyan-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 glow-cyan">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại vị trí
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Công thức & Trạng thái trực tiếp trên biểu đồ:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE VENN DIAGRAM CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="set-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-cyan-300">
+                        Kéo các vòng tròn tập hợp A, B, C để quan sát phần giao và hợp
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Chạm & Kéo tâm hoặc viền vòng tròn $A, B, C$</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển bảng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE SET THEORY PROBLEMS & INTERACTIVE VENN ENGINE       -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('set-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            offsetX: 0,
+            offsetY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            draggingCircle: null,
+            dragOffsetX: 0,
+            dragOffsetY: 0
+        };
+
+        // Simulation State across 5 Set Theory Problems
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            // Interactive circles in canvas coordinates relative to center (cx, cy)
+            circles: {
+                A: { x: -110, y: -20, r: 105, label: 'A', color: '#06b6d4', fill: 'rgba(6, 182, 212, 0.22)' },
+                B: { x: 110, y: -20, r: 105, label: 'B', color: '#10b981', fill: 'rgba(16, 185, 129, 0.22)' },
+                C: { x: 0, y: 105, r: 105, label: 'C', color: '#f59e0b', fill: 'rgba(245, 158, 11, 0.22)' }
+            },
+            // Problem 1: Set operations on discrete elements A and B
+            p1: {
+                opMode: 'INTERSECT' // 'INTERSECT', 'UNION', 'DIFF_AB', 'DIFF_BA'
+            },
+            // Problem 2: Real-number intervals A = [-2; 4) and B = (1; 6]
+            p2: {
+                aStart: -2, aEnd: 4, bStart: 1, bEnd: 6,
+                opMode: 'INTERSECT' // 'INTERSECT', 'UNION', 'DIFF_AB'
+            },
+            // Problem 3: Union of 2 sets (Class sports survey)
+            p3: {
+                nA: 25, nB: 20, nAB: 10
+            },
+            // Problem 4: Union of 3 sets (Basic formula n(A U B U C))
+            p4: {
+                nA: 22, nB: 20, nC: 18,
+                nAB: 8, nBC: 7, nCA: 6,
+                nABC: 3
+            },
+            // Problem 5: Advanced 3-set real-world problem (Olympiad / Foreign Languages)
+            p5: {
+                totalStudents: 45,
+                none: 5,
+                nA: 22, nB: 20, nC: 19,
+                nAB: 8, nBC: 7, nCA: 6
+            }
+        };
+
+        // 5 Progressive Set Theory Problems
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Phép toán tập hợp hữu hạn)",
+                shortTitle: "Tìm giao, hợp, hiệu của hai tập hợp liệt kê phần tử",
+                subDesc: "Ký hiệu $A \\cap B$, $A \\cup B$, $A \\setminus B$ trên biểu đồ Ven",
+                badge: "BÀI 1 • DỄ • CÁC PHÉP TOÁN TẬP HỢP",
+                statement: "Cho hai tập hợp $A = \\{1; 2; 3; 5; 7\\}$ và $B = \\{2; 4; 5; 6; 8\\}$. Hãy xác định tập hợp $A \\cap B$ và tập hợp $A \\setminus B$.",
+                options: [
+                    "$A \\cap B = \\{2; 5\\}$ và $A \\setminus B = \\{1; 3; 7\\}$",
+                    "$A \\cap B = \\{1; 2; 3; 4; 5; 6; 7; 8\\}$ và $A \\setminus B = \\{4; 6; 8\\}$",
+                    "$A \\cap B = \\{2; 5\\}$ và $A \\setminus B = \\{4; 6; 8\\}$",
+                    "$A \\cap B = \\{1; 3; 7\\}$ và $A \\setminus B = \\{2; 5\\}$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• <b>Giao của hai tập hợp ($A \\cap B$):</b> Gồm các phần tử thuộc cả $A$ và $B$ $\\Rightarrow A \\cap B = \\{2; 5\\}$.</p>
+                    <p>• <b>Hiệu của $A$ và $B$ ($A \\setminus B$):</b> Gồm các phần tử thuộc $A$ nhưng <b>không</b> thuộc $B$ $\\Rightarrow A \\setminus B = \\{1; 3; 7\\}$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Hãy thử kéo hai vòng tròn $A$ và $B$ tách rời nhau trên bảng vẽ để thấy khi $A \\cap B = \\emptyset$ thì $A \\setminus B = A$!)</p>
+                `,
+                reset: () => {
+                    sim.p1.opMode = 'INTERSECT';
+                    sim.circles.A = { x: -85, y: 0, r: 125, label: 'A', color: '#06b6d4', fill: 'rgba(6, 182, 212, 0.22)' };
+                    sim.circles.B = { x: 85, y: 0, r: 125, label: 'B', color: '#10b981', fill: 'rgba(16, 185, 129, 0.22)' };
+                }
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Tập con của R)",
+                shortTitle: "Phép toán trên khoảng, đoạn số thực trên trục số",
+                subDesc: "Biểu diễn $A = [-2; 4)$ và $B = (1; 6]$ trên trục số",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • KHOẢNG & ĐOẠN SỐ THỰC",
+                statement: "Cho hai tập hợp số thực $A = [-2; 4)$ và $B = (1; 6]$. Tập hợp $A \\cap B$ và $A \\cup B$ lần lượt là:",
+                options: [
+                    "$A \\cap B = [1; 4]$ và $A \\cup B = (-2; 6)$",
+                    "$A \\cap B = (1; 4)$ và $A \\cup B = [-2; 6]$",
+                    "$A \\cap B = [-2; 1]$ và $A \\cup B = [4; 6]$",
+                    "$A \\cap B = (1; 4]$ và $A \\cup B = [-2; 6)$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Biểu diễn $A = [-2; 4)$ và $B = (1; 6]$ trên trục số thực:</p>
+                    <p>• <b>Phần giao ($A \\cap B$):</b> Lấy phần gạch chung của cả hai tập hợp $\\Rightarrow x > 1$ và $x < 4 \\Rightarrow A \\cap B = (1; 4)$.</p>
+                    <p>• <b>Phần hợp ($A \\cup B$):</b> Lấy toàn bộ phần thuộc ít nhất một trong hai tập hợp $\\Rightarrow -2 \\le x \\le 6 \\Rightarrow A \\cup B = [-2; 6]$.</p>
+                    <p>• <b>Đáp án đúng: B.</b></p>
+                `,
+                reset: () => {
+                    sim.p2 = { aStart: -2, aEnd: 4, bStart: 1, bEnd: 6, opMode: 'INTERSECT' };
+                }
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Hợp của 2 tập hợp)",
+                shortTitle: "Khảo sát câu lạc bộ thể thao lớp 10A (Công thức 2 tập hợp)",
+                subDesc: "$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$",
+                badge: "BÀI 3 • TRUNG BÌNH • HỢP CỦA HAI TẬP HỢP",
+                statement: "Lớp 10A có $25$ học sinh thích chơi bóng đá, $20$ học sinh thích chơi bóng rổ và $10$ học sinh thích chơi cả hai môn thể thao này. Hỏi lớp 10A có bao nhiêu học sinh thích chơi ít nhất một trong hai môn bóng đá hoặc bóng rổ?",
+                options: [
+                    "$45$ học sinh",
+                    "$55$ học sinh",
+                    "$35$ học sinh",
+                    "$25$ học sinh"
+                ],
+                correct: 2,
+                solution: `
+                    <p>• Gọi $A$ là tập hợp học sinh thích bóng đá ($n(A) = 25$), $B$ là tập hợp học sinh thích bóng rổ ($n(B) = 20$).</p>
+                    <p>• Tập hợp học sinh thích cả hai môn là $A \\cap B$ với $n(A \\cap B) = 10$.</p>
+                    <p>• Số học sinh thích ít nhất một trong hai môn là $n(A \\cup B)$:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$n(A \\cup B) = n(A) + n(B) - n(A \\cap B) = 25 + 20 - 10 = 35$ (học sinh).</p>
+                    <p>• <b>Đáp án đúng: C.</b> (Bạn có thể kéo vòng tròn $A$ và $B$ rời nhau trên biểu đồ Ven để thấy khi không có phần chung thì $n(A \\cup B) = 25 + 20 = 45$!)</p>
+                `,
+                reset: () => {
+                    sim.p3 = { nA: 25, nB: 20, nAB: 10 };
+                    sim.circles.A = { x: -85, y: 0, r: 120, label: 'A (Bóng đá)', color: '#06b6d4', fill: 'rgba(6, 182, 212, 0.22)' };
+                    sim.circles.B = { x: 85, y: 0, r: 120, label: 'B (Bóng rổ)', color: '#10b981', fill: 'rgba(16, 185, 129, 0.22)' };
+                }
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá (Công thức hợp của 3 tập hợp)",
+                shortTitle: "Tính số phần tử hợp của 3 tập hợp A, B, C (Biểu đồ Ven động)",
+                subDesc: "$n(A\\cup B\\cup C) = n(A)+n(B)+n(C) - n(A\\cap B) - n(B\\cap C) - n(C\\cap A) + n(A\\cap B\\cap C)$",
+                badge: "BÀI 4 • KHÁ • HỢP CỦA BA TẬP HỢP",
+                statement: "Trong một đợt đăng ký câu lạc bộ ngoại khóa, có $22$ học sinh chọn CLB Toán ($A$), $20$ học sinh chọn CLB Lý ($B$), và $18$ học sinh chọn CLB Hóa ($C$). Biết có $8$ em chọn cả Toán và Lý, $7$ em chọn cả Lý và Hóa, $6$ em chọn cả Toán và Hóa, và $3$ em chọn cả ba CLB. Tính tổng số học sinh đã đăng ký ít nhất một CLB.",
+                options: [
+                    "$60$ học sinh",
+                    "$39$ học sinh",
+                    "$42$ học sinh",
+                    "$36$ học sinh"
+                ],
+                correct: 2,
+                solution: `
+                    <p>• Áp dụng công thức tính số phần tử của <b>hợp ba tập hợp</b> $A, B, C$:</p>
+                    <p class="pl-2 font-mono text-cyan-300 text-[11px]">$n(A \\cup B \\cup C) = n(A) + n(B) + n(C) - n(A \\cap B) - n(B \\cap C) - n(C \\cap A) + n(A \\cap B \\cap C)$</p>
+                    <p>• Thay số liệu đã cho vào công thức:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$n(A \\cup B \\cup C) = 22 + 20 + 18 - 8 - 7 - 6 + 3 = 60 - 21 + 3 = 42$ (học sinh).</p>
+                    <p>• <b>Đáp án đúng: C.</b> (Hãy kéo 3 vòng tròn $A, B, C$ trên hình hoặc bấm các nút trạng thái để xem khi 3 tập hợp <b>không có phần chung</b> thì công thức rút gọn thành $n(A)+n(B)+n(C) = 60$!)</p>
+                `,
+                reset: () => {
+                    sim.p4 = { nA: 22, nB: 20, nC: 18, nAB: 8, nBC: 7, nCA: 6, nABC: 3 };
+                    sim.circles.A = { x: -75, y: -45, r: 105, label: 'A (Toán)', color: '#06b6d4', fill: 'rgba(6, 182, 212, 0.22)' };
+                    sim.circles.B = { x: 75, y: -45, r: 105, label: 'B (Lý)', color: '#10b981', fill: 'rgba(16, 185, 129, 0.22)' };
+                    sim.circles.C = { x: 0, y: 75, r: 105, label: 'C (Hóa)', color: '#f59e0b', fill: 'rgba(245, 158, 11, 0.22)' };
+                }
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao (Tìm phần giao chung của 3 tập hợp)",
+                shortTitle: "Bài toán thực tế khảo sát 3 ngoại ngữ (Tìm n(A ∩ B ∩ C))",
+                subDesc: "Vận dụng ngược công thức hợp 3 tập hợp & phần bù",
+                badge: "BÀI 5 • VẬN DỤNG CAO • BÀI TOÁN NGƯỢC 3 TẬP HỢP",
+                statement: "Lớp 10 chuyên có $45$ học sinh. Qua khảo sát việc học 3 ngoại ngữ Anh ($A$), Pháp ($B$), Nhật ($C$), kết quả cho thấy: có $5$ học sinh không học ngoại ngữ nào trong 3 thứ tiếng trên; $22$ em học tiếng Anh, $20$ em học tiếng Pháp, $19$ em học tiếng Nhật; $8$ em học cả Anh và Pháp, $7$ em học cả Pháp và Nhật, $6$ em học cả Anh và Nhật. Hỏi có bao nhiêu học sinh học cả <b>ba</b> ngoại ngữ?",
+                options: [
+                    "$2$ học sinh",
+                    "$0$ học sinh",
+                    "$3$ học sinh",
+                    "$5$ học sinh"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Bước 1: Số học sinh học ít nhất một trong ba ngoại ngữ là:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$n(A \\cup B \\cup C) = 45 - 5 = 40$ (học sinh).</p>
+                    <p>• Bước 2: Gọi $x = n(A \\cap B \\cap C)$ là số học sinh học cả 3 ngoại ngữ. Áp dụng công thức hợp 3 tập hợp:</p>
+                    <p class="pl-2 font-mono text-amber-300">$40 = 22 + 20 + 19 - 8 - 7 - 6 + x \\iff 40 = 61 - 21 + x \\iff 40 = 40 + x$</p>
+                    <p>• Giải phương trình ta được $x = 0$. Nghĩa là không có học sinh nào học đồng thời cả 3 ngoại ngữ ($A \\cap B \\cap C = \\emptyset$), dù từng cặp 2 tập hợp vẫn có phần giao!</p>
+                    <p>• <b>Đáp án đúng: B.</b> (Hãy bấm nút <b>"Giao từng đôi, không giao cả 3"</b> ở bảng điều khiển để xem hình ảnh trực quan của trường hợp thú vị này!)</p>
+                `,
+                reset: () => {
+                    sim.p5 = { totalStudents: 45, none: 5, nA: 22, nB: 20, nC: 19, nAB: 8, nBC: 7, nCA: 6 };
+                    // Position 3 circles so pairs intersect, but center triple intersection is empty!
+                    sim.circles.A = { x: -102, y: -55, r: 100, label: 'A (Anh)', color: '#06b6d4', fill: 'rgba(6, 182, 212, 0.22)' };
+                    sim.circles.B = { x: 102, y: -55, r: 100, label: 'B (Pháp)', color: '#10b981', fill: 'rgba(16, 185, 129, 0.22)' };
+                    sim.circles.C = { x: 0, y: 112, r: 100, label: 'C (Nhật)', color: '#f59e0b', fill: 'rgba(245, 158, 11, 0.22)' };
+                }
+            }
+        ];
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawSubtleGrid() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const step = 40;
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = (w / 2 + view.offsetX) % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = (h / 2 + view.offsetY) % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+        }
+
+        // Geometric Circle Intersection Helper
+        function circlesIntersect(c1, c2) {
+            const dist = Math.hypot(c1.x - c2.x, c1.y - c2.y);
+            return dist < (c1.r + c2.r - 4);
+        }
+
+        // Check if 3 circles have a common non-empty triple intersection
+        function threeCirclesHaveCommonTriple(cA, cB, cC) {
+            if (!circlesIntersect(cA, cB) || !circlesIntersect(cB, cC) || !circlesIntersect(cC, cA)) return false;
+            // Sample bounding box around centroid of centers to test exact triple overlap
+            const minX = Math.max(cA.x - cA.r, cB.x - cB.r, cC.x - cC.r);
+            const maxX = Math.min(cA.x + cA.r, cB.x + cB.r, cC.x + cC.r);
+            const minY = Math.max(cA.y - cA.r, cB.y - cB.r, cC.y - cC.r);
+            const maxY = Math.min(cA.y + cA.r, cB.y + cB.r, cC.y + cC.r);
+            if (minX >= maxX || minY >= maxY) return false;
+
+            const step = 4;
+            for (let x = minX; x <= maxX; x += step) {
+                for (let y = minY; y <= maxY; y += step) {
+                    const inA = Math.hypot(x - cA.x, y - cA.y) <= cA.r - 2;
+                    const inB = Math.hypot(x - cB.x, y - cB.y) <= cB.r - 2;
+                    const inC = Math.hypot(x - cC.x, y - cC.y) <= cC.r - 2;
+                    if (inA && inB && inC) return true;
+                }
+            }
+            return false;
+        }
+
+        function drawVennCircle(c, cx, cy, isDragged = false) {
+            const sx = cx + c.x;
+            const sy = cy + c.y;
+
+            ctx.save();
+            // Fill
+            ctx.fillStyle = c.fill;
+            ctx.beginPath();
+            ctx.arc(sx, sy, c.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Glowing Border
+            ctx.strokeStyle = c.color;
+            ctx.lineWidth = isDragged ? 3.8 : 2.6;
+            if (isDragged) {
+                ctx.shadowColor = c.color;
+                ctx.shadowBlur = 16;
+            }
+            ctx.stroke();
+
+            // Center drag handle dot
+            ctx.fillStyle = c.color;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Title pill above circle
+            drawPillLabel(sx, sy - c.r - 16, c.label, 'rgba(15, 23, 42, 0.94)', c.color, c.color);
+            ctx.restore();
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 12px Inter';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 16;
+            const boxH = 22;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 7);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        // Render Problem 2 Number Line (Real Intervals)
+        function drawNumberLineProblem2() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY;
+            const unitPx = 56;
+
+            const { aStart, aEnd, bStart, bEnd, opMode } = sim.p2;
+
+            // Main horizontal real axis R
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 5.5 * unitPx, cy);
+            ctx.lineTo(cx + 7.5 * unitPx, cy);
+            ctx.stroke();
+
+            // Arrowhead at +inf
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(cx + 7.5 * unitPx + 10, cy);
+            ctx.lineTo(cx + 7.5 * unitPx - 4, cy - 6);
+            ctx.lineTo(cx + 7.5 * unitPx - 4, cy + 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.font = '700 13px Inter';
+            ctx.fillText('ℝ', cx + 7.5 * unitPx + 16, cy + 4);
+
+            // Tick marks -4 to 7
+            ctx.font = '600 12px Inter';
+            for (let i = -4; i <= 7; i++) {
+                const tx = cx + i * unitPx;
+                ctx.beginPath();
+                ctx.moveTo(tx, cy - 5);
+                ctx.lineTo(tx, cy + 5);
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.textAlign = 'center';
+                ctx.fillText(i.toString(), tx, cy + 20);
+            }
+
+            // Draw Set A = [-2; 4) above axis
+            const yA = cy - 55;
+            const xA1 = cx + aStart * unitPx;
+            const xA2 = cx + aEnd * unitPx;
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(xA1, yA); ctx.lineTo(xA2, yA);
+            ctx.stroke();
+            // Dashed drop lines
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(xA1, yA); ctx.lineTo(xA1, cy);
+            ctx.moveTo(xA2, yA); ctx.lineTo(xA2, cy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            drawPillLabel((xA1 + xA2) / 2, yA - 22, 'A = [-2; 4)', 'rgba(15,23,42,0.9)', '#06b6d4', '#06b6d4');
+            // Bracket markers [ at -2, ) at 4
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = '900 18px Fira Code';
+            ctx.fillText('[', xA1, yA + 5);
+            ctx.fillText(')', xA2, yA + 5);
+
+            // Draw Set B = (1; 6] below axis
+            const yB = cy + 65;
+            const xB1 = cx + bStart * unitPx;
+            const xB2 = cx + bEnd * unitPx;
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(xB1, yB); ctx.lineTo(xB2, yB);
+            ctx.stroke();
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(xB1, yB); ctx.lineTo(xB1, cy);
+            ctx.moveTo(xB2, yB); ctx.lineTo(xB2, cy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            drawPillLabel((xB1 + xB2) / 2, yB + 26, 'B = (1; 6]', 'rgba(15,23,42,0.9)', '#10b981', '#10b981');
+            ctx.fillStyle = '#10b981';
+            ctx.font = '900 18px Fira Code';
+            ctx.fillText('(', xB1, yB + 5);
+            ctx.fillText(']', xB2, yB + 5);
+
+            // Highlight Resulting Operation directly on the Real Axis
+            ctx.strokeStyle = '#f59e0b';
+            ctx.shadowColor = '#f59e0b';
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            if (opMode === 'INTERSECT') {
+                // (1; 4)
+                ctx.moveTo(xB1, cy); ctx.lineTo(xA2, cy);
+                ctx.stroke();
+                drawPillLabel((xB1 + xA2) / 2, cy - 22, 'A ∩ B = (1; 4)', 'rgba(15,23,42,0.95)', '#f59e0b', '#f59e0b');
+            } else if (opMode === 'UNION') {
+                // [-2; 6]
+                ctx.moveTo(xA1, cy); ctx.lineTo(xB2, cy);
+                ctx.stroke();
+                drawPillLabel((xA1 + xB2) / 2, cy - 22, 'A ∪ B = [-2; 6]', 'rgba(15,23,42,0.95)', '#f59e0b', '#f59e0b');
+            } else {
+                // A \ B = [-2; 1]
+                ctx.moveTo(xA1, cy); ctx.lineTo(xB1, cy);
+                ctx.stroke();
+                drawPillLabel((xA1 + xB1) / 2, cy - 22, 'A \\ B = [-2; 1]', 'rgba(15,23,42,0.95)', '#f59e0b', '#f59e0b');
+            }
+            ctx.restore();
+
+            renderMixedMath(`• Tập hợp $A = [-2; 4)$ (màu xanh dương) và $B = (1; 6]$ (màu xanh lá)`, 'live-verify-1');
+            if (opMode === 'INTERSECT') renderMixedMath(`• Phép giao: $A \\cap B = (1; 4)$ (lấy khoảng chung giữa $1$ và $4$)`, 'live-verify-2');
+            else if (opMode === 'UNION') renderMixedMath(`• Phép hợp: $A \\cup B = [-2; 6]$ (trải dài từ $-2$ đến $6$)`, 'live-verify-2');
+            else renderMixedMath(`• Phép hiệu: $A \\setminus B = [-2; 1]$ (thuộc $A$ nhưng không thuộc $B$)`, 'live-verify-2');
+        }
+
+        // Main Render Loop
+        function draw() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+            drawSubtleGrid();
+
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY;
+            const pill = document.getElementById('canvas-live-pill');
+
+            if (sim.probIdx === 0) {
+                // PROBLEM 1: Venn Diagram of Discrete Sets A = {1,2,3,5,7} and B = {2,4,5,6,8}
+                const cA = sim.circles.A;
+                const cB = sim.circles.B;
+                const isInter = circlesIntersect(cA, cB);
+
+                // Highlight selected operation visually
+                ctx.save();
+                if (sim.p1.opMode === 'INTERSECT' && isInter) {
+                    ctx.beginPath();
+                    ctx.arc(cx + cA.x, cy + cA.y, cA.r, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+                    ctx.beginPath();
+                    ctx.arc(cx + cB.x, cy + cB.y, cB.r, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (sim.p1.opMode === 'UNION') {
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+                    ctx.beginPath();
+                    ctx.arc(cx + cA.x, cy + cA.y, cA.r, 0, Math.PI * 2);
+                    ctx.arc(cx + cB.x, cy + cB.y, cB.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                drawVennCircle(cA, cx, cy, view.draggingCircle === 'A');
+                drawVennCircle(cB, cx, cy, view.draggingCircle === 'B');
+
+                // Draw elements inside regions
+                ctx.save();
+                ctx.font = '800 15px Fira Code';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                if (isInter) {
+                    const midX = cx + (cA.x + cB.x) / 2;
+                    const midY = cy + (cA.y + cB.y) / 2;
+                    // Only in A
+                    ctx.fillStyle = '#67e8f9';
+                    ctx.fillText('1, 3, 7', cx + cA.x - 42, cy + cA.y);
+                    // Intersection A ∩ B
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('2, 5', midX, midY);
+                    // Only in B
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.fillText('4, 6, 8', cx + cB.x + 42, cy + cB.y);
+
+                    renderMixedMath(`• Trạng thái: Hai tập hợp $A, B$ <b>có phần chung</b> ($A \\cap B = \\{2; 5\\}$)`, 'live-verify-1');
+                    renderMixedMath(`• Số phần tử hợp: $n(A \\cup B) = 5 + 5 - 2 = 8$ phần tử`, 'live-verify-2');
+                    pill.innerText = `Bài 1: A ∩ B = {2; 5}, A \\ B = {1; 3; 7} (Kéo vòng tròn để tách rời)`;
+                } else {
+                    ctx.fillStyle = '#67e8f9';
+                    ctx.fillText('1, 2, 3, 5, 7', cx + cA.x, cy + cA.y);
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.fillText('2, 4, 5, 6, 8', cx + cB.x, cy + cB.y);
+
+                    renderMixedMath(`• Trạng thái: Hai tập hợp <b>không có phần chung</b> ($A \\cap B = \\emptyset$)`, 'live-verify-1');
+                    renderMixedMath(`• Khi rời nhau: $A \\setminus B = A$ và $n(A \\cup B) = n(A) + n(B) = 10$`, 'live-verify-2');
+                    pill.innerText = `Hai vòng tròn tách rời: A ∩ B = ∅ (Không có phần chung)`;
+                }
+                ctx.restore();
+            }
+            else if (sim.probIdx === 1) {
+                // PROBLEM 2: Number Line Intervals
+                drawNumberLineProblem2();
+                pill.innerText = `Bài 2: Biểu diễn khoảng/đoạn A = [-2; 4) và B = (1; 6] trên trục số ℝ`;
+            }
+            else if (sim.probIdx === 2) {
+                // PROBLEM 3: Union of 2 Sets (Sports Survey)
+                const cA = sim.circles.A;
+                const cB = sim.circles.B;
+                const isInter = circlesIntersect(cA, cB);
+                const { nA, nB, nAB } = sim.p3;
+
+                drawVennCircle(cA, cx, cy, view.draggingCircle === 'A');
+                drawVennCircle(cB, cx, cy, view.draggingCircle === 'B');
+
+                ctx.save();
+                ctx.font = '800 15px Inter';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                if (isInter) {
+                    const midX = cx + (cA.x + cB.x) / 2;
+                    const midY = cy + (cA.y + cB.y) / 2;
+                    const total = nA + nB - nAB;
+                    ctx.fillStyle = '#67e8f9';
+                    ctx.fillText(`Chỉ A: ${nA - nAB}`, cx + cA.x - 42, cy + cA.y);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText(`${nAB}`, midX, midY);
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.fillText(`Chỉ B: ${nB - nAB}`, cx + cB.x + 42, cy + cB.y);
+
+                    renderMixedMath(`• Công thức hợp 2 tập hợp: $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$`, 'live-verify-1');
+                    renderMixedMath(`• Tính trực tiếp: $n(A \\cup B) = ${nA} + ${nB} - ${nAB} = ${total}$ học sinh`, 'live-verify-2');
+                    pill.innerText = `Bài 3: Có phần chung n(A ∩ B) = ${nAB} ⇒ n(A ∪ B) = ${total}`;
+                } else {
+                    const total = nA + nB;
+                    ctx.fillStyle = '#67e8f9';
+                    ctx.fillText(`n(A) = ${nA}`, cx + cA.x, cy + cA.y);
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.fillText(`n(B) = ${nB}`, cx + cB.x, cy + cB.y);
+
+                    renderMixedMath(`• Hai tập hợp <b>rời nhau</b> ($A \\cap B = \\emptyset \\Rightarrow n(A \\cap B) = 0$)`, 'live-verify-1');
+                    renderMixedMath(`• Tổng số phần tử: $n(A \\cup B) = n(A) + n(B) = ${nA} + ${nB} = ${total}$ học sinh`, 'live-verify-2');
+                    pill.innerText = `Hai tập hợp rời nhau (A ∩ B = ∅) ⇒ n(A ∪ B) = ${nA} + ${nB} = ${total}`;
+                }
+                ctx.restore();
+            }
+            else if (sim.probIdx === 3 || sim.probIdx === 4) {
+                // PROBLEM 4 & 5: Union of 3 Sets A, B, C (Interactive Dragging!)
+                const cA = sim.circles.A;
+                const cB = sim.circles.B;
+                const cC = sim.circles.C;
+
+                const interAB = circlesIntersect(cA, cB);
+                const interBC = circlesIntersect(cB, cC);
+                const interCA = circlesIntersect(cC, cA);
+                const interABC = threeCirclesHaveCommonTriple(cA, cB, cC);
+
+                // Highlight triple intersection if it exists
+                if (interABC) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(cx + cA.x, cy + cA.y, cA.r, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.beginPath();
+                    ctx.arc(cx + cB.x, cy + cB.y, cB.r, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.fillStyle = 'rgba(244, 63, 94, 0.55)';
+                    ctx.beginPath();
+                    ctx.arc(cx + cC.x, cy + cC.y, cC.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                drawVennCircle(cA, cx, cy, view.draggingCircle === 'A');
+                drawVennCircle(cB, cx, cy, view.draggingCircle === 'B');
+                drawVennCircle(cC, cx, cy, view.draggingCircle === 'C');
+
+                const data = sim.probIdx === 3 ? sim.p4 : { ...sim.p5, nABC: 0 };
+
+                // Dynamic cardinality calculation based on geometric overlap!
+                const effAB = interAB ? data.nAB : 0;
+                const effBC = interBC ? data.nBC : 0;
+                const effCA = interCA ? data.nCA : 0;
+                const effABC = interABC ? (sim.probIdx === 3 ? data.nABC : 0) : 0;
+
+                const onlyAB = Math.max(0, effAB - effABC);
+                const onlyBC = Math.max(0, effBC - effABC);
+                const onlyCA = Math.max(0, effCA - effABC);
+
+                const onlyA = Math.max(0, data.nA - onlyAB - onlyCA - effABC);
+                const onlyB = Math.max(0, data.nB - onlyAB - onlyBC - effABC);
+                const onlyC = Math.max(0, data.nC - onlyCA - onlyBC - effABC);
+
+                const union3 = data.nA + data.nB + data.nC - effAB - effBC - effCA + effABC;
+
+                // Draw region counts on the Venn Diagram
+                ctx.save();
+                ctx.font = '800 14px Inter';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                // Pure regions
+                ctx.fillStyle = '#67e8f9';
+                ctx.fillText(onlyA.toString(), cx + cA.x - 32, cy + cA.y - 22);
+                ctx.fillStyle = '#6ee7b7';
+                ctx.fillText(onlyB.toString(), cx + cB.x + 32, cy + cB.y - 22);
+                ctx.fillStyle = '#fcd34d';
+                ctx.fillText(onlyC.toString(), cx + cC.x, cy + cC.y + 34);
+
+                // Pairwise intersections
+                if (interAB) {
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(onlyAB.toString(), cx + (cA.x + cB.x) / 2, cy + (cA.y + cB.y) / 2 - 14);
+                }
+                if (interBC) {
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(onlyBC.toString(), cx + (cB.x + cC.x) / 2 + 12, cy + (cB.y + cC.y) / 2 + 8);
+                }
+                if (interCA) {
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(onlyCA.toString(), cx + (cC.x + cA.x) / 2 - 12, cy + (cC.y + cA.y) / 2 + 8);
+                }
+
+                // Triple intersection center
+                if (interABC) {
+                    const gx = cx + (cA.x + cB.x + cC.x) / 3;
+                    const gy = cy + (cA.y + cB.y + cC.y) / 3;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '900 15px Inter';
+                    ctx.fillText(effABC.toString(), gx, gy);
+                }
+                ctx.restore();
+
+                // Update status text & formula verification
+                let topoStatus = "3 tập hợp rời nhau (Không có phần chung)";
+                if (interABC) topoStatus = "Cả 3 tập hợp có phần chung (A ∩ B ∩ C ≠ ∅)";
+                else if (interAB || interBC || interCA) topoStatus = "Có giao từng đôi nhưng không có phần chung cả 3 (A ∩ B ∩ C = ∅)";
+
+                renderMixedMath(`• Trạng thái hình học: <b>${topoStatus}</b>`, 'live-verify-1');
+                renderMixedMath(`• $n(A\\cup B\\cup C) = ${data.nA}+${data.nB}+${data.nC} - ${effAB} - ${effBC} - ${effCA} + ${effABC} = ${union3}$`, 'live-verify-2');
+                pill.innerText = `${topoStatus} ⇒ n(A ∪ B ∪ C) = ${union3}`;
+            }
+        }
+
+        function renderDynamicControls() {
+            const box = document.getElementById('dynamic-controls');
+            const tag = document.getElementById('venn-state-tag');
+            box.innerHTML = '';
+
+            if (sim.probIdx === 0) {
+                tag.innerText = 'Biểu đồ Ven 2 tập hợp';
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-p1-inter" class="py-1.5 px-2 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 font-bold text-[11px]">Tô màu Giao (A ∩ B)</button>
+                        <button id="btn-p1-union" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold text-[11px]">Tô màu Hợp (A ∪ B)</button>
+                        <button id="btn-p1-sep" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px]">Tách rời (Không chung)</button>
+                        <button id="btn-p1-join" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-[11px]">Giao nhau (Có chung)</button>
+                    </div>
+                `;
+                document.getElementById('btn-p1-inter').onclick = () => { sim.p1.opMode = 'INTERSECT'; draw(); };
+                document.getElementById('btn-p1-union').onclick = () => { sim.p1.opMode = 'UNION'; draw(); };
+                document.getElementById('btn-p1-sep').onclick = () => { sim.circles.A.x = -145; sim.circles.B.x = 145; draw(); };
+                document.getElementById('btn-p1-join').onclick = () => { sim.circles.A.x = -85; sim.circles.B.x = 85; draw(); };
+            }
+            else if (sim.probIdx === 1) {
+                tag.innerText = 'Trục số thực ℝ';
+                box.innerHTML = `
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button id="btn-p2-inter" class="py-1.5 px-2 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 font-bold text-[11px]">Giao A ∩ B</button>
+                        <button id="btn-p2-union" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold text-[11px]">Hợp A ∪ B</button>
+                        <button id="btn-p2-diff" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold text-[11px]">Hiệu A \\ B</button>
+                    </div>
+                `;
+                document.getElementById('btn-p2-inter').onclick = () => { sim.p2.opMode = 'INTERSECT'; draw(); };
+                document.getElementById('btn-p2-union').onclick = () => { sim.p2.opMode = 'UNION'; draw(); };
+                document.getElementById('btn-p2-diff').onclick = () => { sim.p2.opMode = 'DIFF_AB'; draw(); };
+            }
+            else if (sim.probIdx === 2) {
+                tag.innerText = 'Kéo 2 vòng tròn A, B';
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-p3-sep" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-semibold text-[11px]">
+                            <i class="fa-solid fa-arrows-left-right mr-1"></i>Tách rời (Không phần chung)
+                        </button>
+                        <button id="btn-p3-join" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 font-semibold text-[11px]">
+                            <i class="fa-solid fa-link mr-1"></i>Giao nhau (Có phần chung)
+                        </button>
+                    </div>
+                `;
+                document.getElementById('btn-p3-sep').onclick = () => { sim.circles.A.x = -145; sim.circles.B.x = 145; draw(); };
+                document.getElementById('btn-p3-join').onclick = () => { sim.circles.A.x = -85; sim.circles.B.x = 85; draw(); };
+            }
+            else if (sim.probIdx === 3 || sim.probIdx === 4) {
+                tag.innerText = 'Kéo tự do 3 vòng tròn A, B, C';
+                box.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                        <button id="btn-3-disjoint" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-semibold text-[10.5px]">
+                            1. Không phần chung
+                        </button>
+                        <button id="btn-3-pair" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 font-semibold text-[10.5px]">
+                            2. Giao đôi (Không giao 3)
+                        </button>
+                        <button id="btn-3-triple" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-rose-500/40 text-rose-300 font-semibold text-[10.5px]">
+                            3. Cả 3 có phần chung
+                        </button>
+                    </div>
+                    <div class="text-[11px] text-slate-400 italic">Mẹo: Chạm & kéo trực tiếp vòng tròn $A, B, C$ trên bảng vẽ bên phải!</div>
+                `;
+                document.getElementById('btn-3-disjoint').onclick = () => {
+                    sim.circles.A.x = -155; sim.circles.A.y = -85;
+                    sim.circles.B.x = 155; sim.circles.B.y = -85;
+                    sim.circles.C.x = 0; sim.circles.C.y = 135;
+                    draw();
+                };
+                document.getElementById('btn-3-pair').onclick = () => {
+                    sim.circles.A.x = -102; sim.circles.A.y = -55;
+                    sim.circles.B.x = 102; sim.circles.B.y = -55;
+                    sim.circles.C.x = 0; sim.circles.C.y = 112;
+                    draw();
+                };
+                document.getElementById('btn-3-triple').onclick = () => {
+                    sim.circles.A.x = -68; sim.circles.A.y = -42;
+                    sim.circles.B.x = 68; sim.circles.B.y = -42;
+                    sim.circles.C.x = 0; sim.circles.C.y = 68;
+                    draw();
+                };
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                // Rebind after KaTeX
+                document.getElementById('btn-3-disjoint').onclick = () => {
+                    sim.circles.A.x = -155; sim.circles.A.y = -85;
+                    sim.circles.B.x = 155; sim.circles.B.y = -85;
+                    sim.circles.C.x = 0; sim.circles.C.y = 135;
+                    draw();
+                };
+                document.getElementById('btn-3-pair').onclick = () => {
+                    sim.circles.A.x = -102; sim.circles.A.y = -55;
+                    sim.circles.B.x = 102; sim.circles.B.y = -55;
+                    sim.circles.C.x = 0; sim.circles.C.y = 112;
+                    draw();
+                };
+                document.getElementById('btn-3-triple').onclick = () => {
+                    sim.circles.A.x = -68; sim.circles.A.y = -42;
+                    sim.circles.B.x = 68; sim.circles.B.y = -42;
+                    sim.circles.C.x = 0; sim.circles.C.y = 68;
+                    draw();
+                };
+            }
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+            p.reset();
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            renderDynamicControls();
+            draw();
+        }
+
+        // Pointer Dragging for Venn Diagram Circles
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function findHitCircle(px, py) {
+            if (sim.probIdx === 1) return null; // Number line mode
+            const cx = canvas.clientWidth / 2 + view.offsetX;
+            const cy = canvas.clientHeight / 2 + view.offsetY;
+            const keys = (sim.probIdx === 3 || sim.probIdx === 4) ? ['C', 'B', 'A'] : ['B', 'A'];
+
+            for (const key of keys) {
+                const c = sim.circles[key];
+                const dist = Math.hypot(px - (cx + c.x), py - (cy + c.y));
+                if (dist <= c.r) {
+                    return { key, dx: px - (cx + c.x), dy: py - (cy + c.y) };
+                }
+            }
+            return null;
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                const hit = findHitCircle(pos.x, pos.y);
+                if (hit) {
+                    view.draggingCircle = hit.key;
+                    view.dragOffsetX = hit.dx;
+                    view.dragOffsetY = hit.dy;
+                    canvas.style.cursor = 'grabbing';
+                } else {
+                    view.isPanning = true;
+                    view.panStartX = pos.x - view.offsetX;
+                    view.panStartY = pos.y - view.offsetY;
+                }
+                draw();
+            });
+
+            window.addEventListener('mousemove', e => {
+                const pos = getPointerPos(e);
+                if (view.draggingCircle) {
+                    const cx = canvas.clientWidth / 2 + view.offsetX;
+                    const cy = canvas.clientHeight / 2 + view.offsetY;
+                    sim.circles[view.draggingCircle].x = pos.x - cx - view.dragOffsetX;
+                    sim.circles[view.draggingCircle].y = pos.y - cy - view.dragOffsetY;
+                    draw();
+                } else if (view.isPanning) {
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                } else {
+                    canvas.style.cursor = findHitCircle(pos.x, pos.y) ? 'pointer' : 'grab';
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                view.draggingCircle = null;
+                view.isPanning = false;
+                canvas.style.cursor = 'grab';
+                draw();
+            });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                const hit = findHitCircle(pos.x, pos.y);
+                if (hit) {
+                    view.draggingCircle = hit.key;
+                    view.dragOffsetX = hit.dx;
+                    view.dragOffsetY = hit.dy;
+                } else {
+                    view.isPanning = true;
+                    view.panStartX = pos.x - view.offsetX;
+                    view.panStartY = pos.y - view.offsetY;
+                }
+                draw();
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.draggingCircle || view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    if (view.draggingCircle) {
+                        const cx = canvas.clientWidth / 2 + view.offsetX;
+                        const cy = canvas.clientHeight / 2 + view.offsetY;
+                        sim.circles[view.draggingCircle].x = pos.x - cx - view.dragOffsetX;
+                        sim.circles[view.draggingCircle].y = pos.y - cy - view.dragOffsetY;
+                    } else {
+                        view.offsetX = pos.x - view.panStartX;
+                        view.offsetY = pos.y - view.panStartY;
+                    }
+                    draw();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.draggingCircle = null; view.isPanning = false; draw(); });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 0; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        window.onload = function () {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
