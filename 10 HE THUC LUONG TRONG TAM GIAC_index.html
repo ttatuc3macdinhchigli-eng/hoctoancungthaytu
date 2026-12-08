@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Hệ Thức Lượng Trong Tam Giác (Toán 10)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .glow-purple { box-shadow: 0 0 15px rgba(168, 85, 247, 0.35); }
+        .glow-rose { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); }
+        .katex { font-size: 1.02em; }
+        #tri-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-shapes mr-1"></i> Mô hình
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[465px] lg:w-[500px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-cyan-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 via-orange-600 to-rose-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-ruler-combined"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        HỆ THỨC LƯỢNG TRONG TAM GIÁC (TOÁN 10)
+                    </h1>
+                    <p class="text-[11px] text-amber-400 font-medium mt-0.5">
+                        Định Lí Côsin • Định Lí Sin • Diện Tích • Đo Đạc Thực Tế
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP TỪ DỄ ĐẾN KHÓ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập luyện tập (Cấp độ 1 $\to$ 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN MÔ HÌNH TRỰC QUAN -->
+            <div id="interactive-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Tương tác mô hình & Thông số đo đạc:</span>
+                    <span id="control-badge-tag" class="font-mono text-[10px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300">Kéo đỉnh tam giác</span>
+                </div>
+                <div id="dynamic-controls" class="space-y-2 text-xs">
+                    <!-- Dynamic Sliders / Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-amber-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 glow-amber">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại hình chuẩn
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Tính toán trực tiếp trên mô hình hình học:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE GEOMETRY & REAL-WORLD SURVEY CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="tri-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-amber-300">
+                        Mô hình trực quan Hệ thức lượng trong tam giác
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Kéo đỉnh $A, B, C$ hoặc trượt thông số đo</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển bảng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE TRIANGLE METRIC RELATIONS & SURVEY SIMULATOR        -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('tri-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            offsetX: 0,
+            offsetY: 20,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            draggingVertex: null
+        };
+
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            showCircumcircle: true,
+            showIncircle: false,
+            // Interactive vertices in math units for Problems 1, 2, 3
+            verts: {
+                A: { x: -1.5, y: 2.8, label: 'A', color: '#06b6d4' },
+                B: { x: -3.2, y: -2.0, label: 'B', color: '#10b981' },
+                C: { x: 3.4, y: -2.0, label: 'C', color: '#f59e0b' }
+            },
+            // Problem 4: Real-world distance across lake/islands AB measured from C
+            p4: {
+                AC: 120,
+                BC: 150,
+                angleC: 60
+            },
+            // Problem 5: Real-world building height H measured from 2 stations C and D
+            p5: {
+                distCD: 40,
+                alpha: 30, // angle at D (farther)
+                beta: 45,  // angle at C (closer)
+                eyeHeight: 1.5
+            }
+        };
+
+        // 5 Progressive Triangle Metric Relations Problems
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Định lí Côsin tính cạnh)",
+                shortTitle: "Tính độ dài cạnh BC khi biết hai cạnh và góc xen giữa",
+                subDesc: "Áp dụng $a^2 = b^2 + c^2 - 2bc\\cos A$",
+                badge: "BÀI 1 • DỄ • ĐỊNH LÍ CÔSIN",
+                statement: "Cho tam giác $ABC$ có $AB = 5$, $AC = 8$ và góc $\\widehat{A} = 60^\\circ$. Độ dài cạnh $BC$ bằng:",
+                options: [
+                    "$BC = 7$",
+                    "$BC = \\sqrt{129}$",
+                    "$BC = 49$",
+                    "$BC = \\sqrt{69}$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Áp dụng <b>định lí Côsin</b> trong tam giác $ABC$ cho cạnh $a = BC$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$BC^2 = AB^2 + AC^2 - 2 \\cdot AB \\cdot AC \\cdot \\cos A$</p>
+                    <p>• Thay số $AB = 5$, $AC = 8$, $\\widehat{A} = 60^\\circ$ ($\\cos 60^\\circ = \\frac{1}{2}$):</p>
+                    <p class="pl-2 font-mono text-emerald-300">$BC^2 = 5^2 + 8^2 - 2 \\cdot 5 \\cdot 8 \\cdot \\frac{1}{2} = 25 + 64 - 40 = 49 \\Rightarrow BC = 7$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Thầy và trò có thể kéo các đỉnh $A, B, C$ trên hình vẽ để quan sát định lí Côsin luôn đúng với mọi tam giác!)</p>
+                `,
+                reset: () => {
+                    sim.showCircumcircle = false;
+                    sim.showIncircle = false;
+                    // Exact coordinates for AB = 5, AC = 8, A = 60 deg (scaled by 0.85 for screen)
+                    // Place A at (-2.0, 2.5), B along -60 deg, C along 0 deg
+                    const s = 0.72;
+                    sim.verts.A = { x: -2.8, y: 2.2, label: 'A', color: '#06b6d4' };
+                    sim.verts.C = { x: -2.8 + 8 * s, y: 2.2, label: 'C', color: '#f59e0b' };
+                    sim.verts.B = { x: -2.8 + 5 * s * Math.cos(Math.PI / 3), y: 2.2 - 5 * s * Math.sin(Math.PI / 3), label: 'B', color: '#10b981' };
+                }
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Định lí Sin & Bán kính ngoại tiếp R)",
+                shortTitle: "Tính cạnh AC và bán kính đường tròn ngoại tiếp R",
+                subDesc: "Áp dụng $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • ĐỊNH LÍ SIN",
+                statement: "Cho tam giác $ABC$ có cạnh $BC = 6\\sqrt{3}$, góc $\\widehat{A} = 60^\\circ$ và góc $\\widehat{B} = 45^\\circ$. Bán kính đường tròn ngoại tiếp $R$ và độ dài cạnh $AC$ lần lượt là:",
+                options: [
+                    "$R = 6$ và $AC = 6\\sqrt{2}$",
+                    "$R = 12$ và $AC = 6\\sqrt{2}$",
+                    "$R = 6$ và $AC = 3\\sqrt{2}$",
+                    "$R = 3\\sqrt{3}$ và $AC = 6$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Áp dụng <b>định lí Sin</b> trong tam giác $ABC$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$2R = \\frac{BC}{\\sin A} = \\frac{6\\sqrt{3}}{\\sin 60^\\circ} = \\frac{6\\sqrt{3}}{\\frac{\\sqrt{3}}{2}} = 12 \\Rightarrow R = 6$.</p>
+                    <p>• Tính cạnh $AC = b$ đối diện góc $B = 45^\\circ$:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$AC = 2R \\cdot \\sin B = 12 \\cdot \\sin 45^\\circ = 12 \\cdot \\frac{\\sqrt{2}}{2} = 6\\sqrt{2}$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Quan sát đường tròn ngoại tiếp màu tím đi qua cả 3 đỉnh $A, B, C$ trên bảng vẽ!)</p>
+                `,
+                reset: () => {
+                    sim.showCircumcircle = true;
+                    sim.showIncircle = false;
+                    // Circle of radius R_px = 3.0 units, place A, B, C with central angles matching A=60, B=45, C=75
+                    const R = 3.0;
+                    const angB = (210 * Math.PI) / 180;
+                    const angC = (-30 * Math.PI) / 180; // arc BC = 120 deg -> angle A = 60 deg!
+                    const angA = (120 * Math.PI) / 180; // arc AC = 90 deg -> angle B = 45 deg!
+                    sim.verts.A = { x: R * Math.cos(angA), y: R * Math.sin(angA), label: 'A', color: '#06b6d4' };
+                    sim.verts.B = { x: R * Math.cos(angB), y: R * Math.sin(angB), label: 'B', color: '#10b981' };
+                    sim.verts.C = { x: R * Math.cos(angC), y: R * Math.sin(angC), label: 'C', color: '#f59e0b' };
+                }
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Công thức Hê-rông & Bán kính nội tiếp r)",
+                shortTitle: "Tính diện tích tam giác và bán kính đường tròn nội tiếp r",
+                subDesc: "Công thức Hê-rông $S = \\sqrt{p(p-a)(p-b)(p-c)}$ và $S = p \\cdot r$",
+                badge: "BÀI 3 • TRUNG BÌNH • DIỆN TÍCH & HÊ-RÔNG",
+                statement: "Cho tam giác $ABC$ có độ dài ba cạnh là $a = 13$, $b = 14$, $c = 15$. Diện tích $S$ của tam giác $ABC$ và bán kính đường tròn nội tiếp $r$ lần lượt là:",
+                options: [
+                    "$S = 84$ và $r = 4$",
+                    "$S = 42$ và $r = 2$",
+                    "$S = 84$ và $r = 2$",
+                    "$S = 168$ và $r = 4$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Nửa chu vi tam giác $ABC$: $p = \\frac{a + b + c}{2} = \\frac{13 + 14 + 15}{2} = 21$.</p>
+                    <p>• Áp dụng <b>công thức Hê-rông</b> tính diện tích $S$:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$S = \\sqrt{21(21 - 13)(21 - 14)(21 - 15)} = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6} = \\sqrt{7056} = 84$.</p>
+                    <p>• Áp dụng công thức $S = p \\cdot r \\Rightarrow r = \\frac{S}{p} = \\frac{84}{21} = 4$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Quan sát đường tròn nội tiếp màu xanh ngọc tiếp xúc với cả 3 cạnh của tam giác trên hình vẽ!)</p>
+                `,
+                reset: () => {
+                    sim.showCircumcircle = false;
+                    sim.showIncircle = true;
+                    // Exact coordinates for 13-14-15 triangle (base BC = 14, height h_a = 12, projection = 5) scaled by 0.45
+                    const s = 0.45;
+                    sim.verts.B = { x: -7 * s, y: -5 * s, label: 'B', color: '#10b981' };
+                    sim.verts.C = { x: 7 * s, y: -5 * s, label: 'C', color: '#f59e0b' };
+                    sim.verts.A = { x: -2 * s, y: 7 * s, label: 'A', color: '#06b6d4' };
+                }
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá (Ứng dụng thực tế đo khoảng cách hai đảo)",
+                shortTitle: "Đo khoảng cách giữa hai hòn đảo A và B bị ngăn cách bởi biển",
+                subDesc: "Mô hình trắc địa thực tế • Vận dụng định lí Côsin",
+                badge: "BÀI 4 • KHÁ • THỰC TẾ ĐO KHOẢNG CÁCH",
+                statement: "Để đo khoảng cách giữa hai hòn đảo $A$ và $B$ trên vịnh (không thể đo trực tiếp), một kỹ sư đứng tại trạm quan sát $C$ trên đất liền đo được khoảng cách $CA = 120\\text{ m}$, $CB = 150\\text{ m}$ và góc ngắm $\\widehat{ACB} = 60^\\circ$. Khoảng cách giữa hai hòn đảo $A$ và $B$ là:",
+                options: [
+                    "$AB = 30\\sqrt{21}\\text{ m} \\approx 137{,}5\\text{ m}$",
+                    "$AB = 30\\sqrt{39}\\text{ m} \\approx 187{,}3\\text{ m}$",
+                    "$AB = 135\\text{ m}$",
+                    "$AB = 30\\sqrt{31}\\text{ m} \\approx 167{,}0\\text{ m}$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Xét tam giác $ABC$ có $CA = 120\\text{ m}$, $CB = 150\\text{ m}$ và góc xen giữa $\\widehat{ACB} = 60^\\circ$.</p>
+                    <p>• Áp dụng <b>định lí Côsin</b> trong tam giác $ABC$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$AB^2 = CA^2 + CB^2 - 2 \\cdot CA \\cdot CB \\cdot \\cos 60^\\circ$</p>
+                    <p class="pl-2 font-mono text-emerald-300">$AB^2 = 120^2 + 150^2 - 2 \\cdot 120 \\cdot 150 \\cdot \\frac{1}{2} = 14400 + 22500 - 18000 = 18900$</p>
+                    <p>• Suy ra $AB = \\sqrt{18900} = 30\\sqrt{21}\\text{ m} \\approx 137{,}48\\text{ m}$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Hãy thử kéo thanh trượt <b>Góc ngắm $\\widehat{ACB}$</b> trên bảng điều khiển để xem hai hòn đảo dịch chuyển trên mặt biển!)</p>
+                `,
+                reset: () => {
+                    sim.p4 = { AC: 120, BC: 150, angleC: 60 };
+                }
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao (Đo chiều cao tòa nhà chọc trời)",
+                shortTitle: "Tính chiều cao tòa nhà bằng giác kế từ hai vị trí ngắm thẳng hàng",
+                subDesc: "Bài toán thực tế giác kế • Kết hợp định lí Sin & Tam giác vuông",
+                badge: "BÀI 5 • VẬN DỤNG CAO • ĐO CHIỀU CAO TÒA NHÀ",
+                statement: "Để đo chiều cao $AB$ của một tòa tháp (chân tháp $B$ không thể tiếp cận), người ta đặt giác kế cao $1{,}5\\text{ m}$ tại hai điểm $D$ và $C$ thẳng hàng hướng về chân tháp, cách nhau $CD = 40\\text{ m}$. Tại $D$ đo được góc nâng lên đỉnh tháp $A$ là $\\alpha = 30^\\circ$, tiến lại gần tại $C$ đo được góc nâng là $\\beta = 45^\\circ$. Chiều cao $AB$ của tòa tháp gần nhất với giá trị nào sau đây?",
+                options: [
+                    "$54{,}6\\text{ m}$",
+                    "$56{,}1\\text{ m}$",
+                    "$41{,}5\\text{ m}$",
+                    "$36{,}1\\text{ m}$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Gọi $H$ là hình chiếu của $A$ trên đường ngang của giác kế ($BH = 1{,}5\\text{ m}$). Xét tam giác $ACD$ có $\\widehat{ADC} = 30^\\circ$, góc ngoài $\\widehat{ACH} = 45^\\circ \\Rightarrow \\widehat{CAD} = 45^\\circ - 30^\\circ = 15^\\circ$.</p>
+                    <p>• Áp dụng <b>định lí Sin</b> trong tam giác $ACD$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\frac{AC}{\\sin 30^\\circ} = \\frac{CD}{\\sin 15^\\circ} \\Rightarrow AC = \\frac{40 \\cdot \\sin 30^\\circ}{\\sin 15^\\circ} \\approx 77{,}27\\text{ m}$.</p>
+                    <p>• Xét tam giác vuông $AHC$ tại $H$: $AH = AC \\cdot \\sin 45^\\circ \\approx 77{,}27 \\cdot \\frac{\\sqrt{2}}{2} \\approx 54{,}64\\text{ m}$.</p>
+                    <p>• Cộng thêm chiều cao giác kế $1{,}5\\text{ m}$: $AB = AH + 1{,}5 = 54{,}64 + 1{,}5 = 56{,}14\\text{ m} \\approx 56{,}1\\text{ m}$.</p>
+                    <p>• <b>Đáp án đúng: B.</b> (Hãy thử điều chỉnh góc nâng $\\alpha, \\beta$ hoặc khoảng cách $CD$ để quan sát tia laser ngắm đỉnh tháp thay đổi trực quan!)</p>
+                `,
+                reset: () => {
+                    sim.p5 = { distCD: 40, alpha: 30, beta: 45, eyeHeight: 1.5 };
+                }
+            }
+        ];
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function mathToScreen(mx, my) {
+            const cx = canvas.clientWidth / 2 + view.offsetX;
+            const cy = canvas.clientHeight / 2 + view.offsetY;
+            const scale = 55;
+            return { x: cx + mx * scale, y: cy - my * scale };
+        }
+
+        function screenToMath(sx, sy) {
+            const cx = canvas.clientWidth / 2 + view.offsetX;
+            const cy = canvas.clientHeight / 2 + view.offsetY;
+            const scale = 55;
+            return { x: (sx - cx) / scale, y: (cy - sy) / scale };
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawSubtleGrid() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const step = 40;
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = (w / 2 + view.offsetX) % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = (h / 2 + view.offsetY) % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 11.5px Inter';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 14;
+            const boxH = 21;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        // Compute Circumcircle & Incircle of Triangle A, B, C
+        function getTriangleMetrics(A, B, C) {
+            const a = Math.hypot(B.x - C.x, B.y - C.y);
+            const b = Math.hypot(A.x - C.x, A.y - C.y);
+            const c = Math.hypot(A.x - B.x, A.y - B.y);
+            const p = (a + b + c) / 2;
+            const area = Math.sqrt(Math.max(0, p * (p - a) * (p - b) * (p - c)));
+
+            const angA = Math.acos(Math.max(-1, Math.min(1, (b * b + c * c - a * a) / (2 * b * c)))) * 180 / Math.PI;
+            const angB = Math.acos(Math.max(-1, Math.min(1, (a * a + c * c - b * b) / (2 * a * c)))) * 180 / Math.PI;
+            const angC = Math.max(0, 180 - angA - angB);
+
+            const R = area > 1e-4 ? (a * b * c) / (4 * area) : 0;
+            const r = p > 1e-4 ? area / p : 0;
+
+            // Incenter
+            const ix = (a * A.x + b * B.x + c * C.x) / (a + b + c);
+            const iy = (a * A.y + b * B.y + c * C.y) / (a + b + c);
+
+            // Circumcenter
+            const D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+            let ux = 0, uy = 0;
+            if (Math.abs(D) > 1e-5) {
+                ux = ((A.x * A.x + A.y * A.y) * (B.y - C.y) + (B.x * B.x + B.y * B.y) * (C.y - A.y) + (C.x * C.x + C.y * C.y) * (A.y - B.y)) / D;
+                uy = ((A.x * A.x + A.y * A.y) * (C.x - B.x) + (B.x * B.x + B.y * B.y) * (A.x - C.x) + (C.x * C.x + C.y * C.y) * (B.x - A.x)) / D;
+            }
+
+            return { a, b, c, p, area, angA, angB, angC, R, r, incenter: { x: ix, y: iy }, circumcenter: { x: ux, y: uy } };
+        }
+
+        // Render Problems 1, 2, 3: Interactive Triangle ABC
+        function drawInteractiveTriangle() {
+            const { A, B, C } = sim.verts;
+            const sA = mathToScreen(A.x, A.y);
+            const sB = mathToScreen(B.x, B.y);
+            const sC = mathToScreen(C.x, C.y);
+            const m = getTriangleMetrics(A, B, C);
+            const pill = document.getElementById('canvas-live-pill');
+
+            // Circumcircle
+            if (sim.showCircumcircle && m.R > 0 && m.R < 15) {
+                const sU = mathToScreen(m.circumcenter.x, m.circumcenter.y);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(168, 85, 247, 0.75)';
+                ctx.setLineDash([6, 5]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(sU.x, sU.y, m.R * 55, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#c084fc';
+                ctx.beginPath();
+                ctx.arc(sU.x, sU.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '700 11px Inter';
+                ctx.fillText('O (R)', sU.x + 8, sU.y - 6);
+                ctx.restore();
+            }
+
+            // Triangle Fill & Edges
+            ctx.save();
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.14)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(sA.x, sA.y);
+            ctx.lineTo(sB.x, sB.y);
+            ctx.lineTo(sC.x, sC.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // Incircle
+            if (sim.showIncircle && m.r > 0) {
+                const sI = mathToScreen(m.incenter.x, m.incenter.y);
+                ctx.save();
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(sI.x, sI.y, m.r * 55, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Radius r segment
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(sI.x, sI.y);
+                ctx.lineTo(sI.x, sI.y + m.r * 55);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 11px Inter';
+                ctx.fillText('I (r)', sI.x + 8, sI.y - 6);
+                ctx.restore();
+            }
+
+            // Side length labels (scaled to problem units for clarity)
+            const unitFactor = sim.probIdx === 0 ? (1 / 0.72) : (sim.probIdx === 1 ? (6 * Math.sqrt(3) / (3.0 * Math.sqrt(3))) : (1 / 0.45));
+            const dispA = (m.a * unitFactor).toFixed(1);
+            const dispB = (m.b * unitFactor).toFixed(1);
+            const dispC = (m.c * unitFactor).toFixed(1);
+
+            drawPillLabel((sB.x + sC.x) / 2, (sB.y + sC.y) / 2 + 16, `a = BC ≈ ${dispA}`, 'rgba(15,23,42,0.9)', '#fbbf24', '#f59e0b');
+            drawPillLabel((sA.x + sC.x) / 2 + 24, (sA.y + sC.y) / 2 - 8, `b = AC ≈ ${dispB}`, 'rgba(15,23,42,0.9)', '#6ee7b7', '#10b981');
+            drawPillLabel((sA.x + sB.x) / 2 - 24, (sA.y + sB.y) / 2 - 8, `c = AB ≈ ${dispC}`, 'rgba(15,23,42,0.9)', '#67e8f9', '#06b6d4');
+
+            // Draw Draggable Vertices A, B, C
+            [
+                { s: sA, v: A, ang: m.angA },
+                { s: sB, v: B, ang: m.angB },
+                { s: sC, v: C, ang: m.angC }
+            ].forEach(item => {
+                ctx.save();
+                ctx.fillStyle = item.v.color;
+                ctx.globalAlpha = 0.28;
+                ctx.beginPath();
+                ctx.arc(item.s.x, item.s.y, 18, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = item.v.color;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(item.s.x, item.s.y, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                drawPillLabel(item.s.x, item.s.y - 22, `${item.v.label} (${item.ang.toFixed(0)}°)`, 'rgba(15,23,42,0.95)', item.v.color, item.v.color);
+                ctx.restore();
+            });
+
+            // Live Verification Box
+            const dispArea = (m.area * unitFactor * unitFactor).toFixed(1);
+            const dispR = (m.R * unitFactor).toFixed(2);
+            const dispr = (m.r * unitFactor).toFixed(2);
+
+            renderMixedMath(`• Ba góc: $\\widehat{A} \\approx ${m.angA.toFixed(1)}^\\circ,\\; \\widehat{B} \\approx ${m.angB.toFixed(1)}^\\circ,\\; \\widehat{C} \\approx ${m.angC.toFixed(1)}^\\circ$`, 'live-verify-1');
+            renderMixedMath(`• Diện tích $S \\approx ${dispArea}$ • Ngoại tiếp $R \\approx ${dispR}$ • Nội tiếp $r \\approx ${dispr}$`, 'live-verify-2');
+            pill.innerText = `Tam giác ABC: A ≈ ${m.angA.toFixed(0)}°, B ≈ ${m.angB.toFixed(0)}°, C ≈ ${m.angC.toFixed(0)}° • Kéo đỉnh để thay đổi`;
+        }
+
+        // Render Problem 4: Real-world Survey Distance Between Two Islands A & B
+        function drawIslandSurveyProblem4() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY + 95;
+            const { AC, BC, angleC } = sim.p4;
+            const pxScale = 2.25; // pixels per meter
+
+            // Sea Water Background Zone
+            ctx.save();
+            const seaGrad = ctx.createLinearGradient(0, 0, 0, cy + 40);
+            seaGrad.addColorStop(0, 'rgba(6, 182, 212, 0.14)');
+            seaGrad.addColorStop(1, 'rgba(14, 116, 144, 0.05)');
+            ctx.fillStyle = seaGrad;
+            ctx.fillRect(0, 0, w, cy + 15);
+
+            // Mainland Shore Line at bottom
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+            ctx.fillRect(0, cy + 15, w, h - (cy + 15));
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, cy + 15); ctx.lineTo(w, cy + 15);
+            ctx.stroke();
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = '700 11.5px Inter';
+            ctx.fillText('BỜ BIỂN ĐẤT LIỀN', 24, cy + 35);
+
+            // Station C on Mainland
+            const sC = { x: cx, y: cy };
+            // Symmetric rays for angleC around vertical up
+            const halfRad = ((angleC / 2) * Math.PI) / 180;
+            const sA = { x: sC.x - AC * pxScale * Math.sin(halfRad), y: sC.y - AC * pxScale * Math.cos(halfRad) };
+            const sB = { x: sC.x + BC * pxScale * Math.sin(halfRad), y: sC.y - BC * pxScale * Math.cos(halfRad) };
+
+            // Island Graphic Blobs around A and B
+            [
+                { p: sA, name: 'Đảo A', r: 24 },
+                { p: sB, name: 'Đảo B', r: 28 }
+            ].forEach(isl => {
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(isl.p.x, isl.p.y, isl.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            // Sighting Lines CA, CB (dashed) and Unknown Distance AB (solid glowing amber)
+            ctx.setLineDash([6, 5]);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(sC.x, sC.y); ctx.lineTo(sA.x, sA.y);
+            ctx.moveTo(sC.x, sC.y); ctx.lineTo(sB.x, sB.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // AB Bridge / Distance line
+            ctx.strokeStyle = '#f59e0b';
+            ctx.shadowColor = '#f59e0b';
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(sA.x, sA.y); ctx.lineTo(sB.x, sB.y);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Angle C Sector Arc
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.28)';
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(sC.x, sC.y);
+            ctx.arc(sC.x, sC.y, 44, -Math.PI / 2 - halfRad, -Math.PI / 2 + halfRad);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Points & Labels
+            drawPillLabel(sC.x, sC.y - 58, `∠ACB = ${angleC}°`, 'rgba(15,23,42,0.92)', '#c084fc', '#c084fc');
+            drawPillLabel(sC.x, sC.y + 24, 'Trạm quan sát C', 'rgba(15,23,42,0.95)', '#10b981', '#10b981');
+            drawPillLabel(sA.x, sA.y - 34, 'Đảo A', 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            drawPillLabel(sB.x, sB.y - 38, 'Đảo B', 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+
+            drawPillLabel((sC.x + sA.x) / 2 - 42, (sC.y + sA.y) / 2, `CA = ${AC} m`, 'rgba(15,23,42,0.9)', '#38bdf8', '#38bdf8');
+            drawPillLabel((sC.x + sB.x) / 2 + 42, (sC.y + sB.y) / 2, `CB = ${BC} m`, 'rgba(15,23,42,0.9)', '#38bdf8', '#38bdf8');
+
+            // Compute exact AB using Law of Cosines
+            const radC = (angleC * Math.PI) / 180;
+            const distAB = Math.sqrt(AC * AC + BC * BC - 2 * AC * BC * Math.cos(radC));
+            drawPillLabel((sA.x + sB.x) / 2, (sA.y + sB.y) / 2 - 20, `Khoảng cách AB ≈ ${distAB.toFixed(1)} m`, 'rgba(15,23,42,0.96)', '#fbbf24', '#f59e0b');
+            ctx.restore();
+
+            renderMixedMath(`• Định lí Côsin: $AB = \\sqrt{${AC}^2 + ${BC}^2 - 2\\cdot${AC}\\cdot${BC}\\cdot\\cos ${angleC}^\\circ}$`, 'live-verify-1');
+            renderMixedMath(`• Kết quả đo đạc thực tế: $AB \\approx ${distAB.toFixed(2)}\\text{ m}$`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Đo khoảng cách hai đảo: CA = ${AC}m, CB = ${BC}m, ∠C = ${angleC}° ⇒ AB ≈ ${distAB.toFixed(1)}m`;
+        }
+
+        // Render Problem 5: Real-world Skyscraper Height Measurement using Theodolite
+        function drawBuildingHeightProblem5() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const groundY = h / 2 + view.offsetY + 135;
+            const { distCD, alpha, beta, eyeHeight } = sim.p5;
+
+            const radA = (alpha * Math.PI) / 180;
+            const radB = (beta * Math.PI) / 180;
+            const radDiff = Math.max(0.05, radB - radA);
+
+            // Real physical height AH above eye level
+            const AC_real = (distCD * Math.sin(radA)) / Math.sin(radDiff);
+            const AH_real = AC_real * Math.sin(radB);
+            const AB_real = AH_real + eyeHeight;
+            const CH_real = AH_real / Math.tan(radB);
+
+            // Visual pixel scaling so building always fits nicely on screen
+            const maxPxH = Math.min(h * 0.62, 310);
+            const pxPerMeter = Math.min(3.8, maxPxH / Math.max(30, AB_real));
+
+            const towerX = cx + 140;
+            const eyeY = groundY - eyeHeight * pxPerMeter - 12;
+            const topY = eyeY - AH_real * pxPerMeter;
+            const posCX = towerX - CH_real * pxPerMeter;
+            const posDX = posCX - distCD * pxPerMeter;
+
+            ctx.save();
+            // Ground line
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+            ctx.fillRect(0, groundY, w, h - groundY);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, groundY); ctx.lineTo(w, groundY);
+            ctx.stroke();
+
+            // Skyscraper Building Body
+            const bWidth = 54;
+            const bGrad = ctx.createLinearGradient(towerX, topY, towerX + bWidth, groundY);
+            bGrad.addColorStop(0, 'rgba(6, 182, 212, 0.35)');
+            bGrad.addColorStop(1, 'rgba(30, 58, 138, 0.45)');
+            ctx.fillStyle = bGrad;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(towerX, topY, bWidth, groundY - topY);
+            ctx.strokeRect(towerX, topY, bWidth, groundY - topY);
+
+            // Spire / Antenna on Top A
+            ctx.beginPath();
+            ctx.moveTo(towerX, topY);
+            ctx.lineTo(towerX, topY - 18);
+            ctx.stroke();
+
+            // Building Windows
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
+            for (let wy = topY + 14; wy < groundY - 16; wy += 22) {
+                for (let wx = towerX + 10; wx < towerX + bWidth - 12; wx += 18) {
+                    ctx.fillRect(wx, wy, 9, 12);
+                }
+            }
+
+            // Horizontal Eye-Level Reference Line (D -> C -> H)
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(posDX, eyeY); ctx.lineTo(towerX, eyeY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Theodolite Tripods at D and C
+            [
+                { x: posDX, name: `Trạm D (α=${alpha}°)`, color: '#c084fc' },
+                { x: posCX, name: `Trạm C (β=${beta}°)`, color: '#10b981' }
+            ].forEach(st => {
+                ctx.strokeStyle = st.color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(st.x, eyeY); ctx.lineTo(st.x - 8, groundY);
+                ctx.moveTo(st.x, eyeY); ctx.lineTo(st.x + 8, groundY);
+                ctx.stroke();
+
+                ctx.fillStyle = st.color;
+                ctx.beginPath();
+                ctx.arc(st.x, eyeY, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Laser Sighting Rays DA and CA
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(posDX, eyeY); ctx.lineTo(towerX, topY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(posCX, eyeY); ctx.lineTo(towerX, topY);
+            ctx.stroke();
+
+            // Elevation Angle Arcs at D and C
+            ctx.strokeStyle = '#c084fc';
+            ctx.beginPath();
+            ctx.arc(posDX, eyeY, 36, -radA, 0);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(posCX, eyeY, 32, -radB, 0);
+            ctx.stroke();
+
+            // Labels
+            drawPillLabel(towerX + bWidth / 2, topY - 26, `Đỉnh tháp A • AB ≈ ${AB_real.toFixed(1)} m`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            drawPillLabel(towerX + bWidth / 2, groundY + 18, 'Chân tháp B', 'rgba(15,23,42,0.9)', '#38bdf8', '#38bdf8');
+            drawPillLabel(posDX, groundY + 18, `D (α = ${alpha}°)`, 'rgba(15,23,42,0.9)', '#c084fc', '#c084fc');
+            drawPillLabel(posCX, groundY + 18, `C (β = ${beta}°)`, 'rgba(15,23,42,0.9)', '#10b981', '#10b981');
+            drawPillLabel((posDX + posCX) / 2, eyeY + 16, `CD = ${distCD} m`, 'rgba(15,23,42,0.9)', '#e2e8f0', '#64748b');
+            ctx.restore();
+
+            renderMixedMath(`• Định lí Sin trong $\\Delta ACD$: $AC = \\frac{${distCD} \\cdot \\sin ${alpha}^\\circ}{\\sin(${beta}^\\circ - ${alpha}^\\circ)} \\approx ${AC_real.toFixed(2)}\\text{ m}$`, 'live-verify-1');
+            renderMixedMath(`• Chiều cao tháp: $AB = AC\\sin ${beta}^\\circ + 1{,}5 \\approx ${AB_real.toFixed(2)}\\text{ m}$`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Đo chiều cao tòa tháp: CD = ${distCD}m, α = ${alpha}°, β = ${beta}° ⇒ Chiều cao AB ≈ ${AB_real.toFixed(1)}m`;
+        }
+
+        // Main Render Loop
+        function draw() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+            drawSubtleGrid();
+
+            if (sim.probIdx <= 2) drawInteractiveTriangle();
+            else if (sim.probIdx === 3) drawIslandSurveyProblem4();
+            else drawBuildingHeightProblem5();
+        }
+
+        function renderDynamicControls() {
+            const box = document.getElementById('dynamic-controls');
+            const tag = document.getElementById('control-badge-tag');
+            box.innerHTML = '';
+
+            if (sim.probIdx <= 2) {
+                tag.innerText = 'Kéo đỉnh A, B, C';
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-tog-circum" class="py-1.5 px-2 rounded-lg ${sim.showCircumcircle ? 'bg-purple-500/25 border-purple-400 text-purple-200' : 'bg-slate-800 border-slate-700 text-slate-300'} border font-bold text-[11px]">
+                            <i class="fa-regular fa-circle mr-1"></i>Đường tròn ngoại tiếp (R)
+                        </button>
+                        <button id="btn-tog-incircle" class="py-1.5 px-2 rounded-lg ${sim.showIncircle ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 text-slate-300'} border font-bold text-[11px]">
+                            <i class="fa-solid fa-circle-dot mr-1"></i>Đường tròn nội tiếp (r)
+                        </button>
+                    </div>
+                    <div class="text-[11px] text-slate-400 italic">Mẹo: Chạm & kéo trực tiếp đỉnh $A, B, C$ trên hình để thay đổi hình dạng tam giác!</div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                document.getElementById('btn-tog-circum').onclick = () => { sim.showCircumcircle = !sim.showCircumcircle; renderDynamicControls(); draw(); };
+                document.getElementById('btn-tog-incircle').onclick = () => { sim.showIncircle = !sim.showIncircle; renderDynamicControls(); draw(); };
+            }
+            else if (sim.probIdx === 3) {
+                tag.innerText = 'Mô phỏng đo khoảng cách';
+                box.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-[11px] text-purple-300 mb-0.5">
+                            <span>Góc ngắm $\\widehat{ACB}$ tại trạm quan sát $C$:</span>
+                            <span id="lbl-p4-ang" class="font-mono font-bold">${sim.p4.angleC}°</span>
+                        </div>
+                        <input type="range" id="in-p4-ang" min="20" max="130" step="5" value="${sim.p4.angleC}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-purple-400 cursor-pointer">
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                document.getElementById('in-p4-ang').oninput = e => {
+                    sim.p4.angleC = +e.target.value;
+                    document.getElementById('lbl-p4-ang').innerText = sim.p4.angleC + '°';
+                    draw();
+                };
+            }
+            else if (sim.probIdx === 4) {
+                tag.innerText = 'Mô phỏng giác kế đo tháp';
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[10.5px] text-purple-300 mb-0.5">
+                                <span>Góc nâng $\\alpha$ (tại D):</span>
+                                <span id="lbl-p5-a" class="font-mono font-bold">${sim.p5.alpha}°</span>
+                            </div>
+                            <input type="range" id="in-p5-a" min="15" max="40" step="1" value="${sim.p5.alpha}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-purple-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10.5px] text-emerald-300 mb-0.5">
+                                <span>Góc nâng $\\beta$ (tại C):</span>
+                                <span id="lbl-p5-b" class="font-mono font-bold">${sim.p5.beta}°</span>
+                            </div>
+                            <input type="range" id="in-p5-b" min="42" max="70" step="1" value="${sim.p5.beta}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-emerald-400 cursor-pointer">
+                        </div>
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                document.getElementById('in-p5-a').oninput = e => {
+                    sim.p5.alpha = Math.min(+e.target.value, sim.p5.beta - 5);
+                    document.getElementById('lbl-p5-a').innerText = sim.p5.alpha + '°';
+                    draw();
+                };
+                document.getElementById('in-p5-b').oninput = e => {
+                    sim.p5.beta = Math.max(+e.target.value, sim.p5.alpha + 5);
+                    document.getElementById('lbl-p5-b').innerText = sim.p5.beta + '°';
+                    draw();
+                };
+            }
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+            p.reset();
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            renderDynamicControls();
+            draw();
+        }
+
+        // Pointer Dragging for Triangle Vertices A, B, C
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function findHitVertex(px, py) {
+            if (sim.probIdx > 2) return null;
+            for (const key of ['A', 'B', 'C']) {
+                const s = mathToScreen(sim.verts[key].x, sim.verts[key].y);
+                if (Math.hypot(px - s.x, py - s.y) <= 26) return key;
+            }
+            return null;
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                const hit = findHitVertex(pos.x, pos.y);
+                if (hit) {
+                    view.draggingVertex = hit;
+                    canvas.style.cursor = 'grabbing';
+                } else {
+                    view.isPanning = true;
+                    view.panStartX = pos.x - view.offsetX;
+                    view.panStartY = pos.y - view.offsetY;
+                }
+            });
+
+            window.addEventListener('mousemove', e => {
+                const pos = getPointerPos(e);
+                if (view.draggingVertex) {
+                    const m = screenToMath(pos.x, pos.y);
+                    sim.verts[view.draggingVertex].x = Math.round(m.x * 10) / 10;
+                    sim.verts[view.draggingVertex].y = Math.round(m.y * 10) / 10;
+                    draw();
+                } else if (view.isPanning) {
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                } else {
+                    canvas.style.cursor = findHitVertex(pos.x, pos.y) ? 'pointer' : 'grab';
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                view.draggingVertex = null;
+                view.isPanning = false;
+                canvas.style.cursor = 'grab';
+            });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                const hit = findHitVertex(pos.x, pos.y);
+                if (hit) view.draggingVertex = hit;
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.draggingVertex || view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    if (view.draggingVertex) {
+                        const m = screenToMath(pos.x, pos.y);
+                        sim.verts[view.draggingVertex].x = Math.round(m.x * 10) / 10;
+                        sim.verts[view.draggingVertex].y = Math.round(m.y * 10) / 10;
+                    } else {
+                        view.offsetX = pos.x - view.panStartX;
+                        view.offsetY = pos.y - view.panStartY;
+                    }
+                    draw();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.draggingVertex = null; view.isPanning = false; });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 20; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        window.onload = function () {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
