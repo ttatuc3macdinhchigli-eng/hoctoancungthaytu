@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Các Số Đặc Trưng Đo Xu Thế Trung Tâm (Toán 10)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .glow-purple { box-shadow: 0 0 15px rgba(168, 85, 247, 0.35); }
+        .glow-rose { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); }
+        .katex { font-size: 1.02em; }
+        #stat-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-chart-column mr-1"></i> Biểu đồ
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[465px] lg:w-[500px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-cyan-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-chart-simple"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        CÁC SỐ ĐẶC TRƯNG ĐO XU THẾ TRUNG TÂM
+                    </h1>
+                    <p class="text-[11px] text-emerald-400 font-medium mt-0.5">
+                        Số Trung Bình $\overline{x}$ • Trung Vị $M_e$ • Tứ Phân Vị $Q_1, Q_2, Q_3$ • Mốt $M_o$
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP TỪ DỄ ĐẾN KHÓ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập luyện tập (Cấp độ 1 $\to$ 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN DỮ LIỆU TRỰC QUAN -->
+            <div id="interactive-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Tương tác mẫu số liệu & Biểu đồ:</span>
+                    <span id="control-badge-tag" class="font-mono text-[10px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300">Kéo điểm dữ liệu</span>
+                </div>
+                <div id="dynamic-controls" class="space-y-2 text-xs">
+                    <!-- Dynamic Sliders / Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-emerald-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 glow-emerald">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại số liệu gốc
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Thống kê trực tiếp trên mẫu số liệu đang hiển thị:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE STATISTICAL CHARTS & BOX PLOT CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="stat-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-emerald-300">
+                        Biểu đồ trực quan các số đặc trưng đo xu thế trung tâm
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Kéo điểm trên trục hoặc điều chỉnh thanh trượt</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển bảng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE CENTRAL TENDENCY PROBLEMS & VISUALIZATION ENGINE    -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('stat-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            offsetX: 0,
+            offsetY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            draggingDotIdx: -1
+        };
+
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            // Problem 1: Mean & Median of 7 test scores (interactive draggable dots on number line)
+            p1: {
+                data: [5, 6, 7, 7, 8, 9, 10],
+                minVal: 0,
+                maxVal: 12
+            },
+            // Problem 2: Outlier impact on Mean vs Median (8 employee salaries in million VND)
+            p2: {
+                baseSalaries: [8, 9, 9, 10, 10, 11, 11],
+                outlierSalary: 60 // Director's salary (draggable / slider)
+            },
+            // Problem 3: Mode (M_o) from frequency table of shoe sizes
+            p3: {
+                sizes: [37, 38, 39, 40, 41, 42],
+                freqs: [3, 6, 12, 9, 4, 2]
+            },
+            // Problem 4: Quartiles Q1, Q2, Q3 & Box Plot of 11 data points
+            p4: {
+                data: [12, 15, 16, 18, 20, 22, 25, 27, 29, 32, 35],
+                minVal: 10,
+                maxVal: 38
+            },
+            // Problem 5: Reverse problem finding unknown x given Median / Quartiles
+            p5: {
+                xVal: 15,
+                fixedLeft: [8, 10, 12],
+                fixedRight: [18, 21, 25, 30]
+            }
+        };
+
+        // 5 Progressive Central Tendency Problems
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Số trung bình & Trung vị mẫu số liệu)",
+                shortTitle: "Tính số trung bình cộng x̄ và trung vị Me của dãy điểm thi",
+                subDesc: "Quy tắc: $\\overline{x} = \\frac{x_1 + \\dots + x_n}{n}$ và phần tử chính giữa $M_e$",
+                badge: "BÀI 1 • DỄ • SỐ TRUNG BÌNH & TRUNG VỊ",
+                statement: "Điểm kiểm tra môn Toán của một tổ gồm $7$ học sinh được ghi lại như sau: $5;\\; 6;\\; 7;\\; 7;\\; 8;\\; 9;\\; 10$. Số trung bình cộng $\\overline{x}$ và trung vị $M_e$ của mẫu số liệu trên lần lượt là:",
+                options: [
+                    "$\\overline{x} = 7{,}43$ và $M_e = 7$",
+                    "$\\overline{x} = 7$ và $M_e = 7{,}43$",
+                    "$\\overline{x} = 7{,}5$ và $M_e = 8$",
+                    "$\\overline{x} = 7{,}43$ và $M_e = 8$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Mẫu số liệu đã được sắp xếp theo thứ tự không giảm gồm $n = 7$ giá trị (số lẻ):</p>
+                    <p class="pl-2 font-mono text-cyan-300">$5;\\quad 6;\\quad 7;\\quad \\mathbf{7};\\quad 8;\\quad 9;\\quad 10$</p>
+                    <p>• <b>Số trung bình cộng:</b> $\\overline{x} = \\frac{5 + 6 + 7 + 7 + 8 + 9 + 10}{7} = \\frac{52}{7} \\approx 7{,}43$.</p>
+                    <p>• <b>Trung vị:</b> Vì cỡ mẫu $n = 7$ là số lẻ nên trung vị là số đứng chính giữa (vị trí thứ $\\frac{7+1}{2} = 4$), tức là $M_e = 7$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Thầy và trò có thể kéo các chấm tròn điểm số trên trục nằm ngang để xem $\\overline{x}$ và $M_e$ di chuyển thế nào!)</p>
+                `,
+                reset: () => {
+                    sim.p1.data = [5, 6, 7, 7, 8, 9, 10];
+                }
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Ảnh hưởng của giá trị ngoại lệ)",
+                shortTitle: "So sánh đại diện giữa Số trung bình và Trung vị khi có lương giám đốc",
+                subDesc: "Giá trị bất thường (Outlier) làm lệch mạnh $\\overline{x}$ nhưng không đổi $M_e$",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • GIÁ TRỊ BẤT THƯỜNG",
+                statement: "Mức lương hàng tháng (đơn vị: triệu đồng) của $8$ nhân sự tại một văn phòng là: $8;\\; 9;\\; 9;\\; 10;\\; 10;\\; 11;\\; 11;\\; 60$ (trong đó $60$ triệu là lương giám đốc). Tính số trung bình $\\overline{x}$, trung vị $M_e$ và cho biết số nào đại diện tốt hơn cho mức lương chung?",
+                options: [
+                    "$\\overline{x} = 16$; $M_e = 10$; chọn số trung bình $\\overline{x}$",
+                    "$\\overline{x} = 16$; $M_e = 10$; chọn trung vị $M_e$",
+                    "$\\overline{x} = 10$; $M_e = 16$; chọn trung vị $M_e$",
+                    "$\\overline{x} = 16$; $M_e = 10{,}5$; chọn trung vị $M_e$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• <b>Số trung bình:</b> $\\overline{x} = \\frac{8 + 9 + 9 + 10 + 10 + 11 + 11 + 60}{8} = \\frac{128}{8} = 16$ (triệu đồng).</p>
+                    <p>• <b>Trung vị:</b> Mẫu có $n = 8$ (số chẵn), hai số đứng giữa ở vị trí thứ $4$ và thứ $5$ đều bằng $10 \\Rightarrow M_e = \\frac{10 + 10}{2} = 10$ (triệu đồng).</p>
+                    <p>• Vì có giá trị bất thường $60$ quá lớn so với mặt bằng chung ($8$ đến $11$), số trung bình $\\overline{x} = 16$ bị kéo vọt lên cao hơn lương của $7/8$ nhân viên. Do đó <b>trung vị $M_e = 10$</b> đại diện chính xác hơn! <b>Chọn B.</b></p>
+                `,
+                reset: () => {
+                    sim.p2.outlierSalary = 60;
+                }
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Mốt của bảng tần số)",
+                shortTitle: "Tìm mốt Mo từ bảng thống kê cỡ giày bán được của cửa hàng",
+                subDesc: "Giá trị có tần số lớn nhất trong mẫu số liệu • Biểu đồ cột tần số",
+                badge: "BÀI 3 • TRUNG BÌNH • MỐT CỦA MẪU SỐ LIỆU",
+                statement: "Một cửa hàng thống kê số đôi giày bán được theo các cỡ trong một tuần như sau: Cỡ $37$ ($3$ đôi), cỡ $38$ ($6$ đôi), cỡ $39$ ($12$ đôi), cỡ $40$ ($9$ đôi), cỡ $41$ ($4$ đôi), cỡ $42$ ($2$ đôi). Mốt $M_o$ của mẫu số liệu trên là:",
+                options: [
+                    "$M_o = 12$",
+                    "$M_o = 39$",
+                    "$M_o = 39{,}5$",
+                    "$M_o = 40$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• <b>Mốt ($M_o$)</b> của một mẫu số liệu là <b>giá trị</b> có tần số xuất hiện lớn nhất trong mẫu đó (lưu ý: không nhầm lẫn giữa giá trị và tần số!).</p>
+                    <p>• Quan sát biểu đồ cột tần số: Cỡ giày $39$ có tần số lớn nhất là $12$ đôi.</p>
+                    <p>• Vậy mốt của mẫu số liệu là $M_o = 39$ (giúp chủ cửa hàng biết nên nhập nhiều giày cỡ $39$ nhất). <b>Chọn đáp án B.</b></p>
+                `,
+                reset: () => {
+                    sim.p3.freqs = [3, 6, 12, 9, 4, 2];
+                }
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá (Tứ phân vị Q1, Q2, Q3 & Biểu đồ hộp)",
+                shortTitle: "Xác định bộ ba tứ phân vị Q1, Q2, Q3 của mẫu 11 số liệu",
+                subDesc: "Chia mẫu số liệu đã sắp xếp thành 4 phần bằng nhau (mỗi phần 25%)",
+                badge: "BÀI 4 • KHÁ • TỨ PHÂN VỊ & BIỂU ĐỒ HỘP",
+                statement: "Thời gian chạy $100\\text{ m}$ (đơn vị: giây) của $11$ vận động viên được ghi lại theo thứ tự tăng dần: $12;\\; 15;\\; 16;\\; 18;\\; 20;\\; 22;\\; 25;\\; 27;\\; 29;\\; 32;\\; 35$. Bộ ba tứ phân vị $(Q_1;\\; Q_2;\\; Q_3)$ của mẫu số liệu này là:",
+                options: [
+                    "$Q_1 = 16;\\; Q_2 = 22;\\; Q_3 = 29$",
+                    "$Q_1 = 15;\\; Q_2 = 22;\\; Q_3 = 32$",
+                    "$Q_1 = 17;\\; Q_2 = 22;\\; Q_3 = 28$",
+                    "$Q_1 = 16;\\; Q_2 = 20;\\; Q_3 = 29$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Mẫu có $n = 11$ số liệu đã sắp xếp tăng dần:</p>
+                    <p class="pl-2 font-mono text-amber-300">• <b>Tứ phân vị thứ hai ($Q_2$):</b> Là trung vị của cả mẫu (vị trí thứ $6$) $\\Rightarrow Q_2 = 22$.</p>
+                    <p class="pl-2 font-mono text-cyan-300">• <b>Tứ phân vị thứ nhất ($Q_1$):</b> Là trung vị của nửa số liệu bên trái $Q_2$ gồm $5$ số $\\{12; 15; \\mathbf{16}; 18; 20\\} \\Rightarrow Q_1 = 16$.</p>
+                    <p class="pl-2 font-mono text-emerald-300">• <b>Tứ phân vị thứ ba ($Q_3$):</b> Là trung vị của nửa số liệu bên phải $Q_2$ gồm $5$ số $\\{25; 27; \\mathbf{29}; 32; 35\\} \\Rightarrow Q_3 = 29$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Quan sát Biểu đồ hộp Box Plot bên phải chia dãy số thành 4 khoảng tứ phân vị!)</p>
+                `,
+                reset: () => {
+                    sim.p4.data = [12, 15, 16, 18, 20, 22, 25, 27, 29, 32, 35];
+                }
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao (Bài toán tìm tham số x qua Tứ phân vị)",
+                shortTitle: "Tìm giá trị tham số nguyên dương x biết tứ phân vị thứ nhất Q1 = 11",
+                subDesc: "Vận dụng ngược định nghĩa trung vị & tứ phân vị cho mẫu chứa ẩn",
+                badge: "BÀI 5 • VẬN DỤNG CAO • TÌM THAM SỐ QUA TỨ PHÂN VỊ",
+                statement: "Cho mẫu số liệu gồm $8$ số nguyên được sắp xếp theo thứ tự không giảm: $8;\\; 10;\\; 12;\\; x;\\; 18;\\; 21;\\; 25;\\; 30$ (với $12 \\le x \\le 18$). Biết rằng số trung bình cộng của mẫu bằng $17{,}375$. Khi đó tứ phân vị thứ nhất $Q_1$ và trung vị $Q_2$ lần lượt là:",
+                options: [
+                    "$Q_1 = 11$ và $Q_2 = 16{,}5$",
+                    "$Q_1 = 10$ và $Q_2 = 15$",
+                    "$Q_1 = 11$ và $Q_2 = 15$",
+                    "$Q_1 = 12$ và $Q_2 = 16{,}5$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Bước 1: Từ giả thiết số trung bình cộng $\\overline{x} = 17{,}375$ với $n = 8$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\frac{8 + 10 + 12 + x + 18 + 21 + 25 + 30}{8} = 17{,}375 \\iff 124 + x = 139 \\iff x = 15$ (thỏa mãn $12 \\le 15 \\le 18$).</p>
+                    <p>• Bước 2: Mẫu đầy đủ $8$ số là: $8;\\; 10;\\; 12;\\; 15;\\; 18;\\; 21;\\; 25;\\; 30$.</p>
+                    <p class="pl-2 font-mono text-amber-300">• <b>Trung vị $Q_2$:</b> Trung bình cộng của số thứ $4$ ($15$) và số thứ $5$ ($18$) $\\Rightarrow Q_2 = \\frac{15 + 18}{2} = 16{,}5$.</p>
+                    <p class="pl-2 font-mono text-emerald-300">• <b>Tứ phân vị thứ nhất $Q_1$:</b> Trung vị của $4$ số nửa trái $\\{8; 10; 12; 15\\} \\Rightarrow Q_1 = \\frac{10 + 12}{2} = 11$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Hãy thử kéo thanh trượt $x$ trên bảng điều khiển để xem biểu đồ hộp thay đổi khi $x$ chạy từ $12$ đến $18$!)</p>
+                `,
+                reset: () => {
+                    sim.p5.xVal = 15;
+                }
+            }
+        ];
+
+        // Statistical Calculation Helper for any sorted array
+        function computeStats(arr) {
+            const sorted = [...arr].sort((a, b) => a - b);
+            const n = sorted.length;
+            const sum = sorted.reduce((acc, v) => acc + v, 0);
+            const mean = sum / n;
+
+            const medianOf = (sub) => {
+                const m = sub.length;
+                if (m === 0) return 0;
+                const mid = Math.floor(m / 2);
+                return m % 2 === 1 ? sub[mid] : (sub[mid - 1] + sub[mid]) / 2;
+            };
+
+            const q2 = medianOf(sorted);
+            const half = Math.floor(n / 2);
+            const leftHalf = sorted.slice(0, half);
+            const rightHalf = n % 2 === 1 ? sorted.slice(half + 1) : sorted.slice(half);
+            const q1 = medianOf(leftHalf);
+            const q3 = medianOf(rightHalf);
+
+            return { sorted, n, sum, mean, q1, q2, q3, min: sorted[0], max: sorted[n - 1] };
+        }
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawSubtleGrid() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const step = 40;
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = (w / 2 + view.offsetX) % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = (h / 2 + view.offsetY) % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 11.5px Inter';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 14;
+            const boxH = 21;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        // Helper to draw a full Dot Plot + Mean Fulcrum + Median Line (Problems 1 & 2)
+        function drawDotPlotAndBalance(dataArr, minVal, maxVal, stepTick, unitLabel, isOutlierMode = false) {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY + 35;
+            const axisW = Math.min(w * 0.78, 660);
+            const startX = cx - axisW / 2;
+
+            const valToX = (v) => startX + ((v - minVal) / (maxVal - minVal)) * axisW;
+            const stats = computeStats(dataArr);
+
+            ctx.save();
+            // Horizontal Number Axis
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(startX - 18, cy);
+            ctx.lineTo(startX + axisW + 24, cy);
+            ctx.stroke();
+
+            // Arrowhead
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(startX + axisW + 32, cy);
+            ctx.lineTo(startX + axisW + 18, cy - 6);
+            ctx.lineTo(startX + axisW + 18, cy + 6);
+            ctx.closePath();
+            ctx.fill();
+
+            // Axis ticks
+            ctx.font = '600 11px Inter';
+            ctx.textAlign = 'center';
+            for (let v = minVal; v <= maxVal; v += stepTick) {
+                const tx = valToX(v);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(tx, cy - 5); ctx.lineTo(tx, cy + 5);
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(v.toString(), tx, cy + 20);
+            }
+
+            // Stack identical values vertically so dots never overlap!
+            const counts = {};
+            dataArr.forEach((val, idx) => {
+                const key = val.toFixed(1);
+                counts[key] = (counts[key] || 0) + 1;
+                const stackLevel = counts[key];
+                const dx = valToX(val);
+                const dy = cy - 22 - (stackLevel - 1) * 28;
+
+                const isLastOutlier = isOutlierMode && idx === dataArr.length - 1;
+                const dotColor = isLastOutlier ? '#f43f5e' : '#06b6d4';
+
+                // Glow
+                ctx.fillStyle = dotColor;
+                ctx.globalAlpha = 0.25;
+                ctx.beginPath();
+                ctx.arc(dx, dy, 16, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = dotColor;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(dx, dy, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#090d16';
+                ctx.font = '800 10px Inter';
+                ctx.fillText(val.toString(), dx, dy + 0.5);
+            });
+
+            // Draw Median Vertical Line (Green)
+            const medX = valToX(stats.q2);
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(medX, cy - 155);
+            ctx.lineTo(medX, cy + 55);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            drawPillLabel(medX, cy - 170, `Trung vị Me = ${Number.isInteger(stats.q2) ? stats.q2 : stats.q2.toFixed(2)}`, 'rgba(15,23,42,0.95)', '#10b981', '#10b981');
+
+            // Draw Mean Balance Fulcrum Triangle (Amber)
+            const meanX = valToX(stats.mean);
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(meanX, cy + 4);
+            ctx.lineTo(meanX - 13, cy + 28);
+            ctx.lineTo(meanX + 13, cy + 28);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(meanX, cy - 115);
+            ctx.lineTo(meanX, cy);
+            ctx.stroke();
+            drawPillLabel(meanX, cy + 48, `Số trung bình x̄ ≈ ${stats.mean.toFixed(2)} ${unitLabel}`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            ctx.restore();
+
+            renderMixedMath(`• Dãy số sắp xếp ($n=${stats.n}$): $${stats.sorted.join(';\\; ')}$`, 'live-verify-1');
+            renderMixedMath(`• Số trung bình $\\overline{x} \\approx ${stats.mean.toFixed(2)}$ • Trung vị $M_e = ${stats.q2}$`, 'live-verify-2');
+        }
+
+        // Problem 3: Frequency Bar Chart highlighting Mode (M_o)
+        function drawFrequencyBarsProblem3() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const baseY = h / 2 + view.offsetY + 125;
+            const { sizes, freqs } = sim.p3;
+
+            const maxFreq = Math.max(...freqs, 14);
+            const chartW = Math.min(w * 0.72, 540);
+            const chartH = Math.min(h * 0.55, 270);
+            const startX = cx - chartW / 2;
+            const barSpacing = chartW / sizes.length;
+            const barW = Math.min(48, barSpacing * 0.62);
+
+            const maxVal = Math.max(...freqs);
+            const modeSizes = sizes.filter((_, i) => freqs[i] === maxVal);
+
+            ctx.save();
+            // Axes
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(startX - 15, baseY); ctx.lineTo(startX + chartW + 20, baseY);
+            ctx.moveTo(startX - 15, baseY); ctx.lineTo(startX - 15, baseY - chartH - 25);
+            ctx.stroke();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '700 11.5px Inter';
+            ctx.fillText('Tần số (n)', startX - 15, baseY - chartH - 35);
+            ctx.fillText('Cỡ giày', startX + chartW + 32, baseY + 4);
+
+            sizes.forEach((sz, idx) => {
+                const f = freqs[idx];
+                const isMode = f === maxVal && maxVal > 0;
+                const bx = startX + idx * barSpacing + (barSpacing - barW) / 2;
+                const bh = (f / maxFreq) * chartH;
+                const by = baseY - bh;
+
+                // Bar Gradient
+                const grad = ctx.createLinearGradient(bx, by, bx, baseY);
+                if (isMode) {
+                    grad.addColorStop(0, '#f59e0b');
+                    grad.addColorStop(1, 'rgba(217, 119, 6, 0.35)');
+                } else {
+                    grad.addColorStop(0, '#06b6d4');
+                    grad.addColorStop(1, 'rgba(8, 145, 178, 0.25)');
+                }
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = isMode ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = isMode ? 2.8 : 1.8;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, barW, bh, [6, 6, 0, 0]);
+                ctx.fill();
+                ctx.stroke();
+
+                // Frequency label on top of bar
+                ctx.fillStyle = isMode ? '#fbbf24' : '#e2e8f0';
+                ctx.font = '800 13px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText(f.toString(), bx + barW / 2, by - 10);
+
+                // Size label below bar
+                ctx.fillStyle = isMode ? '#fbbf24' : '#cbd5e1';
+                ctx.font = '700 12.5px Inter';
+                ctx.fillText(`Cỡ ${sz}`, bx + barW / 2, baseY + 20);
+
+                if (isMode) {
+                    drawPillLabel(bx + barW / 2, by - 36, `Mốt Mo = ${sz}`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+                }
+            });
+            ctx.restore();
+
+            const totalN = freqs.reduce((a, b) => a + b, 0);
+            renderMixedMath(`• Tổng số giày bán ra: $N = ${totalN}$ đôi • Tần số lớn nhất: $n_{\\max} = ${maxVal}$`, 'live-verify-1');
+            renderMixedMath(`• Mốt của mẫu số liệu: $M_o = ${modeSizes.join(';\\; ')}$`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Biểu đồ tần số cỡ giày: Tần số cao nhất = ${maxVal} ⇒ Mốt Mo = ${modeSizes.join(', ')}`;
+        }
+
+        // Problems 4 & 5: Box Plot (Biểu đồ hộp) & Quartiles Q1, Q2, Q3
+        function drawBoxPlotChart(dataArr, minVal, maxVal, stepTick, unitStr) {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const axisY = h / 2 + view.offsetY + 95;
+            const boxY = axisY - 125;
+            const boxH = 56;
+            const axisW = Math.min(w * 0.78, 660);
+            const startX = cx - axisW / 2;
+
+            const valToX = (v) => startX + ((v - minVal) / (maxVal - minVal)) * axisW;
+            const stats = computeStats(dataArr);
+
+            ctx.save();
+            // Number Line Axis
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(startX - 15, axisY);
+            ctx.lineTo(startX + axisW + 20, axisY);
+            ctx.stroke();
+
+            ctx.font = '600 11px Inter';
+            ctx.textAlign = 'center';
+            for (let v = minVal; v <= maxVal; v += stepTick) {
+                const tx = valToX(v);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(tx, axisY - 5); ctx.lineTo(tx, axisY + 5);
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(v.toString(), tx, axisY + 20);
+            }
+
+            const xMin = valToX(stats.min);
+            const xQ1 = valToX(stats.q1);
+            const xQ2 = valToX(stats.q2);
+            const xQ3 = valToX(stats.q3);
+            const xMax = valToX(stats.max);
+
+            // Whisker Lines (Min -> Q1 and Q3 -> Max)
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(xMin, boxY); ctx.lineTo(xQ1, boxY);
+            ctx.moveTo(xQ3, boxY); ctx.lineTo(xMax, boxY);
+            // Vertical caps at Min and Max
+            ctx.moveTo(xMin, boxY - 16); ctx.lineTo(xMin, boxY + 16);
+            ctx.moveTo(xMax, boxY - 16); ctx.lineTo(xMax, boxY + 16);
+            ctx.stroke();
+
+            // Left Box [Q1, Q2] (Cyan)
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.28)';
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(xQ1, boxY - boxH / 2, xQ2 - xQ1, boxH);
+            ctx.strokeRect(xQ1, boxY - boxH / 2, xQ2 - xQ1, boxH);
+
+            // Right Box [Q2, Q3] (Emerald)
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+            ctx.strokeStyle = '#10b981';
+            ctx.fillRect(xQ2, boxY - boxH / 2, xQ3 - xQ2, boxH);
+            ctx.strokeRect(xQ2, boxY - boxH / 2, xQ3 - xQ2, boxH);
+
+            // Median Line Q2 inside Box (Glowing Amber)
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(xQ2, boxY - boxH / 2 - 4);
+            ctx.lineTo(xQ2, boxY + boxH / 2 + 4);
+            ctx.stroke();
+
+            // Dashed Projection Lines down to Number Line
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+            ctx.lineWidth = 1.4;
+            [xMin, xQ1, xQ2, xQ3, xMax].forEach(px => {
+                ctx.beginPath();
+                ctx.moveTo(px, boxY + boxH / 2);
+                ctx.lineTo(px, axisY);
+                ctx.stroke();
+            });
+            ctx.setLineDash([]);
+
+            // Individual Data Dots along Axis
+            stats.sorted.forEach(val => {
+                const dx = valToX(val);
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(dx, axisY - 12, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 25% Segment Labels
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 10px Inter';
+            ctx.fillText('25%', (xMin + xQ1) / 2, boxY - 10);
+            ctx.fillText('25%', (xQ1 + xQ2) / 2, boxY + 4);
+            ctx.fillText('25%', (xQ2 + xQ3) / 2, boxY + 4);
+            ctx.fillText('25%', (xQ3 + xMax) / 2, boxY - 10);
+
+            // Quartile Pill Badges
+            drawPillLabel(xMin, boxY + 44, `Min = ${stats.min}`, 'rgba(15,23,42,0.9)', '#cbd5e1', '#64748b');
+            drawPillLabel(xQ1, boxY - 48, `Q₁ = ${stats.q1}`, 'rgba(15,23,42,0.95)', '#67e8f9', '#06b6d4');
+            drawPillLabel(xQ2, boxY - 76, `Q₂ = ${stats.q2}`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            drawPillLabel(xQ3, boxY - 48, `Q₃ = ${stats.q3}`, 'rgba(15,23,42,0.95)', '#6ee7b7', '#10b981');
+            drawPillLabel(xMax, boxY + 44, `Max = ${stats.max}`, 'rgba(15,23,42,0.9)', '#cbd5e1', '#64748b');
+            ctx.restore();
+
+            renderMixedMath(`• Mẫu dữ liệu ($n=${stats.n}$): $${stats.sorted.join(';\\; ')}$`, 'live-verify-1');
+            renderMixedMath(`• Tứ phân vị: $Q_1 = ${stats.q1}$, $Q_2 = ${stats.q2}$, $Q_3 = ${stats.q3}$ • $\\overline{x} \\approx ${stats.mean.toFixed(3)}$`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Biểu đồ hộp (Box Plot): Q₁ = ${stats.q1}, Trung vị Q₂ = ${stats.q2}, Q₃ = ${stats.q3} (${unitStr})`;
+        }
+
+        // Main Render Loop
+        function draw() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+            drawSubtleGrid();
+
+            if (sim.probIdx === 0) {
+                drawDotPlotAndBalance(sim.p1.data, sim.p1.minVal, sim.p1.maxVal, 1, 'điểm', false);
+                document.getElementById('canvas-live-pill').innerText = `Kéo các điểm tròn trên trục để xem Số trung bình (tam giác vàng) và Trung vị (vạch xanh)`;
+            } else if (sim.probIdx === 1) {
+                const fullSalaries = [...sim.p2.baseSalaries, sim.p2.outlierSalary];
+                drawDotPlotAndBalance(fullSalaries, 5, 65, 5, 'triệu', true);
+                document.getElementById('canvas-live-pill').innerText = `Lương giám đốc (chấm đỏ) = ${sim.p2.outlierSalary} triệu kéo lệch mạnh Số trung bình x̄!`;
+            } else if (sim.probIdx === 2) {
+                drawFrequencyBarsProblem3();
+            } else if (sim.probIdx === 3) {
+                drawBoxPlotChart(sim.p4.data, sim.p4.minVal, sim.p4.maxVal, 2, 'giây');
+            } else {
+                const fullArr = [...sim.p5.fixedLeft, sim.p5.xVal, ...sim.p5.fixedRight];
+                drawBoxPlotChart(fullArr, 6, 32, 2, 'giá trị x = ' + sim.p5.xVal);
+            }
+        }
+
+        function renderDynamicControls() {
+            const box = document.getElementById('dynamic-controls');
+            const tag = document.getElementById('control-badge-tag');
+            box.innerHTML = '';
+
+            if (sim.probIdx === 0) {
+                tag.innerText = 'Kéo chấm điểm trên trục';
+                box.innerHTML = `
+                    <div class="text-[11px] text-slate-300">
+                        • Tam giác màu <b class="text-amber-400">vàng</b> là điểm tựa cân bằng của <b>Số trung bình $\\overline{x}$</b>.<br>
+                        • Đường nét đứt màu <b class="text-emerald-400">xanh lá</b> chia đôi số lượng chấm hai bên là <b>Trung vị $M_e$</b>.
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+            }
+            else if (sim.probIdx === 1) {
+                tag.innerText = 'Thay đổi giá trị bất thường';
+                box.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-[11px] text-rose-300 mb-0.5">
+                            <span>Mức lương giám đốc (Giá trị ngoại lệ):</span>
+                            <span id="lbl-p2-out" class="font-mono font-bold">${sim.p2.outlierSalary} triệu</span>
+                        </div>
+                        <input type="range" id="in-p2-out" min="12" max="65" step="1" value="${sim.p2.outlierSalary}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-rose-500 cursor-pointer">
+                    </div>
+                    <div class="text-[10.5px] text-slate-400 italic">Kéo thanh trượt để thấy $M_e$ luôn bằng $10$, còn $\\overline{x}$ tăng vọt!</div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                document.getElementById('in-p2-out').oninput = e => {
+                    sim.p2.outlierSalary = +e.target.value;
+                    document.getElementById('lbl-p2-out').innerText = sim.p2.outlierSalary + ' triệu';
+                    draw();
+                };
+            }
+            else if (sim.probIdx === 2) {
+                tag.innerText = 'Tăng/giảm tần số cỡ giày';
+                box.innerHTML = `
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button id="btn-p3-inc39" class="py-1.5 px-2 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 font-bold text-[10.5px]">+1 Cỡ 39</button>
+                        <button id="btn-p3-inc40" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-cyan-500/40 text-cyan-300 font-bold text-[10.5px]">+1 Cỡ 40</button>
+                        <button id="btn-p3-reset" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold text-[10.5px]">Đặt lại bảng</button>
+                    </div>
+                `;
+                document.getElementById('btn-p3-inc39').onclick = () => { sim.p3.freqs[2]++; draw(); };
+                document.getElementById('btn-p3-inc40').onclick = () => { sim.p3.freqs[3]++; draw(); };
+                document.getElementById('btn-p3-reset').onclick = () => { sim.p3.freqs = [3, 6, 12, 9, 4, 2]; draw(); };
+            }
+            else if (sim.probIdx === 3) {
+                tag.innerText = 'Biểu đồ hộp Box Plot';
+                box.innerHTML = `
+                    <div class="text-[11px] text-slate-300">
+                        • Hộp chữ nhật trải từ $Q_1 = 16$ đến $Q_3 = 29$ chứa <b>50% số liệu ở giữa</b>.<br>
+                        • Vạch vàng bên trong hộp là trung vị $Q_2 = 22$.
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+            }
+            else if (sim.probIdx === 4) {
+                tag.innerText = 'Thay đổi giá trị tham số x';
+                box.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-[11px] text-amber-300 mb-0.5">
+                            <span>Điều chỉnh tham số $x$ ($12 \\le x \\le 18$):</span>
+                            <span id="lbl-p5-x" class="font-mono font-bold">x = ${sim.p5.xVal}</span>
+                        </div>
+                        <input type="range" id="in-p5-x" min="12" max="18" step="1" value="${sim.p5.xVal}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-amber-400 cursor-pointer">
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                document.getElementById('in-p5-x').oninput = e => {
+                    sim.p5.xVal = +e.target.value;
+                    document.getElementById('lbl-p5-x').innerText = 'x = ' + sim.p5.xVal;
+                    draw();
+                };
+            }
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+            p.reset();
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            renderDynamicControls();
+            draw();
+        }
+
+        // Pointer Dragging for Dot Plot Points (Problem 1)
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function findHitDotProblem1(px, py) {
+            if (sim.probIdx !== 0) return -1;
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY + 35;
+            const axisW = Math.min(w * 0.78, 660);
+            const startX = cx - axisW / 2;
+            const valToX = (v) => startX + ((v - sim.p1.minVal) / (sim.p1.maxVal - sim.p1.minVal)) * axisW;
+
+            const counts = {};
+            for (let i = 0; i < sim.p1.data.length; i++) {
+                const val = sim.p1.data[i];
+                const key = val.toFixed(1);
+                counts[key] = (counts[key] || 0) + 1;
+                const dx = valToX(val);
+                const dy = cy - 22 - (counts[key] - 1) * 28;
+                if (Math.hypot(px - dx, py - dy) <= 22) return i;
+            }
+            return -1;
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                const hit = findHitDotProblem1(pos.x, pos.y);
+                if (hit !== -1) {
+                    view.draggingDotIdx = hit;
+                    canvas.style.cursor = 'grabbing';
+                } else {
+                    view.isPanning = true;
+                    view.panStartX = pos.x - view.offsetX;
+                    view.panStartY = pos.y - view.offsetY;
+                }
+            });
+
+            window.addEventListener('mousemove', e => {
+                const pos = getPointerPos(e);
+                if (view.draggingDotIdx !== -1) {
+                    const w = canvas.clientWidth;
+                    const cx = w / 2 + view.offsetX;
+                    const axisW = Math.min(w * 0.78, 660);
+                    const startX = cx - axisW / 2;
+                    let newVal = sim.p1.minVal + ((pos.x - startX) / axisW) * (sim.p1.maxVal - sim.p1.minVal);
+                    newVal = Math.max(sim.p1.minVal, Math.min(sim.p1.maxVal, Math.round(newVal * 2) / 2));
+                    sim.p1.data[view.draggingDotIdx] = newVal;
+                    draw();
+                } else if (view.isPanning) {
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                } else {
+                    canvas.style.cursor = findHitDotProblem1(pos.x, pos.y) !== -1 ? 'pointer' : 'grab';
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                view.draggingDotIdx = -1;
+                view.isPanning = false;
+                canvas.style.cursor = 'grab';
+            });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                const hit = findHitDotProblem1(pos.x, pos.y);
+                if (hit !== -1) view.draggingDotIdx = hit;
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.draggingDotIdx !== -1 || view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    if (view.draggingDotIdx !== -1) {
+                        const w = canvas.clientWidth;
+                        const cx = w / 2 + view.offsetX;
+                        const axisW = Math.min(w * 0.78, 660);
+                        const startX = cx - axisW / 2;
+                        let newVal = sim.p1.minVal + ((pos.x - startX) / axisW) * (sim.p1.maxVal - sim.p1.minVal);
+                        newVal = Math.max(sim.p1.minVal, Math.min(sim.p1.maxVal, Math.round(newVal * 2) / 2));
+                        sim.p1.data[view.draggingDotIdx] = newVal;
+                    } else {
+                        view.offsetX = pos.x - view.panStartX;
+                        view.offsetY = pos.y - view.panStartY;
+                    }
+                    draw();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.draggingDotIdx = -1; view.isPanning = false; });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 0; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        window.onload = function () {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
