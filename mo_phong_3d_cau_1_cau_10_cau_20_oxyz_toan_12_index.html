@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Mô Phỏng 3D Cực Trị Mặt Phẳng & Mặt Cầu Oxyz (Câu 1, Câu 10, Câu 20)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #070b14;
+            margin: 0;
+            padding: 0;
+        }
+        .math-font {
+            font-family: 'STIX Two Math', 'Times New Roman', serif;
+            font-style: italic;
+        }
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.85);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.85);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        /* 3D Label Overlays */
+        .label-3d {
+            position: absolute;
+            pointer-events: none;
+            transition: opacity 0.12s ease-out;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            font-weight: 700;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.95);
+            z-index: 10;
+        }
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .katex {
+            font-size: 0.98em;
+        }
+        #canvas-container canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER + LESSON SELECTOR TABS               -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex flex-wrap items-center justify-between gap-2 z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+
+        <!-- Problem Switcher Tabs -->
+        <div class="flex items-center bg-slate-950/85 p-1 rounded-xl gap-1 shadow-inner normal-case tracking-normal">
+            <button data-problem="1" class="prob-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-extrabold bg-amber-400 text-slate-950 shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-cube"></i> <span>Câu 1: Max d(O,(P))</span>
+            </button>
+            <button data-problem="10" class="prob-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-globe"></i> <span>Câu 10: Mặt cầu duy nhất</span>
+            </button>
+            <button data-problem="20" class="prob-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-bold text-amber-300 hover:bg-slate-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-dot"></i> <span>Câu 20: Min giao tuyến (S)</span>
+            </button>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white normal-case tracking-normal">
+            <button id="mobile-tab-3d" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-cube mr-1"></i> 3D
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-book-open mr-1"></i> Đề & Giải
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 3D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[465px] lg:w-[515px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- ========================================================= -->
+            <!-- CÂU 1 CONTENT: MẶT PHẲNG QUA M CÁCH O KHOẢNG LỚN NHẤT     -->
+            <!-- ========================================================= -->
+            <div id="sidebar-prob-1" class="prob-sidebar-group flex flex-col gap-3">
+                <!-- HEADER BADGE -->
+                <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-sky-500/30 shadow-lg shrink-0">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                        <i class="fa-solid fa-cube"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                            CÂU 1: MẶT PHẲNG $(P)$ QUA $M$ CÁCH $O$ LỚN NHẤT
+                        </h1>
+                        <p class="text-[11px] text-sky-400 font-medium mt-0.5">
+                            Toán 12 • Cực trị khoảng cách & Thể tích tứ diện vuông $O.ABC$
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 1: THÍ NGHIỆM TRỰC QUAN 3D -->
+                <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                            <i class="fa-solid fa-sliders text-sky-400 mr-1"></i> Xoay mặt phẳng $(P)$ quanh điểm $M(1; 2; 3)$
+                        </span>
+                        <button id="p1-btn-snap-opt" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold transition">
+                            <i class="fa-solid fa-crosshairs mr-1"></i> Đặt $\theta = 0^\circ$ ($H \equiv M$)
+                        </button>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-amber-300 font-medium">Góc nghiêng $\theta$ của $(P)$ so với vị trí vuông góc $OM$:</span>
+                            <span id="p1-val-theta" class="font-mono font-bold text-emerald-400">θ = 0° (OH = OM = √14)</span>
+                        </div>
+                        <input type="range" id="p1-slider-theta" min="-35" max="35" step="1" value="0"
+                               class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]">
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-sky-500/40">
+                            <div class="text-[10px] text-sky-400 font-bold">Khoảng cách $OH$</div>
+                            <div id="p1-readout-oh" class="text-white font-semibold">√14 ≈ 3.74 (Max)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-rose-500/40">
+                            <div class="text-[10px] text-rose-400 font-bold">Độ dài cố định $OM$</div>
+                            <div id="p1-readout-om" class="text-white font-semibold">√14 ≈ 3.74</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-emerald-500/50">
+                            <div class="text-[10px] text-emerald-400 font-bold">Thể tích $V_{O.ABC}$</div>
+                            <div id="p1-readout-vol" class="text-emerald-400 font-extrabold">686/9 ≈ 76.22 ✓</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 text-xs text-slate-300 border-t border-slate-800/80">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="p1-toggle-tetra" checked class="w-3.5 h-3.5 accent-sky-400 rounded">
+                            <span>Khối chóp $O.ABC$</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="p1-toggle-proj" checked class="w-3.5 h-3.5 accent-emerald-400 rounded">
+                            <span>Tam giác vuông $OHM$</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: ĐỀ BÀI -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-sky-500 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-sky-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines"></i> 1. ĐỀ BÀI (CÂU 1)
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                            Đáp án đúng: B
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                        <p>
+                            Trong không gian với hệ tọa độ $Oxyz$, cho điểm $M(1; 2; 3)$. Gọi $(P)$ là mặt phẳng đi qua điểm $M$ và cách gốc tọa độ $O$ một khoảng lớn nhất, mặt phẳng $(P)$ cắt các trục tọa độ tại các điểm $A, B, C$.
+                        </p>
+                        <p class="text-amber-300 font-semibold">
+                            Tính thể tích khối chóp $O.ABC$.
+                        </p>
+                        <div class="grid grid-cols-4 gap-1.5 pt-1 text-center font-semibold">
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>A.</strong> $\dfrac{1372}{9}$</div>
+                            <div class="p-1.5 rounded bg-emerald-950/70 border border-emerald-500 text-emerald-300"><strong>B.</strong> $\dfrac{686}{9}$</div>
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>C.</strong> $\dfrac{524}{3}$</div>
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>D.</strong> $\dfrac{343}{9}$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: HƯỚNG DẪN GIẢI CHI TIẾT -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-emerald-500 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i> 2. HƯỚNG DẪN GIẢI CHI TIẾT
+                        </div>
+                        <div class="flex gap-1 text-[10px] font-bold">
+                            <button data-p1-step="0" class="p1-step-btn px-2 py-0.5 rounded bg-emerald-500 text-slate-950 transition">Tất cả</button>
+                            <button data-p1-step="1" class="p1-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 1</button>
+                            <button data-p1-step="2" class="p1-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 2</button>
+                            <button data-p1-step="3" class="p1-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 3</button>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed space-y-2">
+                        <div id="p1-sol-step-1" class="p-2.5 rounded-lg border border-sky-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-sky-400">Bước 1. Tìm điều kiện để $d(O, (P))$ đạt giá trị lớn nhất</div>
+                            <p>Gọi $H$ là hình chiếu vuông góc của $O$ lên mặt phẳng $(P)$. Trong tam giác vuông $OHM$ tại $H$, ta luôn có:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$d(O, (P)) = OH \le OM, \quad \forall H$$
+                            </div>
+                            <p>Dấu "$=$" xảy ra khi và chỉ khi $H \equiv M$, tức là $OM \perp (P)$.</p>
+                        </div>
+
+                        <div id="p1-sol-step-2" class="p-2.5 rounded-lg border border-amber-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-amber-400">Bước 2. Viết phương trình mặt phẳng $(P)$ và tìm $A, B, C$</div>
+                            <p>Mặt phẳng $(P)$ đi qua $M(1; 2; 3)$ và nhận $\overrightarrow{OM} = (1; 2; 3)$ làm vectơ pháp tuyến:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$(P): 1(x - 1) + 2(y - 2) + 3(z - 3) = 0 \iff x + 2y + 3z - 14 = 0$$
+                            </div>
+                            <p>Giao điểm của $(P)$ với các trục tọa độ $Ox, Oy, Oz$ lần lượt là:</p>
+                            <div class="text-center text-sky-300 font-semibold py-0.5">
+                                $$A(14; 0; 0), \quad B(0; 7; 0), \quad C\left(0; 0; \frac{14}{3}\right)$$
+                            </div>
+                        </div>
+
+                        <div id="p1-sol-step-3" class="p-2.5 rounded-lg border border-emerald-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-emerald-400">Bước 3. Tính thể tích khối chóp $O.ABC$</div>
+                            <p>Vì $OA, OB, OC$ đôi một vuông góc tại $O$ nên:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$V_{O.ABC} = \frac{1}{6} OA \cdot OB \cdot OC = \frac{1}{6} \cdot 14 \cdot 7 \cdot \frac{14}{3} = \frac{686}{9}$$
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-emerald-950/50 border border-emerald-500/50 text-center font-bold text-emerald-300">
+                            Kết luận: Thể tích khối chóp là $\boxed{V_{O.ABC} = \dfrac{686}{9}} \implies$ <strong>Chọn B</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: CÂU HỎI MỞ RỘNG -->
+                <div class="glass-card rounded-xl p-3.5 border-l-4 border-amber-500 space-y-2.5 shrink-0 bg-gradient-to-br from-amber-950/30 to-slate-900/90">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i> 3. CÂU HỎI MỞ RỘNG TƯƠNG TỰ
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                            Luyện tập
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        <span class="font-bold text-amber-300">Câu hỏi:</span> Trong không gian $Oxyz$, cho điểm $N(2; 1; 2)$. Mặt phẳng $(Q)$ đi qua $N$ và cách gốc tọa độ $O$ một khoảng lớn nhất. Giá trị lớn nhất của $d(O, (Q))$ bằng bao nhiêu?
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <button data-p1-ans="A" class="p1-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>A.</strong> $3$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p1-ans="B" class="p1-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>B.</strong> $9$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p1-ans="C" class="p1-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>C.</strong> $\sqrt{5}$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p1-ans="D" class="p1-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>D.</strong> $5$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                    </div>
+
+                    <div id="p1-quiz-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- CÂU 10 CONTENT: MẶT CẦU TÂM THUỘC Ox CẮT (P) VÀ (Q)       -->
+            <!-- ========================================================= -->
+            <div id="sidebar-prob-10" class="prob-sidebar-group hidden flex-col gap-3">
+                <!-- HEADER BADGE -->
+                <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-purple-500/30 shadow-lg shrink-0">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 via-indigo-600 to-sky-600 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                            CÂU 10: MẶT CẦU TÂM $I \in Ox$ CẮT HAI MẶT PHẲNG $(P), (Q)$
+                        </h1>
+                        <p class="text-[11px] text-purple-400 font-medium mt-0.5">
+                            Toán 12 • Biện luận số mặt cầu thỏa mãn giao tuyến đường tròn
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 1: THÍ NGHIỆM TRỰC QUAN 3D -->
+                <div class="glass-card p-3 rounded-xl border border-slate-800 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                            <i class="fa-solid fa-sliders text-purple-400 mr-1"></i> Di chuyển tâm cầu $I(a; 0; 0) \in Ox$
+                        </span>
+                        <button id="p10-btn-snap-opt" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold transition">
+                            <i class="fa-solid fa-crosshairs mr-1"></i> Đặt tại $a = 1$ ($r = \frac{3\sqrt{2}}{2}$)
+                        </button>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-amber-300 font-medium">Hoành độ $a$ của tâm $I(a; 0; 0)$:</span>
+                            <span id="p10-val-a" class="font-mono font-bold text-emerald-400">a = 1.00 (Nghiệm duy nhất)</span>
+                        </div>
+                        <input type="range" id="p10-slider-a" min="-1.8" max="3.8" step="0.05" value="1.0"
+                               class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-400">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]">
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-sky-500/40">
+                            <div class="text-[10px] text-sky-400 font-bold">Bán kính cầu $R$</div>
+                            <div id="p10-readout-R" class="text-white font-semibold">√(14/3) ≈ 2.16</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-amber-500/40">
+                            <div class="text-[10px] text-amber-400 font-bold">Giao tuyến $(P)$</div>
+                            <div id="p10-readout-rp" class="text-white font-semibold">r₁ = 2.00 (Cố định)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-emerald-500/50">
+                            <div class="text-[10px] text-emerald-400 font-bold">Giao tuyến $(Q)$</div>
+                            <div id="p10-readout-rq" class="text-emerald-400 font-extrabold">r = 3√2/2 ≈ 2.12 ✓</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 text-xs text-slate-300 border-t border-slate-800/80">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="p10-toggle-sphere" checked class="w-3.5 h-3.5 accent-purple-400 rounded">
+                            <span>Mặt cầu $(S)$ trong suốt</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="p10-toggle-planes" checked class="w-3.5 h-3.5 accent-sky-400 rounded">
+                            <span>Hai mặt phẳng $(P)$ và $(Q)$</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: ĐỀ BÀI -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-purple-500 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-purple-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines"></i> 1. ĐỀ BÀI (CÂU 10)
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                            Đáp án đúng: D
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                        <p>
+                            Trong không gian $Oxyz$, cho các mặt phẳng $(P): x - y + 2z + 1 = 0$ và $(Q): 2x + y + z - 1 = 0$. Gọi $(S)$ là mặt cầu có tâm thuộc trục hoành, đồng thời $(S)$ cắt mặt phẳng $(P)$ theo giao tuyến là một đường tròn có bán kính $2$ và $(S)$ cắt mặt phẳng $(Q)$ theo giao tuyến là một đường tròn có bán kính $r$.
+                        </p>
+                        <p class="text-amber-300 font-semibold">
+                            Xác định $r$ sao cho chỉ có đúng một mặt cầu $(S)$ thỏa mãn yêu cầu.
+                        </p>
+                        <div class="grid grid-cols-4 gap-1.5 pt-1 text-center font-semibold">
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>A.</strong> $r = \sqrt{3}$</div>
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>B.</strong> $r = \sqrt{2}$</div>
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>C.</strong> $r = \sqrt{\dfrac{3}{2}}$</div>
+                            <div class="p-1.5 rounded bg-emerald-950/70 border border-emerald-500 text-emerald-300"><strong>D.</strong> $r = \dfrac{3\sqrt{2}}{2}$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: HƯỚNG DẪN GIẢI CHI TIẾT -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-emerald-500 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i> 2. HƯỚNG DẪN GIẢI CHI TIẾT
+                        </div>
+                        <div class="flex gap-1 text-[10px] font-bold">
+                            <button data-p10-step="0" class="p10-step-btn px-2 py-0.5 rounded bg-emerald-500 text-slate-950 transition">Tất cả</button>
+                            <button data-p10-step="1" class="p10-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 1</button>
+                            <button data-p10-step="2" class="p10-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 2</button>
+                            <button data-p10-step="3" class="p10-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 3</button>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed space-y-2">
+                        <div id="p10-sol-step-1" class="p-2.5 rounded-lg border border-sky-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-sky-400">Bước 1. Thiết lập quan hệ từ giao tuyến với mặt phẳng $(P)$</div>
+                            <p>Gọi $I$ là tâm mặt cầu $(S)$. Vì $I \in Ox$ nên $I(a; 0; 0)$. Mặt cầu $(S)$ cắt $(P)$ theo đường tròn bán kính $2$ nên:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$R^2 = 2^2 + \left[d(I, (P))\right]^2 = 4 + \frac{(a + 1)^2}{1^2 + (-1)^2 + 2^2} = 4 + \frac{(a + 1)^2}{6} \quad (1)$$
+                            </div>
+                        </div>
+
+                        <div id="p10-sol-step-2" class="p-2.5 rounded-lg border border-amber-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-amber-400">Bước 2. Thiết lập quan hệ từ giao tuyến với mặt phẳng $(Q)$</div>
+                            <p>Mặt cầu $(S)$ cắt $(Q)$ theo đường tròn bán kính $r$ nên:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$R^2 = r^2 + \left[d(I, (Q))\right]^2 = r^2 + \frac{(2a - 1)^2}{2^2 + 1^2 + 1^2} = r^2 + \frac{(2a - 1)^2}{6} \quad (2)$$
+                            </div>
+                        </div>
+
+                        <div id="p10-sol-step-3" class="p-2.5 rounded-lg border border-emerald-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-emerald-400">Bước 3. Biện luận điều kiện có duy nhất một mặt cầu $(S)$</div>
+                            <p>Từ $(1)$ và $(2)$ suy ra phương trình bậc hai ẩn $a$:</p>
+                            <div class="text-center text-white py-0.5">
+                                $$r^2 = 4 + \frac{(a + 1)^2 - (2a - 1)^2}{6} \iff -3a^2 + 6a + 24 - 6r^2 = 0 \iff -a^2 + 2a + 8 - 2r^2 = 0 \quad (3)$$
+                            </div>
+                            <p>Để có duy nhất một mặt cầu $(S)$ thì phương trình $(3)$ có nghiệm kép $a$ (với $r > 0$):</p>
+                            <div class="text-center font-bold text-emerald-300 py-0.5">
+                                $$\Delta' = 1^2 - (-1)(8 - 2r^2) = 9 - 2r^2 = 0 \iff r = \frac{3\sqrt{2}}{2} \quad (\text{khi đó } a = 1)$$
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-emerald-950/50 border border-emerald-500/50 text-center font-bold text-emerald-300">
+                            Kết luận: $\boxed{r = \dfrac{3\sqrt{2}}{2}} \implies$ <strong>Chọn D</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: CÂU HỎI MỞ RỘNG -->
+                <div class="glass-card rounded-xl p-3.5 border-l-4 border-amber-500 space-y-2.5 shrink-0 bg-gradient-to-br from-amber-950/30 to-slate-900/90">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i> 3. CÂU HỎI MỞ RỘNG TƯƠNG TỰ
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                            Luyện tập
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        <span class="font-bold text-amber-300">Câu hỏi:</span> Khi $r = \dfrac{3\sqrt{2}}{2}$, mặt cầu duy nhất $(S)$ trong Câu 10 có bán kính $R$ bằng bao nhiêu?
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <button data-p10-ans="A" class="p10-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>A.</strong> $R = \dfrac{\sqrt{42}}{3}$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p10-ans="B" class="p10-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>B.</strong> $R = \sqrt{14}$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p10-ans="C" class="p10-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>C.</strong> $R = \dfrac{\sqrt{14}}{3}$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p10-ans="D" class="p10-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>D.</strong> $R = 2\sqrt{2}$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                    </div>
+
+                    <div id="p10-quiz-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- CÂU 20 CONTENT: MẶT PHẲNG QUA AB CẮT (S) GIAO TUYẾN MIN   -->
+            <!-- ========================================================= -->
+            <div id="sidebar-prob-20" class="prob-sidebar-group hidden flex-col gap-3">
+                <!-- HEADER BADGE -->
+                <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-amber-500/40 shadow-lg shrink-0 bg-gradient-to-r from-amber-950/30 to-slate-900">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 via-orange-600 to-rose-600 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                        <i class="fa-solid fa-circle-dot"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                            CÂU 20: MẶT PHẲNG QUA $AB$ CẮT $(S)$ BÁN KÍNH NHỎ NHẤT
+                        </h1>
+                        <p class="text-[11px] text-amber-400 font-semibold mt-0.5">
+                            Toán 12 • Cực trị giao tuyến mặt phẳng chứa đường thẳng cố định & mặt cầu
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 1: THÍ NGHIỆM TRỰC QUAN 3D -->
+                <div class="glass-card p-3 rounded-xl border border-amber-500/30 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                            <i class="fa-solid fa-sliders text-amber-400 mr-1"></i> Xoay mặt phẳng $(P)$ quanh trục $AB$
+                        </span>
+                        <button id="p20-btn-snap-opt" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold transition">
+                            <i class="fa-solid fa-crosshairs mr-1"></i> Đặt $\alpha = 0^\circ$ ($H \equiv K$)
+                        </button>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-amber-300 font-medium">Góc xoay $\alpha$ của $(P)$ quanh đường thẳng $AB$:</span>
+                            <span id="p20-val-alpha" class="font-mono font-bold text-emerald-400">α = 0° (IH = IK = √5)</span>
+                        </div>
+                        <input type="range" id="p20-slider-alpha" min="-65" max="65" step="1" value="0"
+                               class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]">
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-sky-500/40">
+                            <div class="text-[10px] text-sky-400 font-bold">Khoảng cách $IH$</div>
+                            <div id="p20-readout-ih" class="text-white font-semibold">√5 ≈ 2.24 (Max)</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-purple-500/40">
+                            <div class="text-[10px] text-purple-400 font-bold">Cố định $IK = d(I, AB)$</div>
+                            <div id="p20-readout-ik" class="text-white font-semibold">√5 ≈ 2.24</div>
+                        </div>
+                        <div class="bg-slate-950/80 p-1.5 rounded-lg border border-emerald-500/50">
+                            <div class="text-[10px] text-emerald-400 font-bold">Bán kính giao tuyến $r$</div>
+                            <div id="p20-readout-r" class="text-emerald-400 font-extrabold">2√5 ≈ 4.47 (Min ✓)</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 text-xs text-slate-300 border-t border-slate-800/80">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="p20-toggle-sphere" checked class="w-3.5 h-3.5 accent-sky-400 rounded">
+                            <span>Mặt cầu $(S)$</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="p20-toggle-triangle" checked class="w-3.5 h-3.5 accent-emerald-400 rounded">
+                            <span>Tam giác vuông $IHK$</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: ĐỀ BÀI -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-amber-500 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines"></i> 1. ĐỀ BÀI (CÂU 20)
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                            Đáp án đúng: C
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                        <p>
+                            Trong không gian với hệ tọa độ $Oxyz$, cho hai điểm $A(3; -2; 6)$, $B(0; 1; 0)$ và mặt cầu $(S): (x - 1)^2 + (y - 2)^2 + (z - 3)^2 = 25$. Mặt phẳng $(P): ax + by + cz - 2 = 0$ đi qua $A, B$ và cắt $(S)$ theo giao tuyến là đường tròn có bán kính nhỏ nhất.
+                        </p>
+                        <p class="text-amber-300 font-semibold">
+                            Tính $T = a + b + c$.
+                        </p>
+                        <div class="grid grid-cols-4 gap-1.5 pt-1 text-center font-semibold">
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>A.</strong> $T = 4$</div>
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>B.</strong> $T = 2$</div>
+                            <div class="p-1.5 rounded bg-emerald-950/70 border border-emerald-500 text-emerald-300"><strong>C.</strong> $T = 3$</div>
+                            <div class="p-1.5 rounded bg-slate-900 border border-slate-700"><strong>D.</strong> $T = 5$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: HƯỚNG DẪN GIẢI CHI TIẾT -->
+                <div class="glass-card rounded-xl p-3 border-l-4 border-emerald-500 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i> 2. HƯỚNG DẪN GIẢI CHI TIẾT
+                        </div>
+                        <div class="flex gap-1 text-[10px] font-bold">
+                            <button data-p20-step="0" class="p20-step-btn px-2 py-0.5 rounded bg-emerald-500 text-slate-950 transition">Tất cả</button>
+                            <button data-p20-step="1" class="p20-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 1</button>
+                            <button data-p20-step="2" class="p20-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 2</button>
+                            <button data-p20-step="3" class="p20-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Bước 3</button>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-200 leading-relaxed space-y-2">
+                        <div id="p20-sol-step-1" class="p-2.5 rounded-lg border border-sky-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-sky-400">Bước 1. Kiểm tra vị trí điểm $B$ và phân tích hình học</div>
+                            <p>Mặt cầu $(S)$ có tâm $I(1; 2; 3)$, bán kính $R = 5$. Thay $B(0; 1; 0)$ vào $(S)$:</p>
+                            <div class="text-center text-white py-0.5">
+                                $$(0 - 1)^2 + (1 - 2)^2 + (0 - 3)^2 = 1 + 1 + 9 = 11 < 25 \implies B \text{ nằm trong } (S)$$
+                            </div>
+                            <p>Gọi $H, K$ lần lượt là hình chiếu vuông góc của $I$ lên $(P)$ và đường thẳng $AB$. Ta có $r = \sqrt{R^2 - IH^2} = \sqrt{25 - IH^2}$. Để $r$ nhỏ nhất thì $IH$ lớn nhất. Mà $IH \le IK$, nên $\max IH = IK \iff H \equiv K$.</p>
+                        </div>
+
+                        <div id="p20-sol-step-2" class="p-2.5 rounded-lg border border-amber-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-amber-400">Bước 2. Tìm hình chiếu $K$ của $I(1; 2; 3)$ lên đường thẳng $AB$</div>
+                            <p>Ta có $\overrightarrow{AB} = (-3; 3; -6) = -3(1; -1; 2)$. Phương trình tham số đường thẳng $AB$ đi qua $B(0; 1; 0)$ là:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$\begin{cases} x = t \\ y = 1 - t \\ z = 2t \end{cases} \implies K(t; 1 - t; 2t) \implies \overrightarrow{IK} = (t - 1; \; -t - 1; \; 2t - 3)$$
+                            </div>
+                            <p>Do $IK \perp AB \iff \overrightarrow{IK} \cdot \overrightarrow{u}_{AB} = 0$:</p>
+                            <div class="text-center text-emerald-300 font-semibold py-0.5">
+                                $$1(t - 1) - 1(-t - 1) + 2(2t - 3) = 0 \iff 6t - 6 = 0 \iff t = 1 \implies K(1; 0; 2)$$
+                            </div>
+                        </div>
+
+                        <div id="p20-sol-step-3" class="p-2.5 rounded-lg border border-emerald-500/40 bg-slate-950/75 space-y-1 transition-all overflow-x-auto">
+                            <div class="font-bold text-emerald-400">Bước 3. Viết phương trình mặt phẳng $(P)$ và tính $T$</div>
+                            <p>Khi $H \equiv K$, mặt phẳng $(P)$ đi qua $B(0; 1; 0)$ và nhận $\overrightarrow{IK} = (0; -2; -1)$ (hay $\overrightarrow{n} = (0; 2; 1)$) làm vectơ pháp tuyến:</p>
+                            <div class="text-center font-bold text-white py-0.5">
+                                $$(P): 0(x - 0) + 2(y - 1) + 1(z - 0) = 0 \iff 2y + z - 2 = 0$$
+                            </div>
+                            <p>Đồng nhất hệ số với $ax + by + cz - 2 = 0$, ta được $a = 0, b = 2, c = 1$.</p>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-emerald-950/50 border border-emerald-500/50 text-center font-bold text-emerald-300">
+                            Kết luận: $\boxed{T = a + b + c = 0 + 2 + 1 = 3} \implies$ <strong>Chọn C</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: CÂU HỎI MỞ RỘNG -->
+                <div class="glass-card rounded-xl p-3.5 border-l-4 border-rose-500 space-y-2.5 shrink-0 bg-gradient-to-br from-rose-950/30 to-slate-900/90">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-extrabold text-rose-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fa-solid fa-brain"></i> 3. CÂU HỎI MỞ RỘNG TƯƠNG TỰ
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">
+                            Luyện tập
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        <span class="font-bold text-rose-300">Câu hỏi:</span> Trong Câu 20, bán kính nhỏ nhất $r_{\min}$ của đường tròn giao tuyến giữa mặt phẳng $(P)$ và mặt cầu $(S)$ bằng bao nhiêu?
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <button data-p20-ans="A" class="p20-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>A.</strong> $r_{\min} = 2\sqrt{5}$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p20-ans="B" class="p20-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>B.</strong> $r_{\min} = \sqrt{5}$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p20-ans="C" class="p20-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>C.</strong> $r_{\min} = 5$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                        <button data-p20-ans="D" class="p20-quiz-btn p-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between">
+                            <span><strong>D.</strong> $r_{\min} = 2\sqrt{6}$</span>
+                            <span class="quiz-icon"></span>
+                        </button>
+                    </div>
+
+                    <div id="p20-quiz-feedback" class="hidden text-xs p-2.5 rounded-lg border space-y-1"></div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 3D VIEWPORT CONTAINER -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+
+            <!-- 3D WebGL Canvas -->
+            <div id="canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Top-Left Floating Formula HUD -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[92%] sm:max-w-lg">
+                <div class="glass-card px-3.5 py-2.5 rounded-xl border border-sky-500/30 shadow-xl space-y-1">
+                    <div class="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-vector-square"></i>
+                        <span id="hud-title">CÂU 1: MẶT PHẲNG (P) QUA M CÁCH O LỚN NHẤT</span>
+                    </div>
+                    <div id="hud-formula" class="text-xs sm:text-sm font-bold text-white"></div>
+                </div>
+            </div>
+
+            <!-- Dynamic 3D Floating Labels Overlay -->
+            <div id="labels-container" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-reset-cam" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg" title="Đặt lại góc nhìn 3D">
+                    <i class="fa-solid fa-camera-rotate mr-1"></i> Góc nhìn chuẩn
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg" title="Toàn màn hình">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[92%] md:w-auto">
+                <div class="glass-card px-4 py-1.5 rounded-full text-xs text-slate-300 flex items-center justify-center gap-3 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-mouse text-sky-400"></i> Kéo chuột trái / Vuốt để xoay 3D</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-sky-400"></i> Chuột phải để di chuyển</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-magnifying-glass-plus text-sky-400"></i> Cuộn chuột để Thu/Phóng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- UNIFIED THREE.JS 3D ENGINE & MATHEMATICAL LOGIC (CÂU 1, 10 & 20)  -->
+    <!-- ================================================================= -->
+    <script>
+        /**
+         * UNIFIED 3D VISUALIZATION ENGINE (CÂU 1 + CÂU 10 + CÂU 20)
+         * HỌC TOÁN CÙNG THẦY TÔN TÚ
+         * Strict right-handed Oxyz mapping with +Oz UP:
+         *   Math X -> Three.js +Z (front-left)
+         *   Math Y -> Three.js +X (front-right)
+         *   Math Z -> Three.js +Y (vertical up)
+         */
+
+        function mathToWorld(x, y, z) {
+            return new THREE.Vector3(y, z, x);
+        }
+
+        const appState = {
+            currentProblem: 1,
+            p1: {
+                thetaDeg: 0,
+                step: 0,
+                showTetra: true,
+                showProj: true
+            },
+            p10: {
+                aVal: 1.0,
+                step: 0,
+                showSphere: true,
+                showPlanes: true
+            },
+            p20: {
+                alphaDeg: 0,
+                step: 0,
+                showSphere: true,
+                showTriangle: true
+            }
+        };
+
+        const CAMERA_PRESETS = {
+            1:  { pos: [12.5, 8.2, 13.0], target: [1.5, 1.2, 2.5] },
+            10: { pos: [9.5, 6.2, 10.5],  target: [0.0, 0.2, 0.8] },
+            20: { pos: [12.0, 8.0, 12.5], target: [1.5, 2.2, 1.0] }
+        };
+
+        let scene, camera, renderer, controls;
+        let axesGroup, mainGroup;
+        let tempVec;
+        let activeLabels = [];
+
+        const container = document.getElementById('canvas-container');
+        const labelsContainer = document.getElementById('labels-container');
+
+        function safeRenderKaTeX(latex, elementId, options = {}) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            try {
+                if (typeof katex !== 'undefined') {
+                    katex.render(latex, el, { throwOnError: false, ...options });
+                } else {
+                    el.innerText = latex;
+                }
+            } catch (err) {
+                el.innerText = latex;
+            }
+        }
+
+        function renderMathInPage() {
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(document.body, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '\\[', right: '\\]', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false}
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function init3D() {
+            if (typeof THREE === 'undefined') return;
+            tempVec = new THREE.Vector3();
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x070b14);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(...CAMERA_PRESETS[1].pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(...CAMERA_PRESETS[1].target);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(16, 24, 18);
+            scene.add(dirLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+            rimLight.position.set(-14, -10, -14);
+            scene.add(rimLight);
+
+            axesGroup = new THREE.Group();
+            scene.add(axesGroup);
+
+            mainGroup = new THREE.Group();
+            scene.add(mainGroup);
+
+            rebuild3DScene();
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function clearGroup(grp) {
+            while (grp.children.length > 0) {
+                const child = grp.children[0];
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) {
+                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                    else child.material.dispose();
+                }
+                grp.remove(child);
+            }
+        }
+
+        function createAxisArrow(pStart, pEnd, color) {
+            const dir = new THREE.Vector3().subVectors(pEnd, pStart);
+            const len = dir.length();
+            const unit = dir.clone().normalize();
+            const headLen = 0.32;
+            const shaftLen = len - headLen;
+
+            const mat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.4 });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, shaftLen, 14), mat);
+            shaft.position.copy(pStart).addScaledVector(unit, shaftLen * 0.5);
+            shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            axesGroup.add(shaft);
+
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, headLen, 16), mat);
+            cone.position.copy(pStart).addScaledVector(unit, shaftLen + headLen * 0.5);
+            cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            axesGroup.add(cone);
+        }
+
+        function buildAxesForProblem(probId) {
+            clearGroup(axesGroup);
+
+            const origMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.14, 20, 20),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x94a3b8, emissiveIntensity: 0.6 })
+            );
+            axesGroup.add(origMesh);
+
+            if (probId === 1) {
+                const grid = new THREE.GridHelper(16, 16, 0x334155, 0x1e293b);
+                axesGroup.add(grid);
+                createAxisArrow(mathToWorld(-2.0, 0, 0), mathToWorld(8.5, 0, 0), 0xef4444);
+                createAxisArrow(mathToWorld(0, -2.0, 0), mathToWorld(6.5, 0, 0), 0x10b981);
+                createAxisArrow(mathToWorld(0, 0, -1.5), mathToWorld(0, 0, 5.5), 0x3b82f6);
+            } else if (probId === 10) {
+                const grid = new THREE.GridHelper(12, 12, 0x334155, 0x1e293b);
+                axesGroup.add(grid);
+                createAxisArrow(mathToWorld(-4.5, 0, 0), mathToWorld(5.5, 0, 0), 0xef4444);
+                createAxisArrow(mathToWorld(0, -4.5, 0), mathToWorld(0, 4.8, 0), 0x10b981);
+                createAxisArrow(mathToWorld(0, 0, -4.0), mathToWorld(0, 0, 4.8), 0x3b82f6);
+            } else {
+                const grid = new THREE.GridHelper(14, 14, 0x334155, 0x1e293b);
+                axesGroup.add(grid);
+                createAxisArrow(mathToWorld(-3.5, 0, 0), mathToWorld(6.5, 0, 0), 0xef4444);
+                createAxisArrow(mathToWorld(0, -4.5, 0), mathToWorld(0, 7.5, 0), 0x10b981);
+                createAxisArrow(mathToWorld(0, 0, -2.5), mathToWorld(0, 0, 8.5), 0x3b82f6);
+            }
+        }
+
+        function addSegment3D(p1, p2, color, radius = 0.05, dashed = false) {
+            if (dashed) {
+                const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+                const mat = new THREE.LineDashedMaterial({ color: color, dashSize: 0.2, gapSize: 0.14 });
+                const line = new THREE.Line(geo, mat);
+                line.computeLineDistances();
+                mainGroup.add(line);
+                return line;
+            } else {
+                const dir = new THREE.Vector3().subVectors(p2, p1);
+                const len = dir.length();
+                if (len < 1e-4) return null;
+                const geo = new THREE.CylinderGeometry(radius, radius, len, 16);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: color,
+                    emissive: color,
+                    emissiveIntensity: 0.45,
+                    roughness: 0.25
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+                mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+                mainGroup.add(mesh);
+                return mesh;
+            }
+        }
+
+        function addVectorArrow3D(p1, p2, color, radius = 0.055) {
+            const dir = new THREE.Vector3().subVectors(p2, p1);
+            const len = dir.length();
+            if (len < 0.05) return;
+            const unit = dir.clone().normalize();
+            const headLen = 0.34;
+            const shaftLen = Math.max(0.01, len - headLen);
+
+            const mat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.55 });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftLen, 16), mat);
+            shaft.position.copy(p1).addScaledVector(unit, shaftLen * 0.5);
+            shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            mainGroup.add(shaft);
+
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.5, headLen, 16), mat);
+            cone.position.copy(p1).addScaledVector(unit, shaftLen + headLen * 0.5);
+            cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+            mainGroup.add(cone);
+        }
+
+        function addVertexSphere(pos, color, radius = 0.17) {
+            const geo = new THREE.SphereGeometry(radius, 24, 24);
+            const mat = new THREE.MeshStandardMaterial({
+                color: color,
+                emissive: color,
+                emissiveIntensity: 0.75
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.copy(pos);
+            mainGroup.add(mesh);
+            return mesh;
+        }
+
+        function addRightAngleMarker(corner, dir1, dir2, size = 0.32, color = 0x10b981) {
+            const pA = corner.clone().addScaledVector(dir1, size);
+            const pB = corner.clone().addScaledVector(dir1, size).addScaledVector(dir2, size);
+            const pC = corner.clone().addScaledVector(dir2, size);
+            addSegment3D(pA, pB, color, 0.025);
+            addSegment3D(pB, pC, color, 0.025);
+        }
+
+        function addCircle3D(centerWorld, normalWorld, radius, color, filledOpacity = 0.25) {
+            if (radius <= 0.02) return;
+            const curvePts = [];
+            const segments = 64;
+            const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normalWorld.clone().normalize());
+            for (let i = 0; i <= segments; i++) {
+                const ang = (i / segments) * Math.PI * 2;
+                const pt = new THREE.Vector3(Math.cos(ang) * radius, Math.sin(ang) * radius, 0).applyQuaternion(q).add(centerWorld);
+                curvePts.push(pt);
+            }
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(curvePts);
+            const lineMat = new THREE.LineBasicMaterial({ color: color });
+            mainGroup.add(new THREE.Line(lineGeo, lineMat));
+
+            if (filledOpacity > 0) {
+                const diskGeo = new THREE.CircleGeometry(radius, 48);
+                const diskMat = new THREE.MeshBasicMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: filledOpacity,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+                const disk = new THREE.Mesh(diskGeo, diskMat);
+                disk.position.copy(centerWorld);
+                disk.quaternion.copy(q);
+                mainGroup.add(disk);
+            }
+        }
+
+        function registerLabel(text, pos, bgClass) {
+            activeLabels.push({ text, pos: pos.clone(), bgClass });
+        }
+
+        // =============================================================
+        // RENDER CÂU 1: MẶT PHẲNG (P) QUA M(1;2;3) CÁCH O LỚN NHẤT
+        // (Scale coordinates by 0.5x in 3D view so A(14,0,0)->(7,0,0) fits neatly!)
+        // =============================================================
+        function buildProblem1Scene() {
+            const S = 0.5; // Visual scale factor 0.5 for crisp framing while displaying exact math coords!
+            const theta = (appState.p1.thetaDeg * Math.PI) / 180;
+            const isOpt = Math.abs(appState.p1.thetaDeg) < 1;
+
+            registerLabel("O(0;0;0)", mathToWorld(0, 0, 0).add(new THREE.Vector3(-0.4, 0.25, -0.3)), "bg-slate-800/90 text-white border-slate-400");
+            registerLabel("x", mathToWorld(8.8, 0, 0), "bg-red-600/90 text-white border-red-300/40");
+            registerLabel("y", mathToWorld(0, 6.8, 0), "bg-emerald-600/90 text-white border-emerald-300/40");
+            registerLabel("z", mathToWorld(0, 0, 5.8), "bg-blue-600/90 text-white border-blue-300/40");
+
+            // Math M(1, 2, 3) -> scaled world
+            const mMath = new THREE.Vector3(1, 2, 3);
+            // Tilt normal n(theta) in plane spanned by OM=(1,2,3) and u=(-2,1,0)/sqrt(5)
+            const omUnit = mMath.clone().normalize();
+            const uPerp = new THREE.Vector3(-2, 1, 0).normalize();
+            const nMath = omUnit.clone().multiplyScalar(Math.cos(theta)).addScaledVector(uPerp, Math.sin(theta)).normalize();
+
+            // Plane equation: nMath . (X - M) = 0 => n_x x + n_y y + n_z z = d, where d = nMath . M = sqrt(14)*cos(theta)
+            const dVal = mMath.dot(nMath);
+            const xInt = dVal / nMath.x;
+            const yInt = dVal / nMath.y;
+            const zInt = dVal / nMath.z;
+
+            // Projection H of O onto (P): H = dVal * nMath
+            const hMath = nMath.clone().multiplyScalar(dVal);
+
+            const wM = mathToWorld(mMath.x * S, mMath.y * S, mMath.z * S);
+            const wH = mathToWorld(hMath.x * S, hMath.y * S, hMath.z * S);
+            const wA = mathToWorld(xInt * S, 0, 0);
+            const wB = mathToWorld(0, yInt * S, 0);
+            const wC = mathToWorld(0, 0, zInt * S);
+            const wO = mathToWorld(0, 0, 0);
+
+            // Triangle ABC (Plane (P) intercept triangle)
+            if (appState.p1.showTetra) {
+                addSegment3D(wA, wB, 0x38bdf8, 0.045);
+                addSegment3D(wB, wC, 0x38bdf8, 0.045);
+                addSegment3D(wC, wA, 0x38bdf8, 0.045);
+
+                // Edges OA, OB, OC highlighted
+                addSegment3D(wO, wA, 0xef4444, 0.045);
+                addSegment3D(wO, wB, 0x10b981, 0.045);
+                addSegment3D(wO, wC, 0x3b82f6, 0.045);
+
+                const triGeo = new THREE.BufferGeometry().setFromPoints([wA, wB, wC]);
+                triGeo.computeVertexNormals();
+                const triMat = new THREE.MeshPhysicalMaterial({
+                    color: 0x0284c7,
+                    transparent: true,
+                    opacity: 0.22,
+                    depthWrite: false,
+                    side: THREE.DoubleSide
+                });
+                mainGroup.add(new THREE.Mesh(triGeo, triMat));
+
+                addVertexSphere(wA, 0xef4444, 0.16);
+                addVertexSphere(wB, 0x10b981, 0.16);
+                addVertexSphere(wC, 0x3b82f6, 0.16);
+
+                registerLabel(`A(${xInt.toFixed(1).replace('.0','')}; 0; 0)`, wA.clone().add(new THREE.Vector3(0, -0.35, 0.45)), "bg-red-600/95 text-white border-red-200");
+                registerLabel(`B(0; ${yInt.toFixed(1).replace('.0','')}; 0)`, wB.clone().add(new THREE.Vector3(0.55, -0.35, 0)), "bg-emerald-600/95 text-white border-emerald-200");
+                registerLabel(isOpt ? "C(0; 0; 14/3)" : `C(0; 0; ${zInt.toFixed(2)})`, wC.clone().add(new THREE.Vector3(-0.55, 0.35, 0)), "bg-blue-600/95 text-white border-blue-200");
+            }
+
+            // OM and OH segments
+            addSegment3D(wO, wM, 0xf43f5e, 0.06);
+            addVertexSphere(wM, 0xf43f5e, 0.19);
+            registerLabel("M(1; 2; 3)", wM.clone().add(new THREE.Vector3(0.5, 0.3, 0.2)), "bg-rose-600/95 text-white border-rose-200 font-extrabold");
+
+            if (appState.p1.showProj) {
+                if (isOpt) {
+                    const dirOM = new THREE.Vector3().subVectors(wO, wM).normalize();
+                    const dirMA = new THREE.Vector3().subVectors(wA, wM).normalize();
+                    addRightAngleMarker(wM, dirOM, dirMA, 0.35, 0x10b981);
+                    registerLabel("H ≡ M (OM ⊥ (P), Max OH = √14)", wM.clone().add(new THREE.Vector3(0, -0.45, 0.4)), "bg-emerald-600/95 text-white border-emerald-200 font-extrabold");
+                } else {
+                    addSegment3D(wO, wH, 0x10b981, 0.055, true);
+                    addSegment3D(wH, wM, 0xfbbf24, 0.045);
+                    addVertexSphere(wH, 0x10b981, 0.16);
+                    const dirOH = new THREE.Vector3().subVectors(wO, wH).normalize();
+                    const dirHM = new THREE.Vector3().subVectors(wM, wH).normalize();
+                    addRightAngleMarker(wH, dirOH, dirHM, 0.32, 0x10b981);
+                    registerLabel("Hình chiếu H", wH.clone().add(new THREE.Vector3(-0.45, -0.35, 0)), "bg-emerald-600/95 text-white border-emerald-200");
+                }
+            }
+
+            const ohVal = Math.abs(dVal);
+            const omVal = Math.sqrt(14);
+            const volVal = Math.abs(xInt * yInt * zInt) / 6;
+
+            const valEl = document.getElementById('p1-val-theta');
+            valEl.innerText = isOpt ? "θ = 0° (OH = OM = √14)" : `θ = ${appState.p1.thetaDeg}° (OH < OM)`;
+            valEl.className = isOpt ? "font-mono font-bold text-emerald-400" : "font-mono font-bold text-amber-400";
+
+            document.getElementById('p1-readout-oh').innerText = isOpt ? "√14 ≈ 3.74 (Max)" : `${ohVal.toFixed(2)} < 3.74`;
+            document.getElementById('p1-readout-om').innerText = `√14 ≈ ${omVal.toFixed(2)}`;
+            const volEl = document.getElementById('p1-readout-vol');
+            volEl.innerText = isOpt ? "686/9 ≈ 76.22 ✓" : `${volVal.toFixed(2)}`;
+            volEl.className = isOpt ? "text-emerald-400 font-extrabold" : "text-amber-400 font-bold";
+
+            document.getElementById('hud-title').innerText = "CÂU 1: MẶT PHẲNG (P) QUA M(1;2;3) CÁCH O LỚN NHẤT";
+            if (isOpt) {
+                safeRenderKaTeX(`H \\equiv M \\implies (P): x + 2y + 3z - 14 = 0 \\implies V_{O.ABC} = \\frac{686}{9}`, 'hud-formula');
+            } else {
+                safeRenderKaTeX(`d(O,(P)) = OH = ${ohVal.toFixed(2)} < OM = \\sqrt{14} \\approx 3,74`, 'hud-formula');
+            }
+        }
+
+        // =============================================================
+        // RENDER CÂU 10: MẶT CẦU TÂM I(a;0;0) CẮT (P) VÀ (Q)
+        // =============================================================
+        function buildProblem10Scene() {
+            const a = parseFloat(appState.p10.aVal);
+            const isOpt = Math.abs(a - 1.0) < 0.03;
+
+            registerLabel("O", mathToWorld(0, 0, 0).add(new THREE.Vector3(-0.35, 0.25, -0.25)), "bg-slate-800/90 text-white border-slate-400");
+            registerLabel("x (Trục Ox)", mathToWorld(5.8, 0, 0), "bg-red-600/90 text-white border-red-300/40");
+            registerLabel("y", mathToWorld(0, 5.1, 0), "bg-emerald-600/90 text-white border-emerald-300/40");
+            registerLabel("z", mathToWorld(0, 0, 5.1), "bg-blue-600/90 text-white border-blue-300/40");
+
+            // (P): x - y + 2z + 1 = 0, nP = (1, -1, 2)
+            // (Q): 2x + y + z - 1 = 0, nQ = (2, 1, 1)
+            const nPMath = new THREE.Vector3(1, -1, 2);
+            const nQMath = new THREE.Vector3(2, 1, 1);
+            const nPUnit = nPMath.clone().normalize();
+            const nQUnit = nQMath.clone().normalize();
+
+            const nPWorld = mathToWorld(nPUnit.x, nPUnit.y, nPUnit.z).normalize();
+            const nQWorld = mathToWorld(nQUnit.x, nQUnit.y, nQUnit.z).normalize();
+
+            // Center I(a, 0, 0)
+            const iMath = new THREE.Vector3(a, 0, 0);
+            const wI = mathToWorld(a, 0, 0);
+
+            // Signed distances from I to (P) and (Q)
+            const sDistP = (a + 1) / Math.sqrt(6);
+            const sDistQ = (2 * a - 1) / Math.sqrt(6);
+            const dP = Math.abs(sDistP);
+            const dQ = Math.abs(sDistQ);
+
+            // Sphere radius R^2 = 4 + dP^2
+            const R2 = 4 + dP * dP;
+            const R = Math.sqrt(R2);
+
+            // Intersection circle radius on (Q): rq^2 = R^2 - dQ^2
+            const rq2 = R2 - dQ * dQ;
+            const rq = rq2 > 0 ? Math.sqrt(rq2) : 0;
+
+            // Projections H_P and H_Q of I onto (P) and (Q)
+            const hPMath = iMath.clone().addScaledVector(nPUnit, -sDistP);
+            const hQMath = iMath.clone().addScaledVector(nQUnit, -sDistQ);
+            const wHP = mathToWorld(hPMath.x, hPMath.y, hPMath.z);
+            const wHQ = mathToWorld(hQMath.x, hQMath.y, hQMath.z);
+
+            // Planes (P) and (Q)
+            if (appState.p10.showPlanes) {
+                // Anchor (P) at (-1, 0, 0)
+                const pAnchor = mathToWorld(-1, 0, 0);
+                const pGeo = new THREE.PlaneGeometry(7.2, 7.2);
+                const pMat = new THREE.MeshPhysicalMaterial({
+                    color: 0x0284c7,
+                    transparent: true,
+                    opacity: 0.16,
+                    depthWrite: false,
+                    side: THREE.DoubleSide
+                });
+                const pMesh = new THREE.Mesh(pGeo, pMat);
+                pMesh.position.copy(pAnchor);
+                pMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nPWorld);
+                mainGroup.add(pMesh);
+
+                // Anchor (Q) at (0.5, 0, 0)
+                const qAnchor = mathToWorld(0.5, 0, 0);
+                const qGeo = new THREE.PlaneGeometry(7.2, 7.2);
+                const qMat = new THREE.MeshPhysicalMaterial({
+                    color: 0xf59e0b,
+                    transparent: true,
+                    opacity: 0.16,
+                    depthWrite: false,
+                    side: THREE.DoubleSide
+                });
+                const qMesh = new THREE.Mesh(qGeo, qMat);
+                qMesh.position.copy(qAnchor);
+                qMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nQWorld);
+                mainGroup.add(qMesh);
+
+                registerLabel("Mặt phẳng (P)", pAnchor.clone().add(new THREE.Vector3(-2.4, 2.1, 0)), "bg-sky-700/90 text-white border-sky-300/40");
+                registerLabel("Mặt phẳng (Q)", qAnchor.clone().add(new THREE.Vector3(2.4, 2.1, 0)), "bg-amber-700/90 text-white border-amber-300/40");
+            }
+
+            // Sphere (S)
+            if (appState.p10.showSphere) {
+                const sGeo = new THREE.SphereGeometry(R, 36, 36);
+                const sMat = new THREE.MeshPhysicalMaterial({
+                    color: isOpt ? 0x10b981 : 0xa855f7,
+                    transparent: true,
+                    opacity: 0.18,
+                    depthWrite: false,
+                    roughness: 0.2
+                });
+                const sMesh = new THREE.Mesh(sGeo, sMat);
+                sMesh.position.copy(wI);
+                mainGroup.add(sMesh);
+            }
+
+            // Intersection circles on (P) (radius = 2) and (Q) (radius = rq)
+            addCircle3D(wHP, nPWorld, 2.0, 0x38bdf8, 0.25);
+            if (rq > 0.05) {
+                addCircle3D(wHQ, nQWorld, rq, 0xfbbf24, 0.25);
+            }
+
+            // Perpendicular distances I -> H_P and I -> H_Q
+            addSegment3D(wI, wHP, 0x38bdf8, 0.045, true);
+            addSegment3D(wI, wHQ, 0xfbbf24, 0.045, true);
+            addVertexSphere(wHP, 0x38bdf8, 0.12);
+            addVertexSphere(wHQ, 0xfbbf24, 0.12);
+
+            addVertexSphere(wI, isOpt ? 0x10b981 : 0xa855f7, 0.21);
+            registerLabel(isOpt ? "Tâm I(1; 0; 0) (Duy nhất)" : `Tâm I(${a.toFixed(2)}; 0; 0)`, wI.clone().add(new THREE.Vector3(0, 0.45, 0.3)), isOpt ? "bg-emerald-600/95 text-white border-emerald-200 font-extrabold" : "bg-purple-600/95 text-white border-purple-200");
+
+            const valAEl = document.getElementById('p10-val-a');
+            valAEl.innerText = isOpt ? "a = 1.00 (Nghiệm kép duy nhất)" : `a = ${a.toFixed(2)}`;
+            valAEl.className = isOpt ? "font-mono font-bold text-emerald-400" : "font-mono font-bold text-amber-400";
+
+            document.getElementById('p10-readout-R').innerText = isOpt ? "√(14/3) ≈ 2.16" : `${R.toFixed(2)}`;
+            document.getElementById('p10-readout-rp').innerText = "r₁ = 2.00 (Cố định)";
+            const rqEl = document.getElementById('p10-readout-rq');
+            if (isOpt) {
+                rqEl.innerText = "3√2/2 ≈ 2.12 ✓";
+                rqEl.className = "text-emerald-400 font-extrabold";
+            } else if (rq2 > 0) {
+                rqEl.innerText = `r = ${rq.toFixed(2)}`;
+                rqEl.className = "text-amber-400 font-bold";
+            } else {
+                rqEl.innerText = "Không cắt (Q)";
+                rqEl.className = "text-rose-400 font-bold";
+            }
+
+            document.getElementById('hud-title').innerText = "CÂU 10: MẶT CẦU (S) TÂM I ∈ Ox CẮT (P) VÀ (Q)";
+            if (isOpt) {
+                safeRenderKaTeX(`\\Delta' = 0 \\iff r = \\frac{3\\sqrt{2}}{2} \\implies \\text{Duy nhất } I(1; 0; 0)`, 'hud-formula');
+            } else {
+                safeRenderKaTeX(`I(${a.toFixed(2)}; 0; 0) \\implies R = ${R.toFixed(2)}, \\; r_Q = ${rq2 > 0 ? rq.toFixed(2) : '\\text{vô nghiệm}'}`, 'hud-formula');
+            }
+        }
+
+        // =============================================================
+        // RENDER CÂU 20: MẶT PHẲNG QUA AB CẮT (S) BÁN KÍNH NHỎ NHẤT
+        // =============================================================
+        function buildProblem20Scene() {
+            const alpha = (appState.p20.alphaDeg * Math.PI) / 180;
+            const isOpt = Math.abs(appState.p20.alphaDeg) < 1.5;
+
+            registerLabel("O", mathToWorld(0, 0, 0).add(new THREE.Vector3(-0.35, 0.25, -0.25)), "bg-slate-800/90 text-white border-slate-400");
+            registerLabel("x", mathToWorld(6.8, 0, 0), "bg-red-600/90 text-white border-red-300/40");
+            registerLabel("y", mathToWorld(0, 7.8, 0), "bg-emerald-600/90 text-white border-emerald-300/40");
+            registerLabel("z", mathToWorld(0, 0, 8.8), "bg-blue-600/90 text-white border-blue-300/40");
+
+            // A(3, -2, 6), B(0, 1, 0), I(1, 2, 3), R = 5, K(1, 0, 2)
+            const aMath = new THREE.Vector3(3, -2, 6);
+            const bMath = new THREE.Vector3(0, 1, 0);
+            const iMath = new THREE.Vector3(1, 2, 3);
+            const kMath = new THREE.Vector3(1, 0, 2);
+
+            // Orthonormal basis perpendicular to AB:
+            // u_AB = (1, -1, 2) / sqrt(6)
+            // e1 = KI / |KI| = (0, 2, 1) / sqrt(5) (optimal normal of (P))
+            // e2 = u_AB x e1
+            const uAB = new THREE.Vector3(1, -1, 2).normalize();
+            const e1 = new THREE.Vector3(0, 2, 1).normalize();
+            const e2 = new THREE.Vector3().crossVectors(uAB, e1).normalize();
+
+            // Normal of (P) rotated by alpha around AB:
+            const nPMath = e1.clone().multiplyScalar(Math.cos(alpha)).addScaledVector(e2, Math.sin(alpha)).normalize();
+            const nPWorld = mathToWorld(nPMath.x, nPMath.y, nPMath.z).normalize();
+
+            // Signed distance from I to (P): sDist = (I - K) . nPMath = sqrt(5) * cos(alpha)
+            const sDist = iMath.clone().sub(kMath).dot(nPMath);
+            const ihVal = Math.abs(sDist);
+            const hMath = iMath.clone().addScaledVector(nPMath, -sDist);
+
+            // Intersection circle radius r = sqrt(25 - IH^2)
+            const rVal = Math.sqrt(Math.max(0, 25 - ihVal * ihVal));
+
+            const wA = mathToWorld(aMath.x, aMath.y, aMath.z);
+            const wB = mathToWorld(bMath.x, bMath.y, bMath.z);
+            const wI = mathToWorld(iMath.x, iMath.y, iMath.z);
+            const wK = mathToWorld(kMath.x, kMath.y, kMath.z);
+            const wH = mathToWorld(hMath.x, hMath.y, hMath.z);
+
+            // Line AB extended
+            const lineStart = wB.clone().lerp(wA, -0.35);
+            const lineEnd = wB.clone().lerp(wA, 1.35);
+            addSegment3D(lineStart, lineEnd, 0xf59e0b, 0.05);
+
+            // Plane (P) anchored at K(1, 0, 2)
+            const pGeo = new THREE.PlaneGeometry(11, 11);
+            const pMat = new THREE.MeshPhysicalMaterial({
+                color: 0xd97706,
+                transparent: true,
+                opacity: 0.16,
+                depthWrite: false,
+                side: THREE.DoubleSide
+            });
+            const pMesh = new THREE.Mesh(pGeo, pMat);
+            pMesh.position.copy(wK);
+            pMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nPWorld);
+            mainGroup.add(pMesh);
+
+            // Sphere (S)
+            if (appState.p20.showSphere) {
+                const sGeo = new THREE.SphereGeometry(5.0, 40, 40);
+                const sMat = new THREE.MeshPhysicalMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.15,
+                    depthWrite: false,
+                    roughness: 0.25
+                });
+                const sMesh = new THREE.Mesh(sGeo, sMat);
+                sMesh.position.copy(wI);
+                mainGroup.add(sMesh);
+            }
+
+            // Intersection circle on (P) centered at H with radius rVal
+            addCircle3D(wH, nPWorld, rVal, isOpt ? 0x10b981 : 0xfbbf24, 0.30);
+
+            // Right triangle IHK and IK perpendicular to AB
+            if (appState.p20.showTriangle) {
+                addSegment3D(wI, wK, 0xa855f7, 0.055, true);
+                const dirKI = new THREE.Vector3().subVectors(wI, wK).normalize();
+                const dirKB = new THREE.Vector3().subVectors(wB, wK).normalize();
+                addRightAngleMarker(wK, dirKI, dirKB, 0.36, 0xa855f7);
+
+                if (!isOpt) {
+                    addSegment3D(wI, wH, 0x10b981, 0.055);
+                    addSegment3D(wH, wK, 0xf43f5e, 0.045);
+                    addVertexSphere(wH, 0x10b981, 0.15);
+                    const dirHI = new THREE.Vector3().subVectors(wI, wH).normalize();
+                    const dirHK = new THREE.Vector3().subVectors(wK, wH).normalize();
+                    addRightAngleMarker(wH, dirHI, dirHK, 0.32, 0x10b981);
+                    registerLabel("H (Tâm giao tuyến)", wH.clone().add(new THREE.Vector3(-0.5, -0.35, 0)), "bg-emerald-600/95 text-white border-emerald-200");
+                }
+            }
+
+            // Vertices A, B, I, K
+            addVertexSphere(wA, 0xf59e0b, 0.18);
+            addVertexSphere(wB, 0xf59e0b, 0.18);
+            addVertexSphere(wI, 0x38bdf8, 0.20);
+            addVertexSphere(wK, isOpt ? 0x10b981 : 0xa855f7, 0.19);
+
+            registerLabel("A(3; -2; 6)", wA.clone().add(new THREE.Vector3(-0.55, 0.35, 0.2)), "bg-amber-600/95 text-white border-amber-200");
+            registerLabel("B(0; 1; 0) ∈ trong (S)", wB.clone().add(new THREE.Vector3(0.65, -0.35, 0)), "bg-amber-600/95 text-white border-amber-200");
+            registerLabel("Tâm cầu I(1; 2; 3), R = 5", wI.clone().add(new THREE.Vector3(0.6, 0.4, 0)), "bg-sky-600/95 text-white border-sky-200 font-extrabold");
+            registerLabel(isOpt ? "K(1; 0; 2) ≡ H (Min r = 2√5)" : "K(1; 0; 2) (Hình chiếu I lên AB)", wK.clone().add(new THREE.Vector3(0.65, -0.4, 0.2)), isOpt ? "bg-emerald-600/95 text-white border-emerald-200 font-extrabold" : "bg-purple-600/95 text-white border-purple-200");
+
+            const valAlphaEl = document.getElementById('p20-val-alpha');
+            valAlphaEl.innerText = isOpt ? "α = 0° (IH = IK = √5)" : `α = ${appState.p20.alphaDeg}° (IH < IK)`;
+            valAlphaEl.className = isOpt ? "font-mono font-bold text-emerald-400" : "font-mono font-bold text-amber-400";
+
+            document.getElementById('p20-readout-ih').innerText = isOpt ? "√5 ≈ 2.24 (Max)" : `${ihVal.toFixed(2)} < 2.24`;
+            document.getElementById('p20-readout-ik').innerText = "√5 ≈ 2.24";
+            const rEl = document.getElementById('p20-readout-r');
+            rEl.innerText = isOpt ? "2√5 ≈ 4.47 (Min ✓)" : `${rVal.toFixed(2)} > 4.47`;
+            rEl.className = isOpt ? "text-emerald-400 font-extrabold" : "text-amber-400 font-bold";
+
+            document.getElementById('hud-title').innerText = "CÂU 20: MẶT PHẲNG (P) QUA AB CẮT (S) GIAO TUYẾN NHỎ NHẤT";
+            if (isOpt) {
+                safeRenderKaTeX(`H \\equiv K(1; 0; 2) \\implies (P): 2y + z - 2 = 0 \\implies T = a + b + c = 3`, 'hud-formula');
+            } else {
+                safeRenderKaTeX(`IH = ${ihVal.toFixed(2)} < IK = \\sqrt{5} \\implies r = \\sqrt{25 - IH^2} = ${rVal.toFixed(2)} > 2\\sqrt{5}`, 'hud-formula');
+            }
+        }
+
+        function rebuild3DScene() {
+            clearGroup(mainGroup);
+            activeLabels = [];
+            buildAxesForProblem(appState.currentProblem);
+
+            if (appState.currentProblem === 1) buildProblem1Scene();
+            else if (appState.currentProblem === 10) buildProblem10Scene();
+            else buildProblem20Scene();
+
+            rebuildLabelDOM();
+        }
+
+        function rebuildLabelDOM() {
+            labelsContainer.innerHTML = '';
+            activeLabels.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.id = `dyn-label-${idx}`;
+                div.className = `label-3d px-2 py-0.5 rounded text-xs border shadow-lg ${item.bgClass}`;
+                div.innerText = item.text;
+                labelsContainer.appendChild(div);
+            });
+        }
+
+        function updateScreenLabels() {
+            if (!tempVec || !camera) return;
+            const widthHalf = container.clientWidth / 2;
+            const heightHalf = container.clientHeight / 2;
+
+            activeLabels.forEach((item, idx) => {
+                const el = document.getElementById(`dyn-label-${idx}`);
+                if (!el) return;
+
+                tempVec.copy(item.pos);
+                tempVec.project(camera);
+
+                if (tempVec.z > 1) {
+                    el.style.opacity = '0';
+                    return;
+                }
+
+                const x = (tempVec.x * widthHalf) + widthHalf;
+                const y = (-(tempVec.y * heightHalf)) + heightHalf;
+                el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+                el.style.opacity = '1';
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) controls.update();
+            renderer.render(scene, camera);
+            updateScreenLabels();
+        }
+
+        function onWindowResize() {
+            if (!container || !camera || !renderer) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function smoothResetCamera(probId) {
+            const preset = CAMERA_PRESETS[probId] || CAMERA_PRESETS[1];
+            const startPos = camera.position.clone();
+            const startLook = controls.target.clone();
+            const targetPos = new THREE.Vector3(...preset.pos);
+            const targetLook = new THREE.Vector3(...preset.target);
+            const startTime = performance.now();
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / 550, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                camera.position.lerpVectors(startPos, targetPos, ease);
+                controls.target.lerpVectors(startLook, targetLook, ease);
+                controls.update();
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function switchProblem(probId) {
+            appState.currentProblem = probId;
+
+            document.querySelectorAll('.prob-tab-btn').forEach(btn => {
+                const id = parseInt(btn.getAttribute('data-problem'), 10);
+                if (id === probId) {
+                    btn.className = "prob-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-extrabold bg-amber-400 text-slate-950 shadow transition flex items-center gap-1.5";
+                } else {
+                    const extraColor = id === 20 ? "text-amber-300" : "text-slate-200";
+                    btn.className = `prob-tab-btn px-3 py-1 rounded-lg text-xs md:text-sm font-bold ${extraColor} hover:bg-slate-800 transition flex items-center gap-1.5`;
+                }
+            });
+
+            [1, 10, 20].forEach(id => {
+                const grp = document.getElementById(`sidebar-prob-${id}`);
+                if (grp) {
+                    if (id === probId) {
+                        grp.classList.remove('hidden');
+                        grp.classList.add('flex');
+                    } else {
+                        grp.classList.add('hidden');
+                        grp.classList.remove('flex');
+                    }
+                }
+            });
+
+            const sidebar = document.getElementById('sidebar-panel');
+            if (sidebar) sidebar.scrollTop = 0;
+
+            rebuild3DScene();
+            smoothResetCamera(probId);
+            renderMathInPage();
+        }
+
+        function setupUIEventListeners() {
+            // Problem Tab Switcher
+            document.querySelectorAll('.prob-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.getAttribute('data-problem'), 10);
+                    switchProblem(id);
+                });
+            });
+
+            // Mobile Tab Switcher
+            const mobileBtn3D = document.getElementById('mobile-tab-3d');
+            const mobileBtnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            if (mobileBtn3D && mobileBtnMath) {
+                mobileBtn3D.addEventListener('click', () => {
+                    mobileBtn3D.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                    mobileBtnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                    sidebar.classList.add('hidden');
+                    viewport.classList.remove('hidden');
+                    onWindowResize();
+                });
+
+                mobileBtnMath.addEventListener('click', () => {
+                    mobileBtnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                    mobileBtn3D.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                    sidebar.classList.remove('hidden');
+                    viewport.classList.add('hidden');
+                });
+            }
+
+            // ---------------- CÂU 1 CONTROLS ----------------
+            const p1SliderTheta = document.getElementById('p1-slider-theta');
+            p1SliderTheta.addEventListener('input', (e) => {
+                appState.p1.thetaDeg = parseFloat(e.target.value);
+                rebuild3DScene();
+            });
+
+            document.getElementById('p1-btn-snap-opt').addEventListener('click', () => {
+                appState.p1.thetaDeg = 0;
+                p1SliderTheta.value = "0";
+                rebuild3DScene();
+            });
+
+            document.getElementById('p1-toggle-tetra').addEventListener('change', (e) => {
+                appState.p1.showTetra = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.getElementById('p1-toggle-proj').addEventListener('change', (e) => {
+                appState.p1.showProj = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.querySelectorAll('.p1-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.p1.step = parseInt(btn.getAttribute('data-p1-step'), 10);
+                    document.querySelectorAll('.p1-step-btn').forEach(b => {
+                        b.className = "p1-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+                    });
+                    btn.className = "p1-step-btn px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold transition";
+
+                    for (let i = 1; i <= 3; i++) {
+                        const card = document.getElementById(`p1-sol-step-${i}`);
+                        if (card) card.style.opacity = (appState.p1.step === 0 || appState.p1.step === i) ? '1' : '0.35';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.p1-quiz-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ans = btn.getAttribute('data-p1-ans');
+                    const feedback = document.getElementById('p1-quiz-feedback');
+                    feedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.p1-quiz-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.quiz-icon').innerHTML = '';
+                    });
+
+                    if (ans === 'A') {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        feedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Chính xác!</strong> Khoảng cách lớn nhất từ $O$ đến $(Q)$ qua $N(2; 1; 2)$ chính là độ dài đoạn $ON = \\sqrt{2^2 + 1^2 + 2^2} = 3$.`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        feedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa đúng!</strong> Hãy tính độ dài $ON = \\sqrt{x_N^2 + y_N^2 + z_N^2} = \\sqrt{2^2 + 1^2 + 2^2}$.`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            // ---------------- CÂU 10 CONTROLS ----------------
+            const p10SliderA = document.getElementById('p10-slider-a');
+            p10SliderA.addEventListener('input', (e) => {
+                appState.p10.aVal = parseFloat(e.target.value);
+                rebuild3DScene();
+            });
+
+            document.getElementById('p10-btn-snap-opt').addEventListener('click', () => {
+                appState.p10.aVal = 1.0;
+                p10SliderA.value = "1.0";
+                rebuild3DScene();
+            });
+
+            document.getElementById('p10-toggle-sphere').addEventListener('change', (e) => {
+                appState.p10.showSphere = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.getElementById('p10-toggle-planes').addEventListener('change', (e) => {
+                appState.p10.showPlanes = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.querySelectorAll('.p10-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.p10.step = parseInt(btn.getAttribute('data-p10-step'), 10);
+                    document.querySelectorAll('.p10-step-btn').forEach(b => {
+                        b.className = "p10-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+                    });
+                    btn.className = "p10-step-btn px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold transition";
+
+                    for (let i = 1; i <= 3; i++) {
+                        const card = document.getElementById(`p10-sol-step-${i}`);
+                        if (card) card.style.opacity = (appState.p10.step === 0 || appState.p10.step === i) ? '1' : '0.35';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.p10-quiz-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ans = btn.getAttribute('data-p10-ans');
+                    const feedback = document.getElementById('p10-quiz-feedback');
+                    feedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.p10-quiz-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.quiz-icon').innerHTML = '';
+                    });
+
+                    if (ans === 'A') {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        feedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Chính xác!</strong> Khi $r = \\frac{3\\sqrt{2}}{2}$, nghiệm kép là $a = 1$. Thay vào $(1)$: $R^2 = 4 + \\frac{(1+1)^2}{6} = 4 + \\frac{2}{3} = \\frac{14}{3} \\implies R = \\sqrt{\\frac{14}{3}} = \\frac{\\sqrt{42}}{3}$.`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        feedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa đúng!</strong> Thay $a = 1$ vào công thức $(1)$: $R^2 = 4 + \\frac{(a+1)^2}{6} = 4 + \\frac{4}{6} = \\frac{14}{3}$.`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            // ---------------- CÂU 20 CONTROLS ----------------
+            const p20SliderAlpha = document.getElementById('p20-slider-alpha');
+            p20SliderAlpha.addEventListener('input', (e) => {
+                appState.p20.alphaDeg = parseFloat(e.target.value);
+                rebuild3DScene();
+            });
+
+            document.getElementById('p20-btn-snap-opt').addEventListener('click', () => {
+                appState.p20.alphaDeg = 0;
+                p20SliderAlpha.value = "0";
+                rebuild3DScene();
+            });
+
+            document.getElementById('p20-toggle-sphere').addEventListener('change', (e) => {
+                appState.p20.showSphere = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.getElementById('p20-toggle-triangle').addEventListener('change', (e) => {
+                appState.p20.showTriangle = e.target.checked;
+                rebuild3DScene();
+            });
+
+            document.querySelectorAll('.p20-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.p20.step = parseInt(btn.getAttribute('data-p20-step'), 10);
+                    document.querySelectorAll('.p20-step-btn').forEach(b => {
+                        b.className = "p20-step-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+                    });
+                    btn.className = "p20-step-btn px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold transition";
+
+                    for (let i = 1; i <= 3; i++) {
+                        const card = document.getElementById(`p20-sol-step-${i}`);
+                        if (card) card.style.opacity = (appState.p20.step === 0 || appState.p20.step === i) ? '1' : '0.35';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.p20-quiz-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ans = btn.getAttribute('data-p20-ans');
+                    const feedback = document.getElementById('p20-quiz-feedback');
+                    feedback.classList.remove('hidden');
+
+                    document.querySelectorAll('.p20-quiz-btn').forEach(b => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-red-500', 'bg-red-950/50');
+                        b.querySelector('.quiz-icon').innerHTML = '';
+                    });
+
+                    if (ans === 'A') {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+                        feedback.innerHTML = `<strong class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Chính xác!</strong> Với $\\overrightarrow{IK} = (0; -2; -1)$, ta có $IK^2 = 0^2 + (-2)^2 + (-1)^2 = 5$. Suy ra $r_{\\min} = \\sqrt{R^2 - IK^2} = \\sqrt{25 - 5} = \\sqrt{20} = 2\\sqrt{5}$.`;
+                    } else {
+                        btn.classList.add('border-red-500', 'bg-red-950/50');
+                        btn.querySelector('.quiz-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                        feedback.className = "text-xs p-2.5 rounded-lg border border-red-500/40 bg-red-950/40 text-red-200";
+                        feedback.innerHTML = `<strong class="text-red-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa đúng!</strong> Hãy tính $IK^2 = 0^2 + (-2)^2 + (-1)^2 = 5$ rồi áp dụng định lý Pytago $r_{\\min} = \\sqrt{R^2 - IK^2}$.`;
+                    }
+                    renderMathInPage();
+                });
+            });
+
+            // Camera Reset & Fullscreen
+            document.getElementById('btn-reset-cam').addEventListener('click', () => {
+                smoothResetCamera(appState.currentProblem);
+            });
+
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    } else {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                } catch (err) {}
+            });
+        }
+
+        window.onload = function() {
+            init3D();
+            setupUIEventListeners();
+            renderMathInPage();
+            animate();
+        };
+    </script>
+</body>
+</html>
