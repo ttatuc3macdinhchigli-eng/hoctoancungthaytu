@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Giá Trị Lượng Giác (Toán 10)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .glow-purple { box-shadow: 0 0 15px rgba(168, 85, 247, 0.35); }
+        .glow-rose { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); }
+        .katex { font-size: 1.02em; }
+        #trig-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-compass mr-1"></i> Nửa ĐTĐV
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[460px] lg:w-[495px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-cyan-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 via-indigo-600 to-purple-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        GIÁ TRỊ LƯỢNG GIÁC GÓC $0^\circ$ ĐẾN $180^\circ$
+                    </h1>
+                    <p class="text-[11px] text-cyan-400 font-medium mt-0.5">
+                        5 Bài Tập Từ Dễ Đến Khó • Nửa Đường Tròn Đơn Vị • Góc Bù & Phụ
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP TỪ DỄ ĐẾN KHÓ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập luyện tập (Cấp độ 1 $\to$ 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN GÓC ALPHA TRÊN NỬA ĐƯỜNG TRÒN ĐƠN VỊ -->
+            <div id="interactive-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Điều chỉnh góc $\alpha$ trên nửa đường tròn:</span>
+                    <span id="angle-badge-tag" class="font-mono text-[11px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300 font-bold">$\alpha = 120^\circ$</span>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10.5px] font-mono text-slate-400">$0^\circ$</span>
+                        <input type="range" id="in-alpha" min="0" max="180" step="1" value="120" class="flex-1 h-1.5 bg-slate-800 rounded-lg accent-amber-400 cursor-pointer">
+                        <span class="text-[10.5px] font-mono text-slate-400">$180^\circ$</span>
+                    </div>
+                    <!-- Quick Special Angle Buttons -->
+                    <div class="grid grid-cols-7 gap-1 text-[10.5px] font-mono">
+                        <button data-deg="30" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold">$30^\circ$</button>
+                        <button data-deg="45" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold">$45^\circ$</button>
+                        <button data-deg="60" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold">$60^\circ$</button>
+                        <button data-deg="90" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold">$90^\circ$</button>
+                        <button data-deg="120" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300 font-bold">$120^\circ$</button>
+                        <button data-deg="135" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300 font-bold">$135^\circ$</button>
+                        <button data-deg="150" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300 font-bold">$150^\circ$</button>
+                    </div>
+                    <!-- Relation Overlay Toggle -->
+                    <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-[10.5px]">
+                        <button id="btn-rel-none" class="py-1 px-1.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-semibold">Chỉ góc $\alpha$</button>
+                        <button id="btn-rel-supp" class="py-1 px-1.5 rounded bg-slate-800 border border-purple-500/40 text-purple-300 font-semibold">Góc bù $180^\circ-\alpha$</button>
+                        <button id="btn-rel-comp" class="py-1 px-1.5 rounded bg-slate-800 border border-emerald-500/40 text-emerald-300 font-semibold">Góc phụ $90^\circ-\alpha$</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-cyan-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 glow-cyan">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Góc chuẩn đề bài
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Giá trị lượng giác trực tiếp tại góc $\alpha$ đang chọn:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE UNIT SEMICIRCLE CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="trig-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-cyan-300">
+                        Kéo điểm M trên nửa đường tròn đơn vị để thay đổi góc α từ 0° đến 180°
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Chạm & Kéo điểm $M(x_0; y_0)$ trên cung tròn</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển bảng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE TRIGONOMETRY PROBLEMS & UNIT SEMICIRCLE ENGINE      -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('trig-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            offsetX: 0,
+            offsetY: 95,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            draggingPoint: false
+        };
+
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            alphaDeg: 120,
+            relationMode: 'NONE' // 'NONE', 'SUPPLEMENTARY' (180-a), 'COMPLEMENTARY' (90-a)
+        };
+
+        // Exact symbolic values for standard angles 0..180
+        const exactTable = {
+            0:   { sin: '0', cos: '1', tan: '0', cot: '\\text{Không XĐ}' },
+            30:  { sin: '\\frac{1}{2}', cos: '\\frac{\\sqrt{3}}{2}', tan: '\\frac{\\sqrt{3}}{3}', cot: '\\sqrt{3}' },
+            45:  { sin: '\\frac{\\sqrt{2}}{2}', cos: '\\frac{\\sqrt{2}}{2}', tan: '1', cot: '1' },
+            60:  { sin: '\\frac{\\sqrt{3}}{2}', cos: '\\frac{1}{2}', tan: '\\sqrt{3}', cot: '\\frac{\\sqrt{3}}{3}' },
+            90:  { sin: '1', cos: '0', tan: '\\text{Không XĐ}', cot: '0' },
+            120: { sin: '\\frac{\\sqrt{3}}{2}', cos: '-\\frac{1}{2}', tan: '-\\sqrt{3}', cot: '-\\frac{\\sqrt{3}}{3}' },
+            135: { sin: '\\frac{\\sqrt{2}}{2}', cos: '-\\frac{\\sqrt{2}}{2}', tan: '-1', cot: '-1' },
+            150: { sin: '\\frac{1}{2}', cos: '-\\frac{\\sqrt{3}}{2}', tan: '-\\frac{\\sqrt{3}}{3}', cot: '-\\sqrt{3}' },
+            180: { sin: '0', cos: '-1', tan: '0', cot: '\\text{Không XĐ}' }
+        };
+
+        // 5 Progressive Trigonometry Problems (0° to 180°)
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Định nghĩa trên nửa đường tròn đơn vị)",
+                shortTitle: "Xác định sin α, cos α từ tọa độ điểm M trên nửa đường tròn",
+                subDesc: "Góc tù $\\alpha = 120^\\circ$ • Quy tắc $\\sin\\alpha = y_0,\\; \\cos\\alpha = x_0$",
+                badge: "BÀI 1 • DỄ • ĐỊNH NGHĨA GIÁ TRỊ LƯỢNG GIÁC",
+                defaultDeg: 120,
+                defaultRel: 'NONE',
+                statement: "Trên nửa đường tròn đơn vị, lấy điểm $M$ sao cho góc $\\widehat{xOM} = 120^\\circ$. Tọa độ của điểm $M$ và giá trị $\\cos 120^\\circ$ lần lượt là:",
+                options: [
+                    "$M\\left(-\\frac{1}{2};\\; \\frac{\\sqrt{3}}{2}\\right)$ và $\\cos 120^\\circ = -\\frac{1}{2}$",
+                    "$M\\left(\\frac{1}{2};\\; \\frac{\\sqrt{3}}{2}\\right)$ và $\\cos 120^\\circ = \\frac{1}{2}$",
+                    "$M\\left(-\\frac{\\sqrt{3}}{2};\\; \\frac{1}{2}\\right)$ và $\\cos 120^\\circ = -\\frac{\\sqrt{3}}{2}$",
+                    "$M\\left(-\\frac{1}{2};\\; -\\frac{\\sqrt{3}}{2}\\right)$ và $\\cos 120^\\circ = -\\frac{1}{2}$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Theo định nghĩa giá trị lượng giác của một góc $\\alpha \\in [0^\\circ; 180^\\circ]$ trên nửa đường tròn đơn vị, điểm $M(x_0; y_0)$ có hoành độ $x_0 = \\cos\\alpha$ và tung độ $y_0 = \\sin\\alpha$.</p>
+                    <p>• Với $\\alpha = 120^\\circ$ (góc tù, nằm bên trái trục tung $Oy$ nên $x_0 < 0, y_0 > 0$):</p>
+                    <p class="pl-2 font-mono text-cyan-300">$x_0 = \\cos 120^\\circ = -\\frac{1}{2};\\quad y_0 = \\sin 120^\\circ = \\frac{\\sqrt{3}}{2}$</p>
+                    <p>• Vậy $M\\left(-\\frac{1}{2};\\; \\frac{\\sqrt{3}}{2}\\right)$ và $\\cos 120^\\circ = -\\frac{1}{2}$. <b>Chọn đáp án A.</b></p>
+                `
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Dấu các giá trị lượng giác)",
+                shortTitle: "Xét dấu sin α, cos α, tan α, cot α khi α là góc tù",
+                subDesc: "Nhận xét dấu khi $90^\\circ < \\alpha < 180^\\circ$ trên hình vẽ",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • DẤU GIÁ TRỊ LƯỢNG GIÁC",
+                defaultDeg: 135,
+                defaultRel: 'NONE',
+                statement: "Cho góc $\\alpha$ thỏa mãn $90^\\circ < \\alpha < 180^\\circ$. Khẳng định nào sau đây là <b>đúng</b>?",
+                options: [
+                    "$\\sin\\alpha > 0$ và $\\cos\\alpha > 0$",
+                    "$\\sin\\alpha < 0$ và $\\cos\\alpha < 0$",
+                    "$\\sin\\alpha > 0$ và $\\cos\\alpha < 0$",
+                    "$\\tan\\alpha > 0$ và $\\cot\\alpha > 0$"
+                ],
+                correct: 2,
+                solution: `
+                    <p>• Quan sát nửa đường tròn đơn vị khi $90^\\circ < \\alpha < 180^\\circ$ (điểm $M$ nằm ở góc phần tư thứ II):</p>
+                    <p class="pl-2">• Tung độ $y_0 = \\sin\\alpha > 0$ (nằm phía trên trục hoành $Ox$).</p>
+                    <p class="pl-2">• Hoành độ $x_0 = \\cos\\alpha < 0$ (nằm bên trái trục tung $Oy$).</p>
+                    <p class="pl-2">• Suy ra $\\tan\\alpha = \\frac{\\sin\\alpha}{\\cos\\alpha} < 0$ và $\\cot\\alpha = \\frac{\\cos\\alpha}{\\sin\\alpha} < 0$.</p>
+                    <p>• <b>Đáp án đúng: C.</b> (Thầy và trò hãy thử kéo điểm $M$ sang phải vượt qua mốc $90^\\circ$ để thấy đoạn $\\cos\\alpha$ đổi màu từ đỏ âm sang xanh dương!)</p>
+                `
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Công thức hai góc bù nhau)",
+                shortTitle: "Vận dụng quan hệ hai góc bù nhau α và 180° − α",
+                subDesc: "$\\sin(180^\\circ - \\alpha) = \\sin\\alpha,\\; \\cos(180^\\circ - \\alpha) = -\\cos\\alpha$",
+                badge: "BÀI 3 • TRUNG BÌNH • HAI GÓC BÙ NHAU",
+                defaultDeg: 30,
+                defaultRel: 'SUPPLEMENTARY',
+                statement: "Biết $\\sin 30^\\circ = \\frac{1}{2}$ và $\\cos 30^\\circ = \\frac{\\sqrt{3}}{2}$. Giá trị của biểu thức $P = \\sin 150^\\circ + \\cos 150^\\circ$ bằng:",
+                options: [
+                    "$\\frac{1 + \\sqrt{3}}{2}$",
+                    "$\\frac{1 - \\sqrt{3}}{2}$",
+                    "$\\frac{\\sqrt{3} - 1}{2}$",
+                    "$-\\frac{1 + \\sqrt{3}}{2}$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Hai góc $150^\\circ$ và $30^\\circ$ là <b>hai góc bù nhau</b> ($150^\\circ + 30^\\circ = 180^\\circ$). Trên hình vẽ, hai điểm $M(30^\\circ)$ và $M'(150^\\circ)$ đối xứng nhau qua trục tung $Oy$:</p>
+                    <p class="pl-2">• Cùng tung độ: $\\sin 150^\\circ = \\sin(180^\\circ - 30^\\circ) = \\sin 30^\\circ = \\frac{1}{2}$.</p>
+                    <p class="pl-2">• Hoành độ đối nhau: $\\cos 150^\\circ = \\cos(180^\\circ - 30^\\circ) = -\\cos 30^\\circ = -\\frac{\\sqrt{3}}{2}$.</p>
+                    <p>• Thay vào biểu thức $P$: $P = \\frac{1}{2} + \\left(-\\frac{\\sqrt{3}}{2}\\right) = \\frac{1 - \\sqrt{3}}{2}$. <b>Chọn đáp án B.</b></p>
+                `
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá (Kết hợp góc phụ nhau & góc bù nhau)",
+                shortTitle: "Rút gọn biểu thức kết hợp góc phụ nhau và góc bù nhau",
+                subDesc: "Phụ chéo: $\\sin(90^\\circ - \\alpha) = \\cos\\alpha$ • Bù nhau: $\\cos(180^\\circ - \\alpha) = -\\cos\\alpha$",
+                badge: "BÀI 4 • KHÁ • GÓC PHỤ NHAU & BÙ NHAU",
+                defaultDeg: 40,
+                defaultRel: 'COMPLEMENTARY',
+                statement: "Tính giá trị của biểu thức $A = \\sin^2 40^\\circ + \\sin^2 50^\\circ + \\cos 35^\\circ + \\cos 145^\\circ$.",
+                options: [
+                    "$A = 0$",
+                    "$A = 2$",
+                    "$A = 1$",
+                    "$A = 1 + 2\\cos 35^\\circ$"
+                ],
+                correct: 2,
+                solution: `
+                    <p>• Nhóm cặp góc <b>phụ nhau</b> ($40^\\circ + 50^\\circ = 90^\\circ$): Áp dụng công thức phụ chéo $\\sin 50^\\circ = \\sin(90^\\circ - 40^\\circ) = \\cos 40^\\circ$.</p>
+                    <p class="pl-2 font-mono text-emerald-300">$\\Rightarrow \\sin^2 40^\\circ + \\sin^2 50^\\circ = \\sin^2 40^\\circ + \\cos^2 40^\\circ = 1$.</p>
+                    <p>• Nhóm cặp góc <b>bù nhau</b> ($35^\\circ + 145^\\circ = 180^\\circ$): Áp dụng $\\cos 145^\\circ = \\cos(180^\\circ - 35^\\circ) = -\\cos 35^\\circ$.</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\Rightarrow \\cos 35^\\circ + \\cos 145^\\circ = \\cos 35^\\circ - \\cos 35^\\circ = 0$.</p>
+                    <p>• Cộng hai kết quả lại: $A = 1 + 0 = 1$. <b>Chọn đáp án C.</b></p>
+                `
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao (Hệ thức lượng giác cơ bản)",
+                shortTitle: "Cho trước sin α (với α tù), tính giá trị biểu thức chứa cos α, tan α",
+                subDesc: "Vận dụng $\\sin^2\\alpha + \\cos^2\\alpha = 1$ và điều kiện dấu góc tù",
+                badge: "BÀI 5 • VẬN DỤNG CAO • HỆ THỨC LƯỢNG GIÁC",
+                defaultDeg: 127,
+                defaultRel: 'NONE',
+                statement: "Cho góc $\\alpha$ thỏa mãn $90^\\circ < \\alpha < 180^\\circ$ và $\\sin\\alpha = \\frac{4}{5}$. Tính giá trị của biểu thức $M = 2\\cos\\alpha - \\tan\\alpha$.",
+                options: [
+                    "$M = -\\frac{2}{15}$",
+                    "$M = \\frac{2}{15}$",
+                    "$M = -\\frac{38}{15}$",
+                    "$M = \\frac{38}{15}$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Bước 1: Áp dụng hằng đẳng thức $\\sin^2\\alpha + \\cos^2\\alpha = 1$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\cos^2\\alpha = 1 - \\sin^2\\alpha = 1 - \\left(\\frac{4}{5}\\right)^2 = 1 - \\frac{16}{25} = \\frac{9}{25} \\Rightarrow \\cos\\alpha = \\pm\\frac{3}{5}$.</p>
+                    <p>• Bước 2: Vì $90^\\circ < \\alpha < 180^\\circ$ nên $\\cos\\alpha < 0 \\Rightarrow \\cos\\alpha = -\\frac{3}{5}$.</p>
+                    <p>• Bước 3: Tính $\\tan\\alpha = \\frac{\\sin\\alpha}{\\cos\\alpha} = \\frac{4/5}{-3/5} = -\\frac{4}{3}$.</p>
+                    <p>• Bước 4: Thay vào biểu thức $M$: $M = 2\\left(-\\frac{3}{5}\\right) - \\left(-\\frac{4}{3}\\right) = -\\frac{6}{5} + \\frac{4}{3} = \\frac{-18 + 20}{15} = \\frac{2}{15}$. <b>Chọn đáp án B.</b></p>
+                `
+            }
+        ];
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function getCircleGeometry() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY;
+            const R = Math.min(w * 0.36, h * 0.56, 250);
+            return { cx, cy, R };
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 11.5px Inter';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 14;
+            const boxH = 21;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        function drawUnitSemicircle() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const { cx, cy, R } = getCircleGeometry();
+
+            // Background Grid
+            const step = R / 2;
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = cx % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = cy % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+
+            // Upper Semicircle Fill & Arc
+            ctx.save();
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.08)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, Math.PI, 0, false);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, Math.PI, 0, false);
+            ctx.stroke();
+            ctx.restore();
+
+            // Protractor degree ticks every 15 degrees
+            ctx.save();
+            for (let deg = 0; deg <= 180; deg += 15) {
+                const rad = (deg * Math.PI) / 180;
+                const innerR = deg % 30 === 0 ? R - 9 : R - 5;
+                const x1 = cx + innerR * Math.cos(rad);
+                const y1 = cy - innerR * Math.sin(rad);
+                const x2 = cx + R * Math.cos(rad);
+                const y2 = cy - R * Math.sin(rad);
+                ctx.strokeStyle = deg % 30 === 0 ? 'rgba(148, 163, 184, 0.7)' : 'rgba(100, 116, 139, 0.4)';
+                ctx.lineWidth = deg % 30 === 0 ? 1.5 : 1;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                if (deg % 30 === 0 && deg > 0 && deg < 180) {
+                    const lx = cx + (R + 18) * Math.cos(rad);
+                    const ly = cy - (R + 18) * Math.sin(rad);
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '600 10.5px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(`${deg}°`, lx, ly);
+                }
+            }
+            ctx.restore();
+
+            // Axes Ox, Oy
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - R - 55, cy); ctx.lineTo(cx + R + 55, cy);
+            ctx.moveTo(cx, cy + 35); ctx.lineTo(cx, cy - R - 45);
+            ctx.stroke();
+
+            // Axis labels & Unit markers (-1, O, 1)
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '700 12.5px Inter';
+            ctx.fillText('O', cx - 15, cy + 16);
+            ctx.fillText('1', cx + R - 3, cy + 16);
+            ctx.fillText('-1', cx - R - 8, cy + 16);
+            ctx.fillText('1', cx + 10, cy - R + 4);
+            ctx.fillText('x', cx + R + 44, cy - 8);
+            ctx.fillText('y', cx + 10, cy - R - 36);
+            ctx.restore();
+
+            // Optional Relation Ray: Supplementary (180 - alpha) or Complementary (90 - alpha)
+            if (sim.relationMode !== 'NONE') {
+                const relDeg = sim.relationMode === 'SUPPLEMENTARY' ? (180 - sim.alphaDeg) : (90 - sim.alphaDeg);
+                if (relDeg >= 0 && relDeg <= 180) {
+                    const relRad = (relDeg * Math.PI) / 180;
+                    const rx = cx + R * Math.cos(relRad);
+                    const ry = cy - R * Math.sin(relRad);
+                    const relColor = sim.relationMode === 'SUPPLEMENTARY' ? '#c084fc' : '#34d399';
+                    const relName = sim.relationMode === 'SUPPLEMENTARY' ? `M' (Bù: ${relDeg}°)` : `M' (Phụ: ${relDeg}°)`;
+
+                    ctx.save();
+                    // Symmetry helper line
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                    ctx.lineWidth = 1.4;
+                    if (sim.relationMode === 'COMPLEMENTARY') {
+                        // Draw y = x bisector
+                        ctx.beginPath();
+                        ctx.moveTo(cx, cy);
+                        ctx.lineTo(cx + R * 0.85, cy - R * 0.85);
+                        ctx.stroke();
+                    }
+                    // Projections of M'
+                    ctx.strokeStyle = relColor;
+                    ctx.beginPath();
+                    ctx.moveTo(rx, ry); ctx.lineTo(rx, cy);
+                    ctx.moveTo(rx, ry); ctx.lineTo(cx, ry);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Ray OM'
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy); ctx.lineTo(rx, ry);
+                    ctx.stroke();
+
+                    // Dot M'
+                    ctx.fillStyle = relColor;
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    drawPillLabel(rx, ry - 22, relName, 'rgba(15,23,42,0.92)', relColor, relColor);
+                    ctx.restore();
+                }
+            }
+
+            // Primary Angle Alpha & Point M(x0, y0)
+            const rad = (sim.alphaDeg * Math.PI) / 180;
+            const cosVal = Math.cos(rad);
+            const sinVal = Math.sin(rad);
+            const mx = cx + R * cosVal;
+            const my = cy - R * sinVal;
+
+            ctx.save();
+            // Angle Sector Fill
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, 46, 0, -rad, true);
+            ctx.closePath();
+            ctx.fill();
+
+            // Angle Arc
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 46, 0, -rad, true);
+            ctx.stroke();
+
+            // Angle Degree Text inside sector
+            const midRad = rad / 2;
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '800 12px Inter';
+            ctx.fillText(`α = ${sim.alphaDeg}°`, cx + 66 * Math.cos(midRad), cy - 66 * Math.sin(midRad));
+
+            // Dashed Projections from M to Ox and Oy
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(mx, my); ctx.lineTo(mx, cy);
+            ctx.moveTo(mx, my); ctx.lineTo(cx, my);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Highlight cos(alpha) segment on Ox
+            const cosColor = cosVal >= -1e-4 ? '#10b981' : '#f43f5e';
+            ctx.strokeStyle = cosColor;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy); ctx.lineTo(mx, cy);
+            ctx.stroke();
+
+            // Highlight sin(alpha) segment on Oy
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy); ctx.lineTo(cx, my);
+            ctx.stroke();
+
+            // Radius OM
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy); ctx.lineTo(mx, my);
+            ctx.stroke();
+
+            // Draggable Point M Glow & Handle
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.32)';
+            ctx.beginPath();
+            ctx.arc(mx, my, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(mx, my, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Coordinate Pill for M
+            const xStr = exactTable[sim.alphaDeg] ? exactTable[sim.alphaDeg].cos.replace('\\frac{', '').replace('}{', '/').replace('}', '').replace('\\sqrt{', '√').replace('}', '') : cosVal.toFixed(2);
+            const yStr = exactTable[sim.alphaDeg] ? exactTable[sim.alphaDeg].sin.replace('\\frac{', '').replace('}{', '/').replace('}', '').replace('\\sqrt{', '√').replace('}', '') : sinVal.toFixed(2);
+            drawPillLabel(mx, my - 26, `M(${xStr}; ${yStr})`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            ctx.restore();
+
+            updateLiveFormulas();
+        }
+
+        function updateLiveFormulas() {
+            const deg = sim.alphaDeg;
+            const rad = (deg * Math.PI) / 180;
+            const ex = exactTable[deg];
+            const pill = document.getElementById('canvas-live-pill');
+
+            if (ex) {
+                renderMixedMath(`• Góc đặc biệt $\\alpha = ${deg}^\\circ$: $\\sin ${deg}^\\circ = ${ex.sin}$, $\\cos ${deg}^\\circ = ${ex.cos}$, $\\tan ${deg}^\\circ = ${ex.tan}$`, 'live-verify-1');
+            } else {
+                const s = Math.sin(rad).toFixed(3);
+                const c = Math.cos(rad).toFixed(3);
+                const t = Math.abs(Math.cos(rad)) < 1e-4 ? '\\text{Không XĐ}' : Math.tan(rad).toFixed(3);
+                renderMixedMath(`• Góc $\\alpha = ${deg}^\\circ$: $\\sin ${deg}^\\circ \\approx ${s}$, $\\cos ${deg}^\\circ \\approx ${c}$, $\\tan ${deg}^\\circ \\approx ${t}$`, 'live-verify-1');
+            }
+
+            if (sim.relationMode === 'SUPPLEMENTARY') {
+                const supp = 180 - deg;
+                renderMixedMath(`• Quan hệ <b>bù nhau</b> ($${deg}^\\circ + ${supp}^\\circ = 180^\\circ$): $\\sin ${supp}^\\circ = \\sin ${deg}^\\circ$, $\\cos ${supp}^\\circ = -\\cos ${deg}^\\circ$`, 'live-verify-2');
+                pill.innerText = `Hai góc bù nhau: α = ${deg}° và 180° - α = ${supp}° (Đối xứng qua trục Oy)`;
+            } else if (sim.relationMode === 'COMPLEMENTARY' && deg <= 90) {
+                const comp = 90 - deg;
+                renderMixedMath(`• Quan hệ <b>phụ nhau</b> ($${deg}^\\circ + ${comp}^\\circ = 90^\\circ$): $\\sin ${comp}^\\circ = \\cos ${deg}^\\circ$, $\\cos ${comp}^\\circ = \\sin ${deg}^\\circ$`, 'live-verify-2');
+                pill.innerText = `Hai góc phụ nhau: α = ${deg}° và 90° - α = ${comp}° (Phụ chéo sin ↔ cos)`;
+            } else {
+                const quadText = deg < 90 ? 'Góc nhọn (sin > 0, cos > 0)' : (deg === 90 ? 'Góc vuông (sin = 1, cos = 0)' : 'Góc tù (sin > 0, cos < 0)');
+                renderMixedMath(`• Nhận xét vị trí: <b>${quadText}</b> • $\\sin^2\\alpha + \\cos^2\\alpha = 1$`, 'live-verify-2');
+                pill.innerText = `Góc α = ${deg}° • ${quadText}`;
+            }
+        }
+
+        function setAngle(deg) {
+            sim.alphaDeg = Math.max(0, Math.min(180, Math.round(deg)));
+            document.getElementById('in-alpha').value = sim.alphaDeg;
+            renderMixedMath(`$\\alpha = ${sim.alphaDeg}^\\circ$`, 'angle-badge-tag');
+            draw();
+        }
+
+        function updateRelationButtons() {
+            const bNone = document.getElementById('btn-rel-none');
+            const bSupp = document.getElementById('btn-rel-supp');
+            const bComp = document.getElementById('btn-rel-comp');
+
+            bNone.className = sim.relationMode === 'NONE'
+                ? 'py-1 px-1.5 rounded bg-amber-500/20 border border-amber-400 text-amber-300 font-bold'
+                : 'py-1 px-1.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-semibold';
+            bSupp.className = sim.relationMode === 'SUPPLEMENTARY'
+                ? 'py-1 px-1.5 rounded bg-purple-500/25 border border-purple-400 text-purple-200 font-bold'
+                : 'py-1 px-1.5 rounded bg-slate-800 border border-purple-500/40 text-purple-300 font-semibold';
+            bComp.className = sim.relationMode === 'COMPLEMENTARY'
+                ? 'py-1 px-1.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-bold'
+                : 'py-1 px-1.5 rounded bg-slate-800 border border-emerald-500/40 text-emerald-300 font-semibold';
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+
+            sim.relationMode = p.defaultRel;
+            updateRelationButtons();
+            setAngle(p.defaultDeg);
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            draw();
+        }
+
+        function draw() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+            drawUnitSemicircle();
+        }
+
+        // Pointer Dragging for Point M along the Semicircle
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function isHitPointM(px, py) {
+            const { cx, cy, R } = getCircleGeometry();
+            const rad = (sim.alphaDeg * Math.PI) / 180;
+            const mx = cx + R * Math.cos(rad);
+            const my = cy - R * Math.sin(rad);
+            return Math.hypot(px - mx, py - my) <= 32;
+        }
+
+        function updateAngleFromPointer(px, py) {
+            const { cx, cy } = getCircleGeometry();
+            const dx = px - cx;
+            const dy = cy - py; // upward is positive
+            let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+            if (deg < -90) deg = 180;
+            else if (deg < 0) deg = 0;
+            // Snap gently to special angles within 2 degrees
+            const specials = [0, 30, 45, 60, 90, 120, 135, 150, 180];
+            for (const sp of specials) {
+                if (Math.abs(deg - sp) <= 2.2) { deg = sp; break; }
+            }
+            setAngle(deg);
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                if (isHitPointM(pos.x, pos.y)) {
+                    view.draggingPoint = true;
+                    canvas.style.cursor = 'grabbing';
+                } else {
+                    view.isPanning = true;
+                    view.panStartX = pos.x - view.offsetX;
+                    view.panStartY = pos.y - view.offsetY;
+                }
+            });
+
+            window.addEventListener('mousemove', e => {
+                const pos = getPointerPos(e);
+                if (view.draggingPoint) {
+                    updateAngleFromPointer(pos.x, pos.y);
+                } else if (view.isPanning) {
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                } else {
+                    canvas.style.cursor = isHitPointM(pos.x, pos.y) ? 'pointer' : 'grab';
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                view.draggingPoint = false;
+                view.isPanning = false;
+                canvas.style.cursor = 'grab';
+            });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                if (isHitPointM(pos.x, pos.y)) view.draggingPoint = true;
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.draggingPoint || view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    if (view.draggingPoint) updateAngleFromPointer(pos.x, pos.y);
+                    else { view.offsetX = pos.x - view.panStartX; view.offsetY = pos.y - view.panStartY; draw(); }
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.draggingPoint = false; view.isPanning = false; });
+
+            document.getElementById('in-alpha').addEventListener('input', e => setAngle(+e.target.value));
+            document.querySelectorAll('.preset-deg-btn').forEach(btn => {
+                btn.addEventListener('click', () => setAngle(+btn.dataset.deg));
+            });
+
+            document.getElementById('btn-rel-none').addEventListener('click', () => {
+                sim.relationMode = 'NONE'; updateRelationButtons(); draw();
+            });
+            document.getElementById('btn-rel-supp').addEventListener('click', () => {
+                sim.relationMode = 'SUPPLEMENTARY'; updateRelationButtons(); draw();
+            });
+            document.getElementById('btn-rel-comp').addEventListener('click', () => {
+                sim.relationMode = 'COMPLEMENTARY';
+                if (sim.alphaDeg > 90) setAngle(180 - sim.alphaDeg);
+                updateRelationButtons(); draw();
+            });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 95; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        window.onload = function () {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
