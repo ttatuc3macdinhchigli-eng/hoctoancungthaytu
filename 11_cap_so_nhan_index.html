@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Cấp Số Nhân & Bài Toán Trả Góp (Toán 11)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .glow-purple { box-shadow: 0 0 15px rgba(168, 85, 247, 0.35); }
+        .katex { font-size: 1.02em; }
+        #csn-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-chart-line mr-1"></i> Mô hình
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[465px] lg:w-[505px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-purple-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 via-fuchsia-600 to-rose-600 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        CẤP SỐ NHÂN & BÀI TOÁN TRẢ GÓP (TOÁN 11)
+                    </h1>
+                    <p class="text-[11px] text-purple-300 font-medium mt-0.5">
+                        Số Hạng Tổng Quát uₙ • Công Bội q • Tổng Sₙ • Phân Chia Tế Bào & Mua Trả Góp
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP TỪ DỄ ĐẾN KHÓ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập luyện tập (Cấp độ 1 → 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN THAM SỐ CẤP SỐ NHÂN -->
+            <div id="interactive-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Tương tác tham số cấp số nhân:</span>
+                    <span id="csn-badge-tag" class="font-mono text-[10.5px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300 font-bold">u₁ = 2, q = 2</span>
+                </div>
+                <div id="dynamic-controls" class="space-y-2 text-xs">
+                    <!-- Dynamic Sliders rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-purple-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40 glow-purple">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Số liệu chuẩn đề bài
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Tính toán trực tiếp trên mô hình đang hiển thị:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE GEOMETRIC PROGRESSION & INSTALLMENT CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="csn-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-purple-300">
+                        Biểu đồ tăng trưởng cấp số nhân: mỗi bước nhân với công bội q
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-sliders text-amber-400 mr-1"></i> Kéo thanh trượt bên trái để thay đổi u₁, công bội q, số kỳ n</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển mô hình</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE GEOMETRIC PROGRESSION PROBLEMS & VISUAL ENGINE      -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('csn-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            offsetX: 0,
+            offsetY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0
+        };
+
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            u1: 2,
+            q: 2,
+            n: 7,
+            // Problem 2 parameter x
+            p2x: 3,
+            // Problem 4: Cell division generations
+            p4Gen: 5,
+            // Problem 5: Installment loan (30 million VND scooter, 1%/month, n months)
+            p5Loan: 30,     // 30 million VND
+            p5Rate: 0.01,   // 1% per month
+            p5Months: 12    // 12 months
+        };
+
+        // 5 Progressive Grade 11 Geometric Progression Problems
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Số hạng tổng quát & Công bội của cấp số nhân)",
+                shortTitle: "Tìm công bội q và số hạng thứ 7 của cấp số nhân cho trước",
+                subDesc: "Công thức: $u_n = u_1 \\cdot q^{n-1}$ • Tăng trưởng lũy thừa theo công bội $q$",
+                badge: "BÀI 1 • DỄ • SỐ HẠNG TỔNG QUÁT uₙ",
+                statement: "Cho cấp số nhân $(u_n)$ có số hạng đầu $u_1 = 2$ và công bội $q = 2$. Giá trị của số hạng thứ $7$ ($u_7$) bằng:",
+                options: [
+                    "$u_7 = 256$",
+                    "$u_7 = 128$",
+                    "$u_7 = 64$",
+                    "$u_7 = 32$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Áp dụng công thức số hạng tổng quát của cấp số nhân: $u_n = u_1 \\cdot q^{n-1}$.</p>
+                    <p>• Thay $u_1 = 2$, $q = 2$ và $n = 7$ vào công thức:</p>
+                    <p class="pl-2 font-mono text-amber-300">$u_7 = 2 \\cdot 2^{7 - 1} = 2 \\cdot 2^6 = 2 \\cdot 64 = 128$.</p>
+                    <p>• Quan sát biểu đồ cột cấp số nhân bên phải: từ $u_1 = 2$, qua đúng $6$ bước nhân đôi ($\\times 2$), cột thứ $7$ vọt lên giá trị $128$. <b>Chọn đáp án B.</b></p>
+                `,
+                reset: () => {
+                    sim.u1 = 2;
+                    sim.q = 2;
+                    sim.n = 7;
+                }
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Tính chất ba số hạng liên tiếp)",
+                shortTitle: "Tìm tham số dương x để ba số x − 1; x + 1; 2x + 2 lập thành cấp số nhân",
+                subDesc: "Tính chất trung bình nhân: $u_{k-1} \\cdot u_{k+1} = u_k^2$",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • TÍNH CHẤT 3 SỐ HẠNG",
+                statement: "Tìm giá trị thực dương của $x$ để ba số $x - 1$; $x + 1$; $2x + 2$ theo thứ tự đó lập thành một cấp số nhân.",
+                options: [
+                    "$x = 2$",
+                    "$x = 3$",
+                    "$x = 4$",
+                    "$x = 5$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Ba số $a, b, c$ theo thứ tự lập thành cấp số nhân khi và chỉ khi $a \\cdot c = b^2$.</p>
+                    <p>• Ta thiết lập phương trình:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$(x - 1)(2x + 2) = (x + 1)^2 \\iff 2(x - 1)(x + 1) = (x + 1)^2$.</p>
+                    <p>• Vì $x > 0$ nên $x + 1 > 0$, chia hai vế cho $x + 1$: $2(x - 1) = x + 1 \\iff 2x - 2 = x + 1 \\iff x = 3$.</p>
+                    <p>• Kiểm tra: với $x = 3$, ba số là $2;\\; 4;\\; 8$ (cấp số nhân có công bội $q = 2$). <b>Chọn đáp án B.</b></p>
+                `,
+                reset: () => {
+                    sim.p2x = 3;
+                }
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Hệ phương trình tìm u₁, q và tổng Sₙ)",
+                shortTitle: "Xác định u₁, q từ hệ điều kiện và tính tổng 6 số hạng đầu S₆",
+                subDesc: "Công thức tổng: $S_n = \\frac{u_1(1 - q^n)}{1 - q} = \\frac{u_1(q^n - 1)}{q - 1}$ ($q \\ne 1$)",
+                badge: "BÀI 3 • TRUNG BÌNH • TỔNG N SỐ HẠNG ĐẦU Sₙ",
+                statement: "Cho cấp số nhân $(u_n)$ có các số hạng đều dương thỏa mãn $\\begin{cases} u_3 = 12 \\\\ u_5 = 48 \\end{cases}$. Tổng $6$ số hạng đầu tiên $S_6$ của cấp số nhân đó bằng:",
+                options: [
+                    "$S_6 = 189$",
+                    "$S_6 = 192$",
+                    "$S_6 = 93$",
+                    "$S_6 = 381$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Biểu diễn $u_3, u_5$ qua $u_1$ và công bội $q > 0$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\begin{cases} u_1 q^2 = 12 \\\\ u_1 q^4 = 48 \\end{cases} \\Rightarrow \\frac{u_1 q^4}{u_1 q^2} = \\frac{48}{12} \\iff q^2 = 4 \\iff q = 2$ (do $q > 0$).</p>
+                    <p>• Thay $q = 2$ vào phương trình đầu: $u_1 \\cdot 2^2 = 12 \\iff u_1 = 3$.</p>
+                    <p>• Tổng $6$ số hạng đầu tiên: $S_6 = \\frac{u_1(q^6 - 1)}{q - 1} = \\frac{3(2^6 - 1)}{2 - 1} = 3 \\cdot 63 = 189$. <b>Chọn đáp án A.</b></p>
+                `,
+                reset: () => {
+                    sim.u1 = 3;
+                    sim.q = 2;
+                    sim.n = 6;
+                }
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá — Ứng dụng thực tế (Sự nhân đôi phân chia tế bào)",
+                shortTitle: "Tính số tế bào thu được sau 8 lần nguyên phân từ 1 tế bào gốc",
+                subDesc: "Sơ đồ cây phân nhánh cấp số nhân $1 \\to 2 \\to 4 \\to 8 \\to \\dots \\to 2^n$",
+                badge: "BÀI 4 • KHÁ • ỨNG DỤNG SINH HỌC PHÂN BÀO",
+                statement: "Trong phòng thí nghiệm sinh học, một tế bào vi khuẩn cứ sau mỗi $20$ phút lại phân chia làm đôi một lần. Hỏi từ $1$ tế bào ban đầu, sau $2$ giờ $40$ phút (tức $8$ lần phân chia) sẽ tạo thành bao nhiêu tế bào?",
+                options: [
+                    "$128$ tế bào",
+                    "$256$ tế bào",
+                    "$512$ tế bào",
+                    "$64$ tế bào"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Số tế bào tạo thành sau mỗi lần phân chia lập thành một cấp số nhân với số tế bào sau lần phân chia thứ nhất là $u_1 = 2$ và công bội $q = 2$.</p>
+                    <p>• Thời gian $2$ giờ $40$ phút $= 160$ phút, tương ứng với số lần phân chia là $n = \\frac{160}{20} = 8$ lần.</p>
+                    <p>• Tổng số tế bào thu được sau $8$ lần phân chia là:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$u_8 = u_1 \\cdot q^{8 - 1} = 2 \\cdot 2^7 = 2^8 = 256$ (tế bào).</p>
+                    <p>• <b>Đáp án đúng: B ($256$ tế bào).</b> (Quan sát sơ đồ cây phân nhánh tế bào bên phải và thử kéo thanh trượt số lần phân chia!)</p>
+                `,
+                reset: () => {
+                    sim.p4Gen = 5;
+                }
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao — Ứng dụng thực tế (Bài toán mua xe trả góp)",
+                shortTitle: "Tính số tiền trả góp đều hàng tháng khi mua xe máy 30 triệu lãi suất 1%/tháng",
+                subDesc: "Mô hình dư nợ giảm dần & cấp số nhân: $m = \\frac{A \\cdot r(1+r)^n}{(1+r)^n - 1}$",
+                badge: "BÀI 5 • VẬN DỤNG CAO • BÀI TOÁN MUA TRẢ GÓP",
+                statement: "Anh Nam mua một chiếc xe máy trị giá $30$ triệu đồng theo hình thức trả góp: trả trước $0$ đồng, phần nợ $A = 30$ triệu đồng chịu lãi suất $r = 1\\%$/tháng. Cuối mỗi tháng kể từ tháng thứ nhất, anh Nam trả một số tiền cố định là $m$ (triệu đồng) sao cho sau đúng $12$ tháng thì hết sạch nợ. Giá trị của $m$ (làm tròn đến hàng phần trăm) là:",
+                options: [
+                    "$m \\approx 2{,}67$ triệu đồng",
+                    "$m \\approx 2{,}50$ triệu đồng",
+                    "$m \\approx 2{,}80$ triệu đồng",
+                    "$m \\approx 2{,}95$ triệu đồng"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Đặt $A = 30$ (triệu đồng), lãi suất $r = 0{,}01$/tháng, số tháng $n = 12$.</p>
+                    <p>• Cuối tháng $1$, dư nợ còn: $D_1 = A(1 + r) - m$.</p>
+                    <p>• Cuối tháng $2$, dư nợ còn: $D_2 = D_1(1 + r) - m = A(1 + r)^2 - m[1 + (1 + r)]$.</p>
+                    <p>• Bằng quy nạp, cuối tháng thứ $n$, tổng các số hạng trừ đi lập thành cấp số nhân công bội $(1+r)$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$D_n = A(1 + r)^n - m \\cdot \\frac{(1 + r)^n - 1}{r}$.</p>
+                    <p>• Để hết nợ sau $12$ tháng ($D_{12} = 0$):</p>
+                    <p class="pl-2 font-mono text-emerald-300">$m = \\frac{A \\cdot r(1 + r)^{12}}{(1 + r)^{12} - 1} = \\frac{30 \\cdot 0{,}01 \\cdot (1{,}01)^{12}}{(1{,}01)^{12} - 1} \\approx 2{,}6655 \\approx 2{,}67$ (triệu đồng).</p>
+                    <p>• <b>Đáp án đúng: A ($2{,}67$ triệu/tháng).</b> (Xem biểu đồ cột tách phần <b>Tiền gốc</b> và <b>Tiền lãi</b> giảm dần qua từng tháng bên phải!)</p>
+                `,
+                reset: () => {
+                    sim.p5Loan = 30;
+                    sim.p5Rate = 0.01;
+                    sim.p5Months = 12;
+                }
+            }
+        ];
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            const w = Math.max(300, rect.width);
+            const h = Math.max(300, rect.height);
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawSubtleGrid(w, h) {
+            const step = 40;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = ((w / 2 + view.offsetX) % step + step) % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = ((h / 2 + view.offsetY) % step + step) % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 11px Inter, sans-serif';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 14;
+            const boxH = 21;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+            } else {
+                ctx.rect(x - boxW / 2, y - boxH / 2, boxW, boxH);
+            }
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        // Visual 1 & 3: Exponential Growth Bar Chart + Multiplier Callouts
+        function drawGeometricBars(w, h, showSumBanner = false) {
+            const cx = w / 2 + view.offsetX;
+            const baseY = h / 2 + view.offsetY + 135;
+            const n = sim.n;
+            const terms = [];
+            for (let i = 1; i <= n; i++) {
+                terms.push(sim.u1 * Math.pow(sim.q, i - 1));
+            }
+            const maxVal = Math.max(...terms, 10);
+            const chartW = Math.min(w * 0.80, 680);
+            const chartH = Math.min(h * 0.54, 270);
+            const startX = cx - chartW / 2;
+            const spacing = chartW / n;
+            const barW = Math.min(42, spacing * 0.62);
+
+            ctx.save();
+            // Axis
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(startX - 15, baseY);
+            ctx.lineTo(startX + chartW + 20, baseY);
+            ctx.stroke();
+
+            const centers = [];
+            terms.forEach((val, idx) => {
+                const bx = startX + idx * spacing + (spacing - barW) / 2;
+                const bh = Math.max(4, (val / maxVal) * chartH);
+                const by = baseY - bh;
+                const isLast = idx === n - 1;
+                const isFirst = idx === 0;
+
+                const grad = ctx.createLinearGradient(bx, by, bx, baseY);
+                if (isLast) {
+                    grad.addColorStop(0, '#f59e0b');
+                    grad.addColorStop(1, 'rgba(217, 119, 6, 0.28)');
+                } else if (isFirst) {
+                    grad.addColorStop(0, '#10b981');
+                    grad.addColorStop(1, 'rgba(16, 185, 129, 0.28)');
+                } else {
+                    grad.addColorStop(0, '#a855f7');
+                    grad.addColorStop(1, 'rgba(126, 34, 206, 0.24)');
+                }
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = isLast ? '#fbbf24' : (isFirst ? '#34d399' : '#c084fc');
+                ctx.lineWidth = (isLast || isFirst) ? 2.4 : 1.5;
+                ctx.fillRect(bx, by, barW, bh);
+                ctx.strokeRect(bx, by, barW, bh);
+
+                const midX = bx + barW / 2;
+                centers.push({ x: midX, y: by, val });
+
+                // Value label above bar
+                ctx.fillStyle = isLast ? '#fbbf24' : '#e2e8f0';
+                ctx.font = '700 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const valText = Number.isInteger(val) ? val.toString() : val.toFixed(1);
+                ctx.fillText(valText, midX, by - 8);
+
+                // Term label u_k below axis
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px Fira Code, monospace';
+                ctx.fillText(`u${idx + 1}`, midX, baseY + 16);
+            });
+
+            // Smooth Exponential Curve connecting tops
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            centers.forEach((pt, i) => {
+                if (i === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.stroke();
+
+            centers.forEach(pt => {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Multiplier Arch (× q) between last two bars
+            if (centers.length >= 2) {
+                const pPrev = centers[centers.length - 2];
+                const pLast = centers[centers.length - 1];
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(pPrev.x, pPrev.y - 16);
+                ctx.quadraticCurveTo((pPrev.x + pLast.x) / 2, pLast.y - 34, pLast.x - 10, pLast.y - 16);
+                ctx.stroke();
+                drawPillLabel((pPrev.x + pLast.x) / 2 - 12, pLast.y - 36, `× q = ×${sim.q}`, 'rgba(15,23,42,0.95)', '#34d399', '#10b981');
+            }
+
+            const un = terms[n - 1];
+            const sn = sim.q === 1 ? sim.u1 * n : (sim.u1 * (Math.pow(sim.q, n) - 1)) / (sim.q - 1);
+
+            if (showSumBanner) {
+                drawPillLabel(cx, baseY - chartH - 36, `Tổng ${n} số hạng đầu: S${n} = ${terms.join(' + ')} = ${sn}`, 'rgba(15,23,42,0.95)', '#d8b4fe', '#c084fc');
+            }
+            ctx.restore();
+
+            renderMixedMath(`• Dãy cấp số nhân ($n=${n}$): $u_1 = ${sim.u1}$, công bội $q = ${sim.q}$, số hạng cuối $u_{${n}} = ${un}$`, 'live-verify-1');
+            renderMixedMath(`• Tổng $n$ số hạng đầu tiên: $S_{${n}} = \\frac{${sim.u1}(${sim.q}^{${n}} - 1)}{${sim.q} - 1} = ${sn}$`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Cấp số nhân (u₁ = ${sim.u1}, q = ${sim.q}): u${n} = ${un} • Tổng S${n} = ${sn}`;
+        }
+
+        // Visual 2: Geometric Mean Balance (Problem 2: x-1, x+1, 2x+2)
+        function drawGeometricMeanBalance(w, h) {
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY + 20;
+            const x = sim.p2x;
+            const a = x - 1;
+            const b = x + 1;
+            const c = 2 * x + 2;
+            const prodAC = a * c;
+            const sqB = b * b;
+            const isGP = Math.abs(prodAC - sqB) < 1e-6;
+
+            const boxW = Math.min(w * 0.25, 195);
+            const boxH = 84;
+            const gap = Math.min(w * 0.04, 30);
+
+            ctx.save();
+            // Three Cards: a, b, c
+            const items = [
+                { title: 'Số thứ nhất (a = x − 1)', val: a.toFixed(1), x: cx - boxW - gap, color: '#06b6d4' },
+                { title: 'Số ở giữa (b = x + 1)', val: b.toFixed(1), x: cx, color: isGP ? '#10b981' : '#f43f5e' },
+                { title: 'Số thứ ba (c = 2x + 2)', val: c.toFixed(1), x: cx + boxW + gap, color: '#f59e0b' }
+            ];
+
+            items.forEach(it => {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.strokeStyle = it.color;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.roundRect(it.x - boxW / 2, cy - 110, boxW, boxH, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(it.title, it.x, cy - 86);
+
+                ctx.fillStyle = it.color;
+                ctx.font = '800 22px Fira Code, monospace';
+                ctx.fillText(it.val, it.x, cy - 52);
+            });
+
+            // Ratio Arrows b/a and c/b
+            const r1 = (b / a).toFixed(2);
+            const r2 = (c / b).toFixed(2);
+            drawPillLabel(cx - (boxW + gap) / 2, cy - 128, `Tỉ số b/a = ${r1}`, 'rgba(15,23,42,0.95)', '#67e8f9', '#06b6d4');
+            drawPillLabel(cx + (boxW + gap) / 2, cy - 128, `Tỉ số c/b = ${r2}`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+
+            // Comparison Bar below: a * c vs b^2
+            const barMaxW = Math.min(w * 0.56, 440);
+            const maxMetric = Math.max(prodAC, sqB, 25);
+            const wAC = (prodAC / maxMetric) * barMaxW;
+            const wB2 = (sqB / maxMetric) * barMaxW;
+            const leftBarX = cx - barMaxW / 2;
+
+            // Bar 1: a * c
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.32)';
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 2;
+            ctx.fillRect(leftBarX, cy + 12, wAC, 26);
+            ctx.strokeRect(leftBarX, cy + 12, wAC, 26);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Tích hai biên: a · c = ${prodAC.toFixed(2)}`, leftBarX + 8, cy + 29);
+
+            // Bar 2: b^2
+            ctx.fillStyle = isGP ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)';
+            ctx.strokeStyle = isGP ? '#10b981' : '#f43f5e';
+            ctx.fillRect(leftBarX, cy + 50, wB2, 26);
+            ctx.strokeRect(leftBarX, cy + 50, wB2, 26);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText(`Bình phương số giữa: b² = ${sqB.toFixed(2)}`, leftBarX + 8, cy + 67);
+
+            drawPillLabel(cx, cy + 104, isGP
+                ? `CÂN BẰNG TUYỆT ĐỐI: a · c = b² = ${sqB.toFixed(0)} (Công bội q = ${r1})`
+                : `Chênh lệch: a · c = ${prodAC.toFixed(2)} ≠ b² = ${sqB.toFixed(2)}`,
+                'rgba(15,23,42,0.95)', isGP ? '#34d399' : '#fb7185', isGP ? '#10b981' : '#f43f5e');
+            ctx.restore();
+
+            renderMixedMath(`• Với $x = ${x}$: Ba số là $a = ${a}$, $b = ${b}$, $c = ${c}$`, 'live-verify-1');
+            renderMixedMath(isGP
+                ? `• <b>Lập thành cấp số nhân!</b> $a \\cdot c = ${prodAC} = b^2 = ${sqB}$ (công bội $q = ${r1}$)`
+                : `• Chưa lập thành cấp số nhân vì $a \\cdot c = ${prodAC.toFixed(2)} \\ne b^2 = ${sqB.toFixed(2)}$`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = isGP
+                ? `Tại x = ${x}: Ba số (${a}; ${b}; ${c}) lập thành cấp số nhân công bội q = ${r1}!`
+                : `Tại x = ${x}: Tích a·c = ${prodAC.toFixed(1)} chưa bằng b² = ${sqB.toFixed(1)}`;
+        }
+
+        // Visual 4: Real-world Cell Mitosis Binary Tree (Problem 4)
+        function drawCellDivisionTree(w, h) {
+            const cx = w / 2 + view.offsetX;
+            const topY = h / 2 + view.offsetY - 155;
+            const gens = sim.p4Gen;
+            const levelH = Math.min(64, (h - 140) / gens);
+            const spanW = Math.min(w * 0.84, 720);
+
+            ctx.save();
+            let prevNodes = [{ x: cx, y: topY }];
+            // Root cell (0 divisions)
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(cx, topY, 9, 0, Math.PI * 2);
+            ctx.fill();
+            drawPillLabel(cx + 85, topY, 'Ban đầu: 1 tế bào', 'rgba(15,23,42,0.92)', '#34d399', '#10b981');
+
+            for (let g = 1; g <= gens; g++) {
+                const count = Math.pow(2, g);
+                const gy = topY + g * levelH;
+                const nextNodes = [];
+                const stepX = spanW / count;
+                const startX = cx - spanW / 2 + stepX / 2;
+
+                for (let i = 0; i < count; i++) {
+                    const nx = startX + i * stepX;
+                    const parent = prevNodes[Math.floor(i / 2)];
+                    nextNodes.push({ x: nx, y: gy });
+
+                    // Branch line
+                    ctx.strokeStyle = g === gens ? 'rgba(245, 158, 11, 0.7)' : 'rgba(168, 85, 247, 0.55)';
+                    ctx.lineWidth = g <= 3 ? 1.8 : 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(parent.x, parent.y);
+                    ctx.lineTo(nx, gy);
+                    ctx.stroke();
+
+                    // Cell node
+                    const rNode = g <= 3 ? 6.5 : (g === 4 ? 5 : 3.6);
+                    ctx.fillStyle = g === gens ? '#fbbf24' : '#c084fc';
+                    ctx.beginPath();
+                    ctx.arc(nx, gy, rNode, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Generation pill on left
+                drawPillLabel(cx - spanW / 2 - 42, gy, `Lần ${g}: ${count}`, 'rgba(15,23,42,0.9)', g === gens ? '#fbbf24' : '#cbd5e1', g === gens ? '#f59e0b' : '#475569');
+                prevNodes = nextNodes;
+            }
+            ctx.restore();
+
+            const cells = Math.pow(2, gens);
+            renderMixedMath(`• Sau $n = ${gens}$ lần phân chia (mỗi lần nhân đôi $q = 2$): $u_{${gens}} = 2^{${gens}} = ${cells}$ tế bào`, 'live-verify-1');
+            renderMixedMath(`• Với đề bài $8$ lần phân chia ($160$ phút): $u_8 = 2^8 = 256$ tế bào`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Sơ đồ phân chia tế bào: Sau ${gens} lần nguyên phân tạo thành 2^${gens} = ${cells} tế bào`;
+        }
+
+        // Visual 5: Real-world Installment Loan Principal + Interest Breakdown (Problem 5)
+        function drawInstallmentChart(w, h) {
+            const cx = w / 2 + view.offsetX;
+            const baseY = h / 2 + view.offsetY + 135;
+            const A = sim.p5Loan;
+            const r = sim.p5Rate;
+            const n = sim.p5Months;
+
+            const factor = Math.pow(1 + r, n);
+            const m = (A * r * factor) / (factor - 1); // Fixed monthly installment
+
+            // Build month-by-month schedule
+            let balance = A;
+            const schedule = [];
+            for (let k = 1; k <= n; k++) {
+                const interest = balance * r;
+                const principal = m - interest;
+                balance = Math.max(0, balance - principal);
+                schedule.push({ month: k, interest, principal, balance });
+            }
+
+            const chartW = Math.min(w * 0.80, 680);
+            const chartH = Math.min(h * 0.50, 250);
+            const startX = cx - chartW / 2;
+            const spacing = chartW / n;
+            const barW = Math.min(34, spacing * 0.65);
+
+            ctx.save();
+            // Horizontal Axis
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(startX - 15, baseY);
+            ctx.lineTo(startX + chartW + 20, baseY);
+            ctx.stroke();
+
+            // Constant Monthly Payment Line m
+            const totalBarH = chartH * 0.78;
+            const topPaymentY = baseY - totalBarH;
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(startX - 10, topPaymentY);
+            ctx.lineTo(startX + chartW + 15, topPaymentY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            drawPillLabel(cx, topPaymentY - 16, `Tiền trả góp cố định mỗi tháng: m = ${m.toFixed(2)} triệu (Gốc + Lãi)`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+
+            // Stacked Bars: Principal (Cyan/Emerald) at bottom + Interest (Rose) on top
+            schedule.forEach((row, idx) => {
+                const bx = startX + idx * spacing + (spacing - barW) / 2;
+                const hPrincipal = (row.principal / m) * totalBarH;
+                const hInterest = (row.interest / m) * totalBarH;
+
+                // Principal portion (grows geometrically by (1+r)!)
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.42)';
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(bx, baseY - hPrincipal, barW, hPrincipal);
+                ctx.strokeRect(bx, baseY - hPrincipal, barW, hPrincipal);
+
+                // Interest portion (shrinks as debt decreases)
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.48)';
+                ctx.strokeStyle = '#f43f5e';
+                ctx.fillRect(bx, baseY - hPrincipal - hInterest, barW, hInterest);
+                ctx.strokeRect(bx, baseY - hPrincipal - hInterest, barW, hInterest);
+
+                // Month index T1..Tn
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 9.5px Fira Code, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`T${row.month}`, bx + barW / 2, baseY + 15);
+            });
+
+            // Legend Pills
+            drawPillLabel(startX + 95, baseY - chartH - 18, '■ Phần trả nợ gốc (tăng dần)', 'rgba(15,23,42,0.9)', '#34d399', '#10b981');
+            drawPillLabel(startX + chartW - 95, baseY - chartH - 18, '■ Phần tiền lãi (giảm dần)', 'rgba(15,23,42,0.9)', '#fb7185', '#f43f5e');
+            ctx.restore();
+
+            const totalPaid = m * n;
+            const totalInterest = totalPaid - A;
+            renderMixedMath(`• Vay mua xe $A = ${A}$ triệu, lãi suất $1\\%$/tháng, kỳ hạn $n = ${n}$ tháng $\\Rightarrow$ Trả đều $m \\approx ${m.toFixed(2)}$ triệu/tháng`, 'live-verify-1');
+            renderMixedMath(`• Tổng tiền trả sau ${n} tháng: $${totalPaid.toFixed(2)}$ triệu (trong đó tổng tiền lãi là $${totalInterest.toFixed(2)}$ triệu)`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Trả góp ${A} triệu trong ${n} tháng: Mỗi tháng trả đều ${m.toFixed(2)} triệu (Gốc + Lãi)`;
+        }
+
+        function draw() {
+            const w = canvas.clientWidth || viewportPanel.clientWidth || 700;
+            const h = canvas.clientHeight || viewportPanel.clientHeight || 550;
+            ctx.clearRect(0, 0, w, h);
+            drawSubtleGrid(w, h);
+
+            if (sim.probIdx === 0) {
+                drawGeometricBars(w, h, false);
+            } else if (sim.probIdx === 1) {
+                drawGeometricMeanBalance(w, h);
+            } else if (sim.probIdx === 2) {
+                drawGeometricBars(w, h, true);
+            } else if (sim.probIdx === 3) {
+                drawCellDivisionTree(w, h);
+            } else {
+                drawInstallmentChart(w, h);
+            }
+        }
+
+        function renderDynamicControls() {
+            const box = document.getElementById('dynamic-controls');
+            const tag = document.getElementById('csn-badge-tag');
+            box.innerHTML = '';
+
+            if (sim.probIdx === 0 || sim.probIdx === 2) {
+                tag.innerText = `u₁ = ${sim.u1}, q = ${sim.q}, n = ${sim.n}`;
+                box.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[10px] text-emerald-300 mb-0.5">
+                                <span>Số hạng đầu $u_1$:</span>
+                                <span id="lbl-u1" class="font-mono font-bold">${sim.u1}</span>
+                            </div>
+                            <input type="range" id="in-u1" min="1" max="6" step="1" value="${sim.u1}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-emerald-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] text-amber-300 mb-0.5">
+                                <span>Công bội $q$:</span>
+                                <span id="lbl-q" class="font-mono font-bold">${sim.q}</span>
+                            </div>
+                            <input type="range" id="in-q" min="1.5" max="3" step="0.5" value="${sim.q}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-amber-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] text-purple-300 mb-0.5">
+                                <span>Số hạng $n$:</span>
+                                <span id="lbl-n" class="font-mono font-bold">${sim.n}</span>
+                            </div>
+                            <input type="range" id="in-n" min="4" max="8" step="1" value="${sim.n}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-purple-400 cursor-pointer">
+                        </div>
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                const sync13 = () => {
+                    sim.u1 = +document.getElementById('in-u1').value;
+                    sim.q = +document.getElementById('in-q').value;
+                    sim.n = +document.getElementById('in-n').value;
+                    document.getElementById('lbl-u1').innerText = sim.u1;
+                    document.getElementById('lbl-q').innerText = sim.q;
+                    document.getElementById('lbl-n').innerText = sim.n;
+                    tag.innerText = `u₁ = ${sim.u1}, q = ${sim.q}, n = ${sim.n}`;
+                    draw();
+                };
+                document.getElementById('in-u1').oninput = sync13;
+                document.getElementById('in-q').oninput = sync13;
+                document.getElementById('in-n').oninput = sync13;
+            }
+            else if (sim.probIdx === 1) {
+                tag.innerText = `Tham số x = ${sim.p2x}`;
+                box.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-[11px] text-amber-300 mb-0.5">
+                            <span>Điều chỉnh giá trị $x$ ($1{,}5 \\le x \\le 5$):</span>
+                            <span id="lbl-p2x" class="font-mono font-bold">x = ${sim.p2x}</span>
+                        </div>
+                        <input type="range" id="in-p2x" min="1.5" max="5" step="0.5" value="${sim.p2x}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-amber-400 cursor-pointer">
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                document.getElementById('in-p2x').oninput = e => {
+                    sim.p2x = +e.target.value;
+                    document.getElementById('lbl-p2x').innerText = 'x = ' + sim.p2x;
+                    tag.innerText = `Tham số x = ${sim.p2x}`;
+                    draw();
+                };
+            }
+            else if (sim.probIdx === 3) {
+                tag.innerText = `${sim.p4Gen} lần phân chia`;
+                box.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-[11px] text-purple-300 mb-0.5">
+                            <span>Số lần phân chia tế bào $n$:</span>
+                            <span id="lbl-p4g" class="font-mono font-bold">${sim.p4Gen} lần ($2^{${sim.p4Gen}}$ tế bào)</span>
+                        </div>
+                        <input type="range" id="in-p4g" min="2" max="6" step="1" value="${sim.p4Gen}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-purple-400 cursor-pointer">
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                document.getElementById('in-p4g').oninput = e => {
+                    sim.p4Gen = +e.target.value;
+                    document.getElementById('lbl-p4g').innerText = `${sim.p4Gen} lần (2^${sim.p4Gen} tế bào)`;
+                    tag.innerText = `${sim.p4Gen} lần phân chia`;
+                    draw();
+                };
+            }
+            else if (sim.probIdx === 4) {
+                tag.innerText = `Kỳ hạn n = ${sim.p5Months} tháng`;
+                box.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-[11px] text-emerald-300 mb-0.5">
+                            <span>Kỳ hạn trả góp $n$ (tháng):</span>
+                            <span id="lbl-p5m" class="font-mono font-bold">${sim.p5Months} tháng</span>
+                        </div>
+                        <input type="range" id="in-p5m" min="6" max="24" step="3" value="${sim.p5Months}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-emerald-400 cursor-pointer">
+                    </div>
+                `;
+                renderMixedMath(box.innerHTML, 'dynamic-controls');
+                document.getElementById('in-p5m').oninput = e => {
+                    sim.p5Months = +e.target.value;
+                    document.getElementById('lbl-p5m').innerText = sim.p5Months + ' tháng';
+                    tag.innerText = `Kỳ hạn n = ${sim.p5Months} tháng`;
+                    draw();
+                };
+            }
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+            p.reset();
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            renderDynamicControls();
+            draw();
+        }
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                view.isPanning = true;
+                view.panStartX = pos.x - view.offsetX;
+                view.panStartY = pos.y - view.offsetY;
+            });
+
+            window.addEventListener('mousemove', e => {
+                if (view.isPanning) {
+                    const pos = getPointerPos(e);
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                }
+            });
+
+            window.addEventListener('mouseup', () => { view.isPanning = false; });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                view.isPanning = true;
+                view.panStartX = pos.x - view.offsetX;
+                view.panStartY = pos.y - view.offsetY;
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.isPanning = false; });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 0; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(() => resizeCanvas()).observe(viewportPanel);
+            }
+        }
+
+        function initApp() {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+            requestAnimationFrame(() => resizeCanvas());
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
