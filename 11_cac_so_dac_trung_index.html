@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Mẫu Số Liệu Ghép Nhóm (Toán 11)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', '"Fira Code"', 'Consolas', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts with Full Vietnamese Subset -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap&subset=vietnamese" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        html, body {
+            font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.85);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .katex {
+            font-size: 1.03em;
+        }
+        #grouped-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wide uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-chart-column mr-1"></i> Biểu đồ
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[475px] lg:w-[515px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-emerald-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-chart-area"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-snug text-white">
+                        MẪU SỐ LIỆU GHÉP NHÓM (TOÁN 11)
+                    </h1>
+                    <p class="text-[11px] text-emerald-300 font-medium mt-0.5">
+                        Số Trung Bình • Mốt • Trung Vị • Tứ Phân Vị • Ứng Dụng Trả Góp
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP TỪ DỄ ĐẾN KHÓ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wide flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập luyện tập (Cấp độ 1 → 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN BẢNG TẦN SỐ GHÉP NHÓM -->
+            <div id="interactive-controls-box" class="bg-slate-950/80 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Tương tác tần số các nhóm & Biểu đồ:</span>
+                    <span id="grp-badge-tag" class="font-mono text-[10.5px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300 font-bold">Cỡ mẫu n = 40</span>
+                </div>
+                <div id="dynamic-controls" class="space-y-2 text-xs">
+                    <!-- Dynamic Sliders rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-emerald-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 glow-emerald">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10.5px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition font-medium">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Số liệu chuẩn đề bài
+                    </button>
+                </div>
+
+                <!-- Problem Statement & Compact Frequency Table -->
+                <div class="bg-slate-900/95 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-2">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                    <div id="problem-table-wrap" class="overflow-x-auto pt-1"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/85 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wide border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10.5px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Thống kê tự động trên biểu đồ ghép nhóm:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE HISTOGRAM & OGIVE CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="grouped-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[76%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-emerald-300">
+                        Biểu đồ tần số ghép nhóm (Histogram) & Tần số tích lũy (Ogive)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg font-medium">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-sliders text-amber-400 mr-1"></i> Kéo thanh trượt bên trái để điều chỉnh tần số các nhóm</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển biểu đồ</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE GROUPED DATA PROBLEMS & HISTOGRAM / OGIVE ENGINE    -->
+    <!-- ================================================================= -->
+    <script>
+        const CANVAS_FONT = '"Be Vietnam Pro", Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+        const MONO_FONT = '"JetBrains Mono", Consolas, monospace';
+
+        const canvas = document.getElementById('grouped-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            offsetX: 0,
+            offsetY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0
+        };
+
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            intervals: [[2, 4], [4, 6], [6, 8], [8, 10]],
+            freqs: [4, 10, 18, 8],
+            unitLabel: 'điểm',
+            visualMode: 'MEAN'
+        };
+
+        function formatViNumber(num, decimals = 2) {
+            if (Number.isInteger(num)) return num.toString();
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function computeGroupedStats(intervals, freqs) {
+            const k = intervals.length;
+            const n = freqs.reduce((a, b) => a + b, 0);
+            const mids = intervals.map(([a, b]) => (a + b) / 2);
+            const sumMidFreq = mids.reduce((acc, c, i) => acc + c * freqs[i], 0);
+            const mean = sumMidFreq / n;
+
+            // Mode M_o
+            let mIdx = 0;
+            for (let i = 1; i < k; i++) {
+                if (freqs[i] > freqs[mIdx]) mIdx = i;
+            }
+            const um = intervals[mIdx][0];
+            const hMode = intervals[mIdx][1] - intervals[mIdx][0];
+            const nm = freqs[mIdx];
+            const nPrev = mIdx > 0 ? freqs[mIdx - 1] : 0;
+            const nNext = mIdx < k - 1 ? freqs[mIdx + 1] : 0;
+            const denomMode = (nm - nPrev) + (nm - nNext);
+            const mode = denomMode === 0 ? mids[mIdx] : um + ((nm - nPrev) / denomMode) * hMode;
+
+            // Cumulative frequencies
+            const cumFreqs = [];
+            let running = 0;
+            for (let i = 0; i < k; i++) {
+                running += freqs[i];
+                cumFreqs.push(running);
+            }
+
+            const calcQuantile = (p) => {
+                const target = p * n;
+                let idx = 0;
+                while (idx < k - 1 && cumFreqs[idx] < target) idx++;
+                const uLow = intervals[idx][0];
+                const h = intervals[idx][1] - intervals[idx][0];
+                const cfPrev = idx > 0 ? cumFreqs[idx - 1] : 0;
+                const fCurr = Math.max(1, freqs[idx]);
+                return { val: uLow + ((target - cfPrev) / fCurr) * h, idx };
+            };
+
+            const q1Obj = calcQuantile(0.25);
+            const q2Obj = calcQuantile(0.50);
+            const q3Obj = calcQuantile(0.75);
+
+            return {
+                n, mids, mean, mode, mIdx,
+                cumFreqs,
+                q1: q1Obj.val,
+                q2: q2Obj.val,
+                q3: q3Obj.val
+            };
+        }
+
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Số trung bình cộng của mẫu số liệu ghép nhóm)",
+                shortTitle: "Tính điểm trung bình cộng của 40 học sinh từ bảng phân bố ghép nhóm",
+                subDesc: "Giá trị đại diện $c_i = \\frac{a_i + a_{i+1}}{2}$ • Công thức $\\overline{x} = \\frac{n_1 c_1 + \\dots + n_k c_k}{n}$",
+                badge: "BÀI 1 • DỄ • SỐ TRUNG BÌNH GHÉP NHÓM",
+                statement: "Kết quả khảo sát điểm kiểm tra môn Toán của $40$ học sinh lớp 11A được cho trong bảng ghép nhóm dưới đây. Điểm trung bình cộng $\\overline{x}$ của mẫu số liệu ghép nhóm này bằng:",
+                row1Label: "Nhóm điểm",
+                row2Label: "Số học sinh",
+                options: [
+                    "$\\overline{x} = 6{,}5$",
+                    "$\\overline{x} = 6{,}0$",
+                    "$\\overline{x} = 6{,}8$",
+                    "$\\overline{x} = 7{,}0$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Tìm giá trị đại diện $c_i$ (trung điểm) của từng nhóm điểm:</p>
+                    <p class="pl-2 font-mono text-cyan-300">Nhóm $[2; 4) \\Rightarrow c_1 = 3$; $[4; 6) \\Rightarrow c_2 = 5$; $[6; 8) \\Rightarrow c_3 = 7$; $[8; 10] \\Rightarrow c_4 = 9$.</p>
+                    <p>• Áp dụng công thức tính số trung bình cộng của mẫu số liệu ghép nhóm ($n = 4 + 10 + 18 + 8 = 40$):</p>
+                    <p class="pl-2 font-mono text-emerald-300">$\\overline{x} = \\frac{4 \\cdot 3 + 10 \\cdot 5 + 18 \\cdot 7 + 8 \\cdot 9}{40} = \\frac{12 + 50 + 126 + 72}{40} = \\frac{260}{40} = 6{,}5$.</p>
+                    <p>• <b>Đáp án đúng: A ($6{,}5$).</b> (Quan sát tam giác màu vàng chỉ điểm tựa cân bằng $\\overline{x} = 6{,}5$ trên trục hoành!)</p>
+                `,
+                reset: () => {
+                    sim.intervals = [[2, 4], [4, 6], [6, 8], [8, 10]];
+                    sim.freqs = [4, 10, 18, 8];
+                    sim.unitLabel = 'điểm';
+                    sim.visualMode = 'MEAN';
+                }
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Tìm mốt của mẫu số liệu ghép nhóm)",
+                shortTitle: "Xác định mốt của chiều cao (cm) cây giống trong vườn ươm",
+                subDesc: "Nhóm chứa mốt $[u_m; u_{m+1})$ • Công thức nội suy hình học $M_o$",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • MỐT CỦA MẪU GHÉP NHÓM",
+                statement: "Đo chiều cao (đơn vị: cm) của $50$ cây giống trong vườn ươm ta thu được bảng ghép nhóm sau. Mốt $M_o$ của mẫu số liệu ghép nhóm trên bằng:",
+                row1Label: "Chiều cao (cm)",
+                row2Label: "Số cây giống",
+                options: [
+                    "$M_o = 22{,}5$",
+                    "$M_o = 22{,}0$",
+                    "$M_o = 21{,}5$",
+                    "$M_o = 23{,}0$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Nhóm có tần số lớn nhất là $[20; 25)$ với $n_3 = 20$ nên nhóm chứa mốt là $[20; 25)$, độ dài nhóm $h = 25 - 20 = 5$.</p>
+                    <p>• Áp dụng công thức tính mốt của mẫu số liệu ghép nhóm ($n_2 = 12$, $n_4 = 8$):</p>
+                    <p class="pl-2 font-mono text-amber-300">$M_o = 20 + \\frac{20 - 12}{(20 - 12) + (20 - 8)} \\cdot 5 = 20 + \\frac{8}{8 + 12} \\cdot 5 = 20 + \\frac{40}{20} = 22{,}0$.</p>
+                    <p>• Quan sát giao điểm hai đường chéo màu đỏ trên biểu đồ cột cao nhất chiếu thẳng xuống $M_o = 22{,}0$. <b>Chọn đáp án B.</b></p>
+                `,
+                reset: () => {
+                    sim.intervals = [[10, 15], [15, 20], [20, 25], [25, 30], [30, 35]];
+                    sim.freqs = [7, 12, 20, 8, 3];
+                    sim.unitLabel = 'cm';
+                    sim.visualMode = 'MODE';
+                }
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Tìm trung vị của mẫu số liệu ghép nhóm)",
+                shortTitle: "Xác định trung vị của thời gian tự học mỗi ngày (phút)",
+                subDesc: "Đường tần số tích lũy (Ogive) • Chiếu ngang từ mức $\\frac{n}{2}$ ($50\\%$)",
+                badge: "BÀI 3 • TRUNG BÌNH • TRUNG VỊ GHÉP NHÓM",
+                statement: "Thời gian tự học ở nhà mỗi ngày (đơn vị: phút) của $60$ học sinh được thống kê trong bảng ghép nhóm dưới đây. Trung vị $M_e$ của mẫu số liệu ghép nhóm trên bằng:",
+                row1Label: "Thời gian (phút)",
+                row2Label: "Số học sinh",
+                options: [
+                    "$M_e = 63{,}75$",
+                    "$M_e = 62{,}50$",
+                    "$M_e = 65{,}00$",
+                    "$M_e = 61{,}25$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Cỡ mẫu $n = 60 \\Rightarrow \\frac{n}{2} = 30$. Tần số tích lũy từng nhóm: $cf_1 = 8$, $cf_2 = 8 + 16 = 24$, $cf_3 = 24 + 24 = 48$.</p>
+                    <p>• Vì $cf_2 = 24 < 30 \\le cf_3 = 48$ nên nhóm chứa trung vị là $[60; 75)$ với $u_3 = 60$, $n_3 = 24$, độ dài $h = 15$.</p>
+                    <p>• Áp dụng công thức tính trung vị ghép nhóm:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$M_e = 60 + \\frac{30 - 24}{24} \\cdot 15 = 60 + \\frac{6}{24} \\cdot 15 = 60 + 3{,}75 = 63{,}75$.</p>
+                    <p>• <b>Đáp án đúng: A ($63{,}75$).</b> (Quan sát đường gấp khúc tần số tích lũy màu tím cắt đường ngang $n/2 = 30$ tại $M_e = 63{,}75$!)</p>
+                `,
+                reset: () => {
+                    sim.intervals = [[30, 45], [45, 60], [60, 75], [75, 90]];
+                    sim.freqs = [8, 16, 24, 12];
+                    sim.unitLabel = 'phút';
+                    sim.visualMode = 'MEDIAN';
+                }
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá (Tứ phân vị & Biểu đồ hộp ghép nhóm)",
+                shortTitle: "Tìm bộ tứ phân vị của cân nặng (kg) học sinh khối 11",
+                subDesc: "Chia mẫu số liệu thành 4 phần $25\\%$ ($\\frac{n}{4}$, $\\frac{n}{2}$, $\\frac{3n}{4}$) • Biểu đồ hộp Box Plot",
+                badge: "BÀI 4 • KHÁ • TỨ PHÂN VỊ GHÉP NHÓM",
+                statement: "Cân nặng (đơn vị: kg) của $80$ học sinh nam khối 11 được cho trong bảng ghép nhóm sau. Tứ phân vị thứ nhất $Q_1$ và tứ phân vị thứ ba $Q_3$ lần lượt bằng:",
+                row1Label: "Cân nặng (kg)",
+                row2Label: "Số học sinh",
+                options: [
+                    "$Q_1 \\approx 51{,}67$ và $Q_3 \\approx 59{,}29$",
+                    "$Q_1 = 51{,}25$ và $Q_3 = 59{,}00$",
+                    "$Q_1 = 52{,}00$ và $Q_3 = 58{,}50$",
+                    "$Q_1 \\approx 51{,}67$ và $Q_3 = 58{,}75$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Cỡ mẫu $n = 80$. Tần số tích lũy: $cf_1 = 12$, $cf_2 = 36$, $cf_3 = 64$, $cf_4 = 80$.</p>
+                    <p>• <b>Tìm $Q_1$ ($\\frac{n}{4} = 20$):</b> Do $12 < 20 \\le 36$, nhóm chứa $Q_1$ là $[50; 55)$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$Q_1 = 50 + \\frac{20 - 12}{24} \\cdot 5 = 50 + \\frac{8}{24} \\cdot 5 = 50 + \\frac{5}{3} \\approx 51{,}67$.</p>
+                    <p>• <b>Tìm $Q_3$ ($\\frac{3n}{4} = 60$):</b> Do $36 < 60 \\le 64$, nhóm chứa $Q_3$ là $[55; 60)$:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$Q_3 = 55 + \\frac{60 - 36}{28} \\cdot 5 = 55 + \\frac{24}{28} \\cdot 5 = 55 + \\frac{30}{7} \\approx 59{,}29$.</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Quan sát Biểu đồ hộp Box Plot phía trên biểu đồ tần số tích lũy!)</p>
+                `,
+                reset: () => {
+                    sim.intervals = [[45, 50], [50, 55], [55, 60], [60, 65]];
+                    sim.freqs = [12, 24, 28, 16];
+                    sim.unitLabel = 'kg';
+                    sim.visualMode = 'QUARTILES';
+                }
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao — Ứng dụng thực tế (Thống kê khoản tiền trả góp)",
+                shortTitle: "Phân tích mức trả góp hàng tháng (triệu đồng) của 100 khách hàng mua xe",
+                subDesc: "Ứng dụng tài chính: Tính mức trả góp trung bình $\\overline{x}$ và ngưỡng $25\\%$ cao nhất ($Q_3$)",
+                badge: "BÀI 5 • VẬN DỤNG CAO • ỨNG DỤNG THỐNG KÊ TRẢ GÓP",
+                statement: "Một đại lý xe máy thống kê số tiền trả góp hàng tháng (đơn vị: triệu đồng) của $100$ khách hàng trong năm 2026 như bảng dưới đây. Đại lý muốn tặng gói bảo dưỡng VIP cho nhóm $25\\%$ khách hàng có mức trả góp hàng tháng cao nhất. Mức trả góp tối thiểu (tức tứ phân vị thứ ba $Q_3$) để nhận ưu đãi VIP là:",
+                row1Label: "Trả góp (triệu)",
+                row2Label: "Số khách hàng",
+                options: [
+                    "$2{,}88$ triệu đồng/tháng",
+                    "$2{,}92$ triệu đồng/tháng",
+                    "$2{,}75$ triệu đồng/tháng",
+                    "$3{,}00$ triệu đồng/tháng"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Cỡ mẫu $n = 100$ khách hàng. Để chọn ra $25\\%$ khách hàng có mức trả góp cao nhất, ngưỡng tối thiểu chính là <b>tứ phân vị thứ ba $Q_3$</b> (ứng với vị trí $\\frac{3n}{4} = 75$).</p>
+                    <p>• Tần số tích lũy từng nhóm: $cf_1 = 15$, $cf_2 = 15 + 35 = 50$, $cf_3 = 50 + 30 = 80$, $cf_4 = 100$.</p>
+                    <p>• Vì $cf_2 = 50 < 75 \\le cf_3 = 80$ nên $Q_3$ thuộc nhóm $[2{,}5; 3{,}0)$ với $u_3 = 2{,}5$, $n_3 = 30$, độ dài $h = 0{,}5$:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$Q_3 = 2{,}5 + \\frac{75 - 50}{30} \\cdot 0{,}5 = 2{,}5 + \\frac{25}{30} \\cdot 0{,}5 = 2{,}5 + \\frac{5}{12} \\approx 2{,}92$ (triệu đồng/tháng).</p>
+                    <p>• Ngoài ra mức trả góp trung bình của cả $100$ khách hàng là $\\overline{x} = 2{,}525$ triệu/tháng. <b>Chọn đáp án B.</b></p>
+                `,
+                reset: () => {
+                    sim.intervals = [[1.5, 2.0], [2.0, 2.5], [2.5, 3.0], [3.0, 3.5]];
+                    sim.freqs = [15, 35, 30, 20];
+                    sim.unitLabel = 'triệu';
+                    sim.visualMode = 'INSTALLMENT';
+                }
+            }
+        ];
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function renderFrequencyTable(p) {
+            const wrap = document.getElementById('problem-table-wrap');
+            if (!wrap) return;
+            const k = sim.intervals.length;
+            let headerCells = `<th class="px-2 py-1 text-left bg-slate-800/90 text-amber-300 border border-slate-700 font-semibold whitespace-nowrap">${p.row1Label}</th>`;
+            let bodyCells = `<td class="px-2 py-1 text-left bg-slate-900 text-emerald-300 border border-slate-700 font-semibold whitespace-nowrap">${p.row2Label}</td>`;
+
+            sim.intervals.forEach(([a, b], idx) => {
+                const rightBracket = (idx === k - 1 && (sim.probIdx === 0 || sim.probIdx === 4)) ? ']' : ')';
+                headerCells += `<td class="px-2 py-1 text-center bg-slate-800/60 text-slate-200 border border-slate-700 font-mono text-[11px] whitespace-nowrap">[${formatViNumber(a, 1)}; ${formatViNumber(b, 1)}${rightBracket}</td>`;
+                bodyCells += `<td class="px-2 py-1 text-center bg-slate-950/70 text-white border border-slate-700 font-mono font-bold text-[11px]" id="tbl-freq-${idx}">${sim.freqs[idx]}</td>`;
+            });
+
+            wrap.innerHTML = `
+                <table class="w-full border-collapse text-[11px] rounded overflow-hidden">
+                    <thead><tr>${headerCells}</tr></thead>
+                    <tbody><tr>${bodyCells}</tr></tbody>
+                </table>
+            `;
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            const w = Math.max(300, rect.width);
+            const h = Math.max(300, rect.height);
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawSubtleGrid(w, h) {
+            const step = 40;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = ((w / 2 + view.offsetX) % step + step) % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = ((h / 2 + view.offsetY) % step + step) % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = `700 11.5px ${CANVAS_FONT}`;
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 16;
+            const boxH = 23;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 7);
+            } else {
+                ctx.rect(x - boxW / 2, y - boxH / 2, boxW, boxH);
+            }
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        function drawGroupedChart() {
+            const w = canvas.clientWidth || viewportPanel.clientWidth || 700;
+            const h = canvas.clientHeight || viewportPanel.clientHeight || 550;
+            ctx.clearRect(0, 0, w, h);
+            drawSubtleGrid(w, h);
+
+            const { intervals, freqs, unitLabel, visualMode } = sim;
+            const stats = computeGroupedStats(intervals, freqs);
+            const k = intervals.length;
+            const minX = intervals[0][0];
+            const maxX = intervals[k - 1][1];
+            const spanX = maxX - minX;
+
+            const showOgive = (visualMode === 'MEDIAN' || visualMode === 'QUARTILES' || visualMode === 'INSTALLMENT');
+            const maxFreqY = showOgive ? stats.n : Math.max(...freqs, 10);
+
+            const cx = w / 2 + view.offsetX;
+            const baseY = h / 2 + view.offsetY + 135;
+            const chartW = Math.min(w * 0.76, 650);
+            const chartH = Math.min(h * 0.50, 255);
+            const startX = cx - chartW / 2;
+
+            const valToX = (v) => startX + ((v - minX) / spanX) * chartW;
+            const freqToY = (f) => baseY - (f / maxFreqY) * chartH;
+
+            ctx.save();
+            // Axes
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(startX - 15, baseY); ctx.lineTo(startX + chartW + 25, baseY);
+            ctx.moveTo(startX - 15, baseY); ctx.lineTo(startX - 15, baseY - chartH - 25);
+            ctx.stroke();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = `700 11.5px ${CANVAS_FONT}`;
+            ctx.textAlign = 'left';
+            ctx.fillText(showOgive ? 'Tần số / Tích lũy' : 'Tần số (nᵢ)', startX - 15, baseY - chartH - 34);
+            ctx.fillText(`Giá trị (${unitLabel})`, startX + chartW + 8, baseY + 24);
+
+            // Contiguous Histogram Bars
+            const barRects = [];
+            intervals.forEach(([a, b], idx) => {
+                const f = freqs[idx];
+                const x1 = valToX(a);
+                const x2 = valToX(b);
+                const bw = x2 - x1;
+                const by = freqToY(f);
+                const bh = baseY - by;
+                barRects.push({ x1, x2, bw, by, bh, f, a, b });
+
+                const isModalBar = (visualMode === 'MODE' && idx === stats.mIdx);
+                const grad = ctx.createLinearGradient(x1, by, x1, baseY);
+                if (isModalBar) {
+                    grad.addColorStop(0, 'rgba(245, 158, 11, 0.55)');
+                    grad.addColorStop(1, 'rgba(217, 119, 6, 0.22)');
+                } else {
+                    grad.addColorStop(0, 'rgba(16, 185, 129, 0.42)');
+                    grad.addColorStop(1, 'rgba(6, 182, 212, 0.18)');
+                }
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = isModalBar ? '#fbbf24' : '#34d399';
+                ctx.lineWidth = isModalBar ? 2.6 : 1.6;
+                ctx.fillRect(x1, by, bw, bh);
+                ctx.strokeRect(x1, by, bw, bh);
+
+                // Frequency label above bar
+                ctx.fillStyle = isModalBar ? '#fbbf24' : '#e2e8f0';
+                ctx.font = `700 11.5px ${CANVAS_FONT}`;
+                ctx.textAlign = 'center';
+                ctx.fillText(`n${idx + 1} = ${f}`, (x1 + x2) / 2, by - 8);
+
+                // Midpoint dot c_i in MEAN mode
+                if (visualMode === 'MEAN') {
+                    const xm = (x1 + x2) / 2;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(xm, baseY, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.font = `600 10.5px ${MONO_FONT}`;
+                    ctx.fillText(`c${idx + 1}=${formatViNumber(stats.mids[idx], 1)}`, xm, baseY + 34);
+                }
+            });
+
+            // Interval Boundary Ticks on X-axis
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = `700 11px ${MONO_FONT}`;
+            ctx.textAlign = 'center';
+            for (let i = 0; i < k; i++) {
+                const bx = valToX(intervals[i][0]);
+                ctx.fillText(formatViNumber(intervals[i][0], 1), bx, baseY + 17);
+            }
+            ctx.fillText(formatViNumber(intervals[k - 1][1], 1), valToX(intervals[k - 1][1]), baseY + 17);
+
+            // MODE 1: Mean Fulcrum Triangle x̄
+            if (visualMode === 'MEAN') {
+                const meanX = valToX(stats.mean);
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.moveTo(meanX, baseY + 3);
+                ctx.lineTo(meanX - 11, baseY + 23);
+                ctx.lineTo(meanX + 11, baseY + 23);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(meanX, baseY - chartH - 10);
+                ctx.lineTo(meanX, baseY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                drawPillLabel(meanX, baseY - chartH - 22, `Số trung bình x̄ = ${formatViNumber(stats.mean, 2)} ${unitLabel}`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            }
+
+            // MODE 2: Geometric Mode Interpolation Crosshairs
+            if (visualMode === 'MODE') {
+                const mBar = barRects[stats.mIdx];
+                const leftTopY = stats.mIdx > 0 ? barRects[stats.mIdx - 1].by : baseY;
+                const rightTopY = stats.mIdx < k - 1 ? barRects[stats.mIdx + 1].by : baseY;
+
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(mBar.x1, leftTopY);
+                ctx.lineTo(mBar.x2, mBar.by);
+                ctx.moveTo(mBar.x2, rightTopY);
+                ctx.lineTo(mBar.x1, mBar.by);
+                ctx.stroke();
+
+                const modeX = valToX(stats.mode);
+                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.moveTo(modeX, mBar.by);
+                ctx.lineTo(modeX, baseY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                drawPillLabel(modeX, baseY + 38, `Mốt Mₒ = ${formatViNumber(stats.mode, 2)} ${unitLabel}`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            }
+
+            // MODE 3, 4, 5: Cumulative Frequency Ogive Curve + Median / Quartiles / Box Plot
+            if (showOgive) {
+                const ogivePts = [{ x: valToX(minX), y: baseY }];
+                for (let i = 0; i < k; i++) {
+                    ogivePts.push({ x: valToX(intervals[i][1]), y: freqToY(stats.cumFreqs[i]) });
+                }
+
+                // Ogive Curve (Purple)
+                ctx.strokeStyle = '#c084fc';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ogivePts.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                });
+                ctx.stroke();
+
+                ogivePts.forEach((pt, idx) => {
+                    ctx.fillStyle = '#e879f9';
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (idx > 0) {
+                        ctx.fillStyle = '#e9d5ff';
+                        ctx.font = `700 10.5px ${CANVAS_FONT}`;
+                        ctx.textAlign = 'right';
+                        ctx.fillText(`cf = ${stats.cumFreqs[idx - 1]}`, pt.x - 7, pt.y - 7);
+                    }
+                });
+
+                const drawQuantileGuide = (qVal, targetFreq, labelStr, color, yOffset = 38) => {
+                    const qx = valToX(qVal);
+                    const qy = freqToY(targetFreq);
+                    ctx.setLineDash([5, 4]);
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(startX - 15, qy);
+                    ctx.lineTo(qx, qy);
+                    ctx.lineTo(qx, baseY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(qx, qy, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    drawPillLabel(qx, baseY + yOffset, labelStr, 'rgba(15,23,42,0.95)', color, color);
+                };
+
+                if (visualMode === 'MEDIAN') {
+                    drawQuantileGuide(stats.q2, stats.n * 0.5, `Trung vị Mₑ = ${formatViNumber(stats.q2, 2)}`, '#38bdf8');
+                } else if (visualMode === 'QUARTILES') {
+                    drawQuantileGuide(stats.q1, stats.n * 0.25, `Q₁ = ${formatViNumber(stats.q1, 2)}`, '#38bdf8', 38);
+                    drawQuantileGuide(stats.q2, stats.n * 0.50, `Q₂ = ${formatViNumber(stats.q2, 2)}`, '#fbbf24', 64);
+                    drawQuantileGuide(stats.q3, stats.n * 0.75, `Q₃ = ${formatViNumber(stats.q3, 2)}`, '#34d399', 38);
+
+                    // Mini Box Plot at top of chart
+                    const boxY = baseY - chartH - 36;
+                    const xMin = valToX(minX);
+                    const xQ1 = valToX(stats.q1);
+                    const xQ2 = valToX(stats.q2);
+                    const xQ3 = valToX(stats.q3);
+                    const xMax = valToX(maxX);
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(xMin, boxY); ctx.lineTo(xQ1, boxY);
+                    ctx.moveTo(xQ3, boxY); ctx.lineTo(xMax, boxY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.fillRect(xQ1, boxY - 12, xQ3 - xQ1, 24);
+                    ctx.strokeRect(xQ1, boxY - 12, xQ3 - xQ1, 24);
+
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(xQ2, boxY - 14); ctx.lineTo(xQ2, boxY + 14);
+                    ctx.stroke();
+                } else if (visualMode === 'INSTALLMENT') {
+                    const xQ3 = valToX(stats.q3);
+                    const xMax = valToX(maxX);
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+                    ctx.fillRect(xQ3, baseY - chartH, xMax - xQ3, chartH);
+                    drawQuantileGuide(stats.q3, stats.n * 0.75, `Ngưỡng VIP Q₃ = ${formatViNumber(stats.q3, 2)} triệu`, '#fbbf24', 38);
+                    drawPillLabel((xQ3 + xMax) / 2, baseY - chartH - 18, 'Nhóm 25% khách hàng VIP', 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+                }
+            }
+            ctx.restore();
+
+            renderMixedMath(`• Cỡ mẫu $n = ${stats.n}$ • Số trung bình $\\overline{x} \\approx ${formatViNumber(stats.mean, 3)}$ ${unitLabel} • Mốt $M_o \\approx ${formatViNumber(stats.mode, 2)}$`, 'live-verify-1');
+            renderMixedMath(`• Tứ phân vị: $Q_1 \\approx ${formatViNumber(stats.q1, 2)}$, Trung vị $M_e = Q_2 \\approx ${formatViNumber(stats.q2, 2)}$, $Q_3 \\approx ${formatViNumber(stats.q3, 2)}$`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Mẫu ghép nhóm (n = ${stats.n}): x̄ = ${formatViNumber(stats.mean, 2)} • Mốt = ${formatViNumber(stats.mode, 2)} • Trung vị = ${formatViNumber(stats.q2, 2)} • Q₃ = ${formatViNumber(stats.q3, 2)}`;
+        }
+
+        function draw() {
+            drawGroupedChart();
+        }
+
+        function renderDynamicControls() {
+            const box = document.getElementById('dynamic-controls');
+            const tag = document.getElementById('grp-badge-tag');
+            const totalN = sim.freqs.reduce((a, b) => a + b, 0);
+            tag.innerText = `Cỡ mẫu n = ${totalN}`;
+
+            let html = `<div class="grid grid-cols-2 gap-2">`;
+            sim.intervals.forEach(([a, b], idx) => {
+                html += `
+                    <div>
+                        <div class="flex justify-between text-[10.5px] text-emerald-300 mb-0.5">
+                            <span>Nhóm $[${formatViNumber(a, 1)}; ${formatViNumber(b, 1)})$:</span>
+                            <span id="lbl-f-${idx}" class="font-mono font-bold">${sim.freqs[idx]}</span>
+                        </div>
+                        <input type="range" id="in-f-${idx}" min="2" max="45" step="1" value="${sim.freqs[idx]}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-emerald-400 cursor-pointer">
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            box.innerHTML = html;
+            renderMixedMath(html, 'dynamic-controls');
+
+            sim.intervals.forEach((_, idx) => {
+                const inp = document.getElementById(`in-f-${idx}`);
+                if (inp) {
+                    inp.oninput = e => {
+                        sim.freqs[idx] = +e.target.value;
+                        document.getElementById(`lbl-f-${idx}`).innerText = sim.freqs[idx];
+                        const tblCell = document.getElementById(`tbl-freq-${idx}`);
+                        if (tblCell) tblCell.innerText = sim.freqs[idx];
+                        const newN = sim.freqs.reduce((a, b) => a + b, 0);
+                        tag.innerText = `Cỡ mẫu n = ${newN}`;
+                        draw();
+                    };
+                }
+            });
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+            p.reset();
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            renderFrequencyTable(p);
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            renderDynamicControls();
+            draw();
+        }
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                view.isPanning = true;
+                view.panStartX = pos.x - view.offsetX;
+                view.panStartY = pos.y - view.offsetY;
+            });
+
+            window.addEventListener('mousemove', e => {
+                if (view.isPanning) {
+                    const pos = getPointerPos(e);
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                }
+            });
+
+            window.addEventListener('mouseup', () => { view.isPanning = false; });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                view.isPanning = true;
+                view.panStartX = pos.x - view.offsetX;
+                view.panStartY = pos.y - view.offsetY;
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.isPanning = false; });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 0; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(() => resizeCanvas()).observe(viewportPanel);
+            }
+        }
+
+        function initApp() {
+            setupListeners();
+            loadProblem(0);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    resizeCanvas();
+                });
+            }
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+            requestAnimationFrame(() => resizeCanvas());
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
