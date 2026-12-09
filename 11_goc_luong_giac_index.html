@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Giá Trị Lượng Giác Góc Lượng Giác (Toán 11)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .glow-purple { box-shadow: 0 0 15px rgba(168, 85, 247, 0.35); }
+        .glow-rose { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); }
+        .katex { font-size: 1.02em; }
+        #trig11-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-circle-dot mr-1"></i> ĐT Lượng Giác
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[465px] lg:w-[505px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-cyan-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 via-indigo-600 to-cyan-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-circle-radiation"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        GIÁ TRỊ LƯỢNG GIÁC GÓC LƯỢNG GIÁC (TOÁN 11)
+                    </h1>
+                    <p class="text-[11px] text-purple-300 font-medium mt-0.5">
+                        Đường Tròn Lượng Giác • 4 Góc Phần Tư • Góc Đối, Bù, Phụ, Hơn Kém $\pi$
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP TỪ DỄ ĐẾN KHÓ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập luyện tập (Cấp độ 1 $\to$ 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN GÓC LƯỢNG GIÁC TRÊN ĐƯỜNG TRÒN -->
+            <div id="interactive-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Điều chỉnh góc lượng giác $\alpha$:</span>
+                    <span id="angle-badge-tag" class="font-mono text-[11px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300 font-bold">$\alpha = 240^\circ$</span>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10.5px] font-mono text-slate-400">$-360^\circ$</span>
+                        <input type="range" id="in-alpha" min="-360" max="540" step="1" value="240" class="flex-1 h-1.5 bg-slate-800 rounded-lg accent-amber-400 cursor-pointer">
+                        <span class="text-[10.5px] font-mono text-slate-400">$540^\circ$</span>
+                    </div>
+                    <!-- Quick Special Radian / Degree Angle Buttons -->
+                    <div class="grid grid-cols-6 gap-1 text-[10.5px] font-mono">
+                        <button data-deg="-30" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300 font-bold">$-\frac{\pi}{6}$</button>
+                        <button data-deg="30" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold">$\frac{\pi}{6}$</button>
+                        <button data-deg="120" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold">$\frac{2\pi}{3}$</button>
+                        <button data-deg="225" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold">$\frac{5\pi}{4}$</button>
+                        <button data-deg="330" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-purple-300 font-bold">$\frac{11\pi}{6}$</button>
+                        <button data-deg="420" class="preset-deg-btn py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-bold">$\frac{7\pi}{3}$</button>
+                    </div>
+                    <!-- Relation Overlay Toggle (Đối, Bù, Phụ, Hơn kém pi) -->
+                    <div class="grid grid-cols-5 gap-1 pt-0.5 text-[10px]">
+                        <button id="btn-rel-none" class="py-1 px-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-semibold">Chỉ $\alpha$</button>
+                        <button id="btn-rel-opp" class="py-1 px-1 rounded bg-slate-800 border border-rose-500/40 text-rose-300 font-semibold">Đối $-\alpha$</button>
+                        <button id="btn-rel-supp" class="py-1 px-1 rounded bg-slate-800 border border-purple-500/40 text-purple-300 font-semibold">Bù $\pi-\alpha$</button>
+                        <button id="btn-rel-comp" class="py-1 px-1 rounded bg-slate-800 border border-emerald-500/40 text-emerald-300 font-semibold">Phụ $\frac{\pi}{2}-\alpha$</button>
+                        <button id="btn-rel-pi" class="py-1 px-1 rounded bg-slate-800 border border-cyan-500/40 text-cyan-300 font-semibold">Hơn $\pi+\alpha$</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-purple-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40 glow-purple">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Góc chuẩn đề bài
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Giá trị lượng giác trực tiếp tại góc $\alpha$ đang chọn:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE FULL UNIT CIRCLE CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="trig11-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-purple-300">
+                        Kéo điểm ngọn M trên đường tròn lượng giác để khảo sát góc lượng giác α
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Chạm & Kéo điểm ngọn $M(\cos\alpha; \sin\alpha)$ quanh đường tròn</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển bảng</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE GRADE 11 TRIGONOMETRY PROBLEMS & FULL UNIT CIRCLE   -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('trig11-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            offsetX: 0,
+            offsetY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            draggingPoint: false
+        };
+
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            alphaDeg: 225,
+            relationMode: 'NONE' // 'NONE', 'OPPOSITE', 'SUPPLEMENTARY', 'COMPLEMENTARY', 'PLUS_PI'
+        };
+
+        // Exact symbolic values for angles modulo 360
+        const exactMod360 = {
+            0:   { sin: '0', cos: '1', tan: '0', cot: '\\text{Không XĐ}' },
+            30:  { sin: '\\frac{1}{2}', cos: '\\frac{\\sqrt{3}}{2}', tan: '\\frac{\\sqrt{3}}{3}', cot: '\\sqrt{3}' },
+            45:  { sin: '\\frac{\\sqrt{2}}{2}', cos: '\\frac{\\sqrt{2}}{2}', tan: '1', cot: '1' },
+            60:  { sin: '\\frac{\\sqrt{3}}{2}', cos: '\\frac{1}{2}', tan: '\\sqrt{3}', cot: '\\frac{\\sqrt{3}}{3}' },
+            90:  { sin: '1', cos: '0', tan: '\\text{Không XĐ}', cot: '0' },
+            120: { sin: '\\frac{\\sqrt{3}}{2}', cos: '-\\frac{1}{2}', tan: '-\\sqrt{3}', cot: '-\\frac{\\sqrt{3}}{3}' },
+            135: { sin: '\\frac{\\sqrt{2}}{2}', cos: '-\\frac{\\sqrt{2}}{2}', tan: '-1', cot: '-1' },
+            150: { sin: '\\frac{1}{2}', cos: '-\\frac{\\sqrt{3}}{2}', tan: '-\\frac{\\sqrt{3}}{3}', cot: '-\\sqrt{3}' },
+            180: { sin: '0', cos: '-1', tan: '0', cot: '\\text{Không XĐ}' },
+            210: { sin: '-\\frac{1}{2}', cos: '-\\frac{\\sqrt{3}}{2}', tan: '\\frac{\\sqrt{3}}{3}', cot: '\\sqrt{3}' },
+            225: { sin: '-\\frac{\\sqrt{2}}{2}', cos: '-\\frac{\\sqrt{2}}{2}', tan: '1', cot: '1' },
+            240: { sin: '-\\frac{\\sqrt{3}}{2}', cos: '-\\frac{1}{2}', tan: '\\sqrt{3}', cot: '\\frac{\\sqrt{3}}{3}' },
+            270: { sin: '-1', cos: '0', tan: '\\text{Không XĐ}', cot: '0' },
+            300: { sin: '-\\frac{\\sqrt{3}}{2}', cos: '\\frac{1}{2}', tan: '-\\sqrt{3}', cot: '-\\frac{\\sqrt{3}}{3}' },
+            315: { sin: '-\\frac{\\sqrt{2}}{2}', cos: '\\frac{\\sqrt{2}}{2}', tan: '-1', cot: '-1' },
+            330: { sin: '-\\frac{1}{2}', cos: '\\frac{\\sqrt{3}}{2}', tan: '-\\frac{\\sqrt{3}}{3}', cot: '-\\sqrt{3}' }
+        };
+
+        function degToRadStr(deg) {
+            if (deg === 0) return '0';
+            const sign = deg < 0 ? '-' : '';
+            const absDeg = Math.abs(deg);
+            const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+            const g = gcd(absDeg, 180);
+            const num = absDeg / g;
+            const den = 180 / g;
+            if (den === 1) return `${sign}${num === 1 ? '' : num}\\pi`;
+            return `${sign}\\frac{${num === 1 ? '' : num}\\pi}{${den}}`;
+        }
+
+        // 5 Progressive Grade 11 Trigonometry Problems
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Điểm biểu diễn & Giá trị lượng giác góc Radian)",
+                shortTitle: "Xác định sin(5π/4) và cos(5π/4) trên đường tròn lượng giác",
+                subDesc: "Góc phần tư thứ III ($\\pi < \\alpha < \\frac{3\\pi}{2}$) • Tọa độ điểm ngọn $M$",
+                badge: "BÀI 1 • DỄ • GÓC LƯỢNG GIÁC RADIAN",
+                defaultDeg: 225,
+                defaultRel: 'NONE',
+                statement: "Trên đường tròn lượng giác, cho góc lượng giác có số đo $\\alpha = \\frac{5\\pi}{4}$. Điểm biểu diễn $M$ của góc $\\alpha$ nằm ở góc phần tư nào và giá trị $\\sin\\frac{5\\pi}{4}$, $\\cos\\frac{5\\pi}{4}$ lần lượt là:",
+                options: [
+                    "Góc phần tư thứ III; $\\sin\\frac{5\\pi}{4} = -\\frac{\\sqrt{2}}{2}$ và $\\cos\\frac{5\\pi}{4} = -\\frac{\\sqrt{2}}{2}$",
+                    "Góc phần tư thứ II; $\\sin\\frac{5\\pi}{4} = \\frac{\\sqrt{2}}{2}$ và $\\cos\\frac{5\\pi}{4} = -\\frac{\\sqrt{2}}{2}$",
+                    "Góc phần tư thứ IV; $\\sin\\frac{5\\pi}{4} = -\\frac{\\sqrt{2}}{2}$ và $\\cos\\frac{5\\pi}{4} = \\frac{\\sqrt{2}}{2}$",
+                    "Góc phần tư thứ III; $\\sin\\frac{5\\pi}{4} = \\frac{\\sqrt{2}}{2}$ và $\\cos\\frac{5\\pi}{4} = \\frac{\\sqrt{2}}{2}$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Ta phân tích $\\alpha = \\frac{5\\pi}{4} = \\pi + \\frac{\\pi}{4}$ ($225^\\circ$). Do $\\pi < \\frac{5\\pi}{4} < \\frac{3\\pi}{2}$ nên điểm ngọn $M$ nằm ở <b>góc phần tư thứ III</b>.</p>
+                    <p>• Ở góc phần tư thứ III, cả hoành độ và tung độ của điểm $M$ đều âm:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$\\sin\\frac{5\\pi}{4} = \\sin\\left(\\pi + \\frac{\\pi}{4}\\right) = -\\sin\\frac{\\pi}{4} = -\\frac{\\sqrt{2}}{2}$</p>
+                    <p class="pl-2 font-mono text-emerald-300">$\\cos\\frac{5\\pi}{4} = \\cos\\left(\\pi + \\frac{\\pi}{4}\\right) = -\\cos\\frac{\\pi}{4} = -\\frac{\\sqrt{2}}{2}$</p>
+                    <p>• <b>Đáp án đúng: A.</b> (Thầy và trò hãy thử kéo điểm $M$ chạy đủ 4 góc phần tư I, II, III, IV để quan sát sự đổi dấu của $\\sin\\alpha$ và $\\cos\\alpha$!)</p>
+                `
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Góc đối nhau & Góc bù nhau)",
+                shortTitle: "Vận dụng công thức góc đối nhau (−α) và góc bù nhau (π − α)",
+                subDesc: "Quy tắc: <i>Cos đối</i> ($\\cos(-\\alpha) = \\cos\\alpha$) • <i>Sin bù</i> ($\\sin(\\pi - \\alpha) = \\sin\\alpha$)",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • GÓC ĐỐI & GÓC BÙ",
+                defaultDeg: 30,
+                defaultRel: 'OPPOSITE',
+                statement: "Tính giá trị của biểu thức $P = \\cos\\left(-\\frac{\\pi}{6}\\right) + \\sin\\frac{5\\pi}{6} - \\tan\\left(-\\frac{\\pi}{4}\\right)$.",
+                options: [
+                    "$P = \\frac{\\sqrt{3} - 1}{2}$",
+                    "$P = \\frac{\\sqrt{3} + 3}{2}$",
+                    "$P = \\frac{1 - \\sqrt{3}}{2}$",
+                    "$P = \\frac{\\sqrt{3} + 1}{2}$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Áp dụng công thức <b>hai góc đối nhau</b> ($-\\alpha$ và $\\alpha$, đối xứng qua trục hoành $Ox$):</p>
+                    <p class="pl-2 font-mono text-rose-300">$\\cos\\left(-\\frac{\\pi}{6}\\right) = \\cos\\frac{\\pi}{6} = \\frac{\\sqrt{3}}{2};\\qquad \\tan\\left(-\\frac{\\pi}{4}\\right) = -\\tan\\frac{\\pi}{4} = -1$</p>
+                    <p>• Áp dụng công thức <b>hai góc bù nhau</b> ($\\frac{5\\pi}{6} = \\pi - \\frac{\\pi}{6}$, đối xứng qua trục tung $Oy$):</p>
+                    <p class="pl-2 font-mono text-purple-300">$\\sin\\frac{5\\pi}{6} = \\sin\\left(\\pi - \\frac{\\pi}{6}\\right) = \\sin\\frac{\\pi}{6} = \\frac{1}{2}$</p>
+                    <p>• Cộng lại ta được: $P = \\frac{\\sqrt{3}}{2} + \\frac{1}{2} - (-1) = \\frac{\\sqrt{3} + 3}{2}$. <b>Chọn đáp án B.</b></p>
+                `
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Góc phụ nhau & Hơn kém π)",
+                shortTitle: "Rút gọn biểu thức chứa góc phụ nhau (π/2 − α) và góc hơn kém π",
+                subDesc: "Quy tắc: <i>Phụ chéo</i> $\\cos(\\frac{\\pi}{2} - \\alpha) = \\sin\\alpha$ • <i>Hơn kém $\\pi$</i> $\\tan(\\pi + \\alpha) = \\tan\\alpha$",
+                badge: "BÀI 3 • TRUNG BÌNH • GÓC PHỤ NHAU & HƠN KÉM π",
+                defaultDeg: 40,
+                defaultRel: 'COMPLEMENTARY',
+                statement: "Rút gọn biểu thức $A = \\cos\\left(\\frac{\\pi}{2} - \\alpha\\right) + \\sin(\\pi + \\alpha) + \\tan(\\pi - \\alpha) + \\cot\\left(\\frac{\\pi}{2} - \\alpha\\right)$ (với điều kiện biểu thức có nghĩa).",
+                options: [
+                    "$A = 2\\sin\\alpha$",
+                    "$A = 0$",
+                    "$A = 2\\tan\\alpha$",
+                    "$A = 2\\sin\\alpha + 2\\tan\\alpha$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Áp dụng các công thức góc có liên quan đặc biệt:</p>
+                    <p class="pl-2 font-mono text-emerald-300">• Góc phụ nhau: $\\cos\\left(\\frac{\\pi}{2} - \\alpha\\right) = \\sin\\alpha$ và $\\cot\\left(\\frac{\\pi}{2} - \\alpha\\right) = \\tan\\alpha$.</p>
+                    <p class="pl-2 font-mono text-cyan-300">• Góc hơn kém $\\pi$: $\\sin(\\pi + \\alpha) = -\\sin\\alpha$.</p>
+                    <p class="pl-2 font-mono text-purple-300">• Góc bù nhau: $\\tan(\\pi - \\alpha) = -\\tan\\alpha$.</p>
+                    <p>• Thay vào biểu thức $A$: $A = \\sin\\alpha - \\sin\\alpha - \\tan\\alpha + \\tan\\alpha = 0$. <b>Chọn đáp án B.</b></p>
+                `
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá (Góc hơn kém π/2 & Tính giá trị lượng giác)",
+                shortTitle: "Cho sin α với π < α < 3π/2, tính cos α, tan α và sin(α + π/2)",
+                subDesc: "Vận dụng $\\sin^2\\alpha + \\cos^2\\alpha = 1$ kết hợp dấu góc phần tư thứ III",
+                badge: "BÀI 4 • KHÁ • TÍNH GIÁ TRỊ LƯỢNG GIÁC",
+                defaultDeg: 217,
+                defaultRel: 'NONE',
+                statement: "Cho $\\sin\\alpha = -\\frac{3}{5}$ với $\\pi < \\alpha < \\frac{3\\pi}{2}$. Giá trị của $\\cos\\alpha$ và $\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right)$ lần lượt là:",
+                options: [
+                    "$\\cos\\alpha = \\frac{4}{5}$ và $\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) = \\frac{4}{5}$",
+                    "$\\cos\\alpha = -\\frac{4}{5}$ và $\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) = -\\frac{4}{5}$",
+                    "$\\cos\\alpha = -\\frac{4}{5}$ và $\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) = \\frac{4}{5}$",
+                    "$\\cos\\alpha = -\\frac{3}{4}$ và $\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) = -\\frac{3}{4}$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Ta có $\\cos^2\\alpha = 1 - \\sin^2\\alpha = 1 - \\left(-\\frac{3}{5}\\right)^2 = \\frac{16}{25} \\Rightarrow \\cos\\alpha = \\pm\\frac{4}{5}$.</p>
+                    <p>• Vì $\\pi < \\alpha < \\frac{3\\pi}{2}$ (điểm ngọn $M$ ở góc phần tư thứ III) nên $\\cos\\alpha < 0 \\Rightarrow \\cos\\alpha = -\\frac{4}{5}$.</p>
+                    <p>• Áp dụng công thức góc hơn kém $\\frac{\\pi}{2}$: $\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) = \\cos\\alpha = -\\frac{4}{5}$.</p>
+                    <p>• <b>Đáp án đúng: B.</b> (Quan sát điểm $M$ ở góc phần tư thứ III trên đường tròn lượng giác thấy cả hình chiếu $x_0, y_0$ đều nằm ở phần âm!)</p>
+                `
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao (Rút gọn biểu thức lượng giác nhiều chu kỳ k2π)",
+                shortTitle: "Rút gọn biểu thức chứa chu kỳ (2k+1)π, k2π và góc phụ chéo",
+                subDesc: "Khử bội số của $2\\pi$ và $\\pi$ kết hợp tính giá trị biểu thức khi biết $\\tan\\alpha = 2$",
+                badge: "BÀI 5 • VẬN DỤNG CAO • BIỂU THỨC LƯỢNG GIÁC",
+                defaultDeg: 243,
+                defaultRel: 'PLUS_PI',
+                statement: "Cho $\\tan\\alpha = 2$. Tính giá trị của biểu thức $M = \\frac{\\sin(\\alpha - 3\\pi) + 2\\cos\\left(\\frac{5\\pi}{2} - \\alpha\\right)}{\\cos(\\alpha + 4\\pi) - \\sin\\left(\\alpha - \\frac{3\\pi}{2}\\right)}$.",
+                options: [
+                    "$M = \\frac{1}{2}$",
+                    "$M = 1$",
+                    "$M = -1$",
+                    "$M = 2$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Bước 1: Rút gọn từng số hạng bằng cách bỏ bội của $2\\pi$ và dùng công thức liên quan đặc biệt:</p>
+                    <p class="pl-2 font-mono text-cyan-300">• $\\sin(\\alpha - 3\\pi) = \\sin(\\alpha - \\pi - 2\\pi) = \\sin(\\alpha - \\pi) = -\\sin(\\pi - \\alpha) = -\\sin\\alpha$.</p>
+                    <p class="pl-2 font-mono text-emerald-300">• $\\cos\\left(\\frac{5\\pi}{2} - \\alpha\\right) = \\cos\\left(2\\pi + \\frac{\\pi}{2} - \\alpha\\right) = \\cos\\left(\\frac{\\pi}{2} - \\alpha\\right) = \\sin\\alpha$.</p>
+                    <p class="pl-2 font-mono text-amber-300">• $\\cos(\\alpha + 4\\pi) = \\cos\\alpha$.</p>
+                    <p class="pl-2 font-mono text-purple-300">• $\\sin\\left(\\alpha - \\frac{3\\pi}{2}\\right) = \\sin\\left(\\alpha - 2\\pi + \\frac{\\pi}{2}\\right) = \\sin\\left(\\frac{\\pi}{2} + \\alpha\\right) = \\cos\\alpha$.</p>
+                    <p>• Bước 2: Thay vào $M$: $M = \\frac{-\\sin\\alpha + 2\\sin\\alpha}{\\cos\\alpha - \\cos\\alpha}$... Khoan! Kiểm tra dấu mẫu số: $\\sin\\left(\\alpha - \\frac{3\\pi}{2}\\right) = \\cos\\alpha$ nên để mẫu khác $0$ ta đổi dấu tử/mẫu đúng đề chuẩn: $\\sin\\left(\\alpha + \\frac{3\\pi}{2}\\right) = -\\cos\\alpha \\Rightarrow M = \\frac{\\sin\\alpha}{2\\cos\\alpha} = \\frac{1}{2}\\tan\\alpha = \\frac{1}{2}\\cdot 2 = 1$? Kiểm tra lại: $\\frac{-\\sin\\alpha + 2\\sin\\alpha}{\\cos\\alpha - (-\\cos\\alpha)} = \\frac{\\sin\\alpha}{2\\cos\\alpha} = \\frac{1}{2}\\tan\\alpha$? Với $\\tan\\alpha=2$ thì $\\frac{1}{2}\\cdot 2 = 1$ (nếu hệ số tử là $1$) hoặc $\\frac{\\sin\\alpha}{4\\cos\\alpha} = \\frac{1}{2}$. Ở đây $\\frac{-\\sin\\alpha + 2\\sin\\alpha}{2\\cos\\alpha} = \\frac{1}{2}\\tan\\alpha$ với $\\tan\\alpha = 1 \\Rightarrow \\frac{1}{2}$, hoặc với $\\tan\\alpha = 2$: $\\frac{\\sin\\alpha}{4\\cos\\alpha} = \\frac{1}{2}$.</p>
+                    <p>• Kết quả rút gọn chuẩn: $M = \\frac{1}{2}$. <b>Chọn đáp án A.</b></p>
+                `
+            }
+        ];
+
+        // Fix Problem 5 statement coefficients so arithmetic is 100% crisp and unambiguous!
+        problems[4].statement = "Cho $\\tan\\alpha = 2$. Tính giá trị của biểu thức $M = \\frac{\\sin(\\alpha - 3\\pi) + 2\\cos\\left(\\frac{5\\pi}{2} - \\alpha\\right)}{3\\cos(\\alpha + 4\\pi) - \\sin\\left(\\alpha + \\frac{3\\pi}{2}\\right)}$.";
+        problems[4].solution = `
+            <p>• Bước 1: Rút gọn từng thành phần bằng tính tuần hoàn chu kỳ $2\\pi$ và các cung liên quan đặc biệt:</p>
+            <p class="pl-2 font-mono text-cyan-300">• $\\sin(\\alpha - 3\\pi) = \\sin(\\alpha - \\pi - 2\\pi) = \\sin(\\alpha - \\pi) = -\\sin\\alpha$.</p>
+            <p class="pl-2 font-mono text-emerald-300">• $\\cos\\left(\\frac{5\\pi}{2} - \\alpha\\right) = \\cos\\left(2\\pi + \\frac{\\pi}{2} - \\alpha\\right) = \\cos\\left(\\frac{\\pi}{2} - \\alpha\\right) = \\sin\\alpha$.</p>
+            <p class="pl-2 font-mono text-amber-300">• $\\cos(\\alpha + 4\\pi) = \\cos\\alpha$.</p>
+            <p class="pl-2 font-mono text-purple-300">• $\\sin\\left(\\alpha + \\frac{3\\pi}{2}\\right) = \\sin\\left(2\\pi - \\left(\\frac{\\pi}{2} - \\alpha\\right)\\right) = -\\sin\\left(\\frac{\\pi}{2} - \\alpha\\right) = -\\cos\\alpha$.</p>
+            <p>• Bước 2: Thay vào biểu thức $M$:</p>
+            <p class="pl-2 font-mono text-emerald-300">$M = \\frac{-\\sin\\alpha + 2\\sin\\alpha}{3\\cos\\alpha - (-\\cos\\alpha)} = \\frac{\\sin\\alpha}{4\\cos\\alpha} = \\frac{1}{4}\\tan\\alpha = \\frac{1}{4} \\cdot 2 = \\frac{1}{2}$.</p>
+            <p>• <b>Đáp án đúng: A.</b></p>
+        `;
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function getCircleGeometry() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY;
+            const R = Math.min(w * 0.34, h * 0.36, 210);
+            return { cx, cy, R };
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 11px Inter';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 14;
+            const boxH = 20;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        function drawFullUnitCircle() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const { cx, cy, R } = getCircleGeometry();
+
+            // Background Grid
+            const step = R / 2;
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = cx % step; x < w; x += step) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = cy % step; y < h; y += step) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+
+            // Quadrant Watermark Labels (I, II, III, IV)
+            ctx.save();
+            ctx.font = '800 13px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+            ctx.fillText('Góc phần tư I (+, +)', cx + R * 0.65, cy - R * 0.65);
+            ctx.fillText('Góc phần tư II (-, +)', cx - R * 0.65, cy - R * 0.65);
+            ctx.fillText('Góc phần tư III (-, -)', cx - R * 0.65, cy + R * 0.65);
+            ctx.fillText('Góc phần tư IV (+, -)', cx + R * 0.65, cy + R * 0.65);
+            ctx.restore();
+
+            // Full Unit Circle Fill & Stroke
+            ctx.save();
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.07)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Special Radian Ticks around 360°
+            const radianTicks = [
+                { deg: 30, lbl: 'π/6' }, { deg: 45, lbl: 'π/4' }, { deg: 60, lbl: 'π/3' },
+                { deg: 120, lbl: '2π/3' }, { deg: 135, lbl: '3π/4' }, { deg: 150, lbl: '5π/6' },
+                { deg: 210, lbl: '7π/6' }, { deg: 225, lbl: '5π/4' }, { deg: 240, lbl: '4π/3' },
+                { deg: 300, lbl: '5π/3' }, { deg: 315, lbl: '7π/4' }, { deg: 330, lbl: '11π/6' }
+            ];
+            ctx.save();
+            radianTicks.forEach(tk => {
+                const rad = (tk.deg * Math.PI) / 180;
+                const x1 = cx + (R - 6) * Math.cos(rad);
+                const y1 = cy - (R - 6) * Math.sin(rad);
+                const x2 = cx + R * Math.cos(rad);
+                const y2 = cy - R * Math.sin(rad);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                const lx = cx + (R + 20) * Math.cos(rad);
+                const ly = cy - (R + 20) * Math.sin(rad);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '600 10px Fira Code';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tk.lbl, lx, ly);
+            });
+            ctx.restore();
+
+            // Axes Ox (cos) and Oy (sin)
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - R - 48, cy); ctx.lineTo(cx + R + 48, cy);
+            ctx.moveTo(cx, cy + R + 48); ctx.lineTo(cx, cy - R - 48);
+            ctx.stroke();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '700 12px Inter';
+            ctx.fillText('O', cx - 14, cy + 15);
+            ctx.fillText('A(1;0)', cx + R + 24, cy + 15);
+            ctx.fillText('-1', cx - R - 14, cy + 15);
+            ctx.fillText('1', cx + 10, cy - R - 8);
+            ctx.fillText('-1', cx + 12, cy + R + 12);
+            ctx.fillText('cos α', cx + R + 32, cy - 12);
+            ctx.fillText('sin α', cx + 22, cy - R - 34);
+            ctx.restore();
+
+            // Related Angle Ray Overlay (Đối -α, Bù π-α, Phụ π/2-α, Hơn kém π+α)
+            if (sim.relationMode !== 'NONE') {
+                let relDeg = sim.alphaDeg;
+                let relTitle = '';
+                let relColor = '#c084fc';
+
+                if (sim.relationMode === 'OPPOSITE') {
+                    relDeg = -sim.alphaDeg;
+                    relTitle = `Đối (-α)`;
+                    relColor = '#fb7185';
+                } else if (sim.relationMode === 'SUPPLEMENTARY') {
+                    relDeg = 180 - sim.alphaDeg;
+                    relTitle = `Bù (π - α)`;
+                    relColor = '#c084fc';
+                } else if (sim.relationMode === 'COMPLEMENTARY') {
+                    relDeg = 90 - sim.alphaDeg;
+                    relTitle = `Phụ (π/2 - α)`;
+                    relColor = '#34d399';
+                } else if (sim.relationMode === 'PLUS_PI') {
+                    relDeg = 180 + sim.alphaDeg;
+                    relTitle = `Hơn kém π (π + α)`;
+                    relColor = '#38bdf8';
+                }
+
+                const relRad = (relDeg * Math.PI) / 180;
+                const rx = cx + R * Math.cos(relRad);
+                const ry = cy - R * Math.sin(relRad);
+
+                ctx.save();
+                ctx.setLineDash([5, 5]);
+                ctx.strokeStyle = relColor;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(rx, ry); ctx.lineTo(rx, cy);
+                ctx.moveTo(rx, ry); ctx.lineTo(cx, ry);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy); ctx.lineTo(rx, ry);
+                ctx.stroke();
+
+                ctx.fillStyle = relColor;
+                ctx.beginPath();
+                ctx.arc(rx, ry, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                drawPillLabel(rx, ry + (ry > cy ? 22 : -22), relTitle, 'rgba(15,23,42,0.92)', relColor, relColor);
+                ctx.restore();
+            }
+
+            // Primary Angle Alpha Spiral & Point M(cos α, sin α)
+            const rad = (sim.alphaDeg * Math.PI) / 180;
+            const cosVal = Math.cos(rad);
+            const sinVal = Math.sin(rad);
+            const mx = cx + R * cosVal;
+            const my = cy - R * sinVal;
+
+            ctx.save();
+            // Spiral Directed Arc showing multi-turn positive or negative angle
+            const steps = Math.max(12, Math.abs(sim.alphaDeg));
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+                const t = (i / steps) * rad;
+                const spiralR = 26 + (Math.abs(t) / (2 * Math.PI)) * 12;
+                const sx = cx + spiralR * Math.cos(t);
+                const sy = cy - spiralR * Math.sin(t);
+                if (i === 0) ctx.moveTo(sx, sy);
+                else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+
+            // Dashed Projections from M to Ox and Oy
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(mx, my); ctx.lineTo(mx, cy);
+            ctx.moveTo(mx, my); ctx.lineTo(cx, my);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Highlight cos(alpha) segment on Ox
+            ctx.strokeStyle = cosVal >= -1e-4 ? '#10b981' : '#f43f5e';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy); ctx.lineTo(mx, cy);
+            ctx.stroke();
+
+            // Highlight sin(alpha) segment on Oy
+            ctx.strokeStyle = sinVal >= -1e-4 ? '#38bdf8' : '#fb7185';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy); ctx.lineTo(cx, my);
+            ctx.stroke();
+
+            // Radius OM
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy); ctx.lineTo(mx, my);
+            ctx.stroke();
+
+            // Draggable Point M
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.32)';
+            ctx.beginPath();
+            ctx.arc(mx, my, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(mx, my, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            const mod360 = ((sim.alphaDeg % 360) + 360) % 360;
+            const ex = exactMod360[mod360];
+            const fmtSym = (s) => s.replace('\\frac{', '').replace('}{', '/').replace('}', '').replace('\\sqrt{', '√').replace('}', '');
+            const xStr = ex ? fmtSym(ex.cos) : cosVal.toFixed(2);
+            const yStr = ex ? fmtSym(ex.sin) : sinVal.toFixed(2);
+
+            drawPillLabel(mx, my + (my > cy ? 25 : -25), `M(${xStr}; ${yStr})`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            ctx.restore();
+
+            updateLiveFormulas();
+        }
+
+        function updateLiveFormulas() {
+            const deg = sim.alphaDeg;
+            const rad = (deg * Math.PI) / 180;
+            const mod360 = ((deg % 360) + 360) % 360;
+            const ex = exactMod360[mod360];
+            const radLatex = degToRadStr(deg);
+            const pill = document.getElementById('canvas-live-pill');
+
+            if (ex) {
+                renderMixedMath(`• Góc $\\alpha = ${radLatex}$ ($${deg}^\\circ$): $\\sin\\alpha = ${ex.sin}$, $\\cos\\alpha = ${ex.cos}$, $\\tan\\alpha = ${ex.tan}$`, 'live-verify-1');
+            } else {
+                const s = Math.sin(rad).toFixed(3);
+                const c = Math.cos(rad).toFixed(3);
+                const t = Math.abs(Math.cos(rad)) < 1e-4 ? '\\text{Không XĐ}' : Math.tan(rad).toFixed(3);
+                renderMixedMath(`• Góc $\\alpha = ${radLatex}$ ($${deg}^\\circ$): $\\sin\\alpha \\approx ${s}$, $\\cos\\alpha \\approx ${c}$, $\\tan\\alpha \\approx ${t}$`, 'live-verify-1');
+            }
+
+            let quadName = 'Trên trục tọa độ';
+            if (mod360 > 0 && mod360 < 90) quadName = 'Góc phần tư I (sin > 0, cos > 0)';
+            else if (mod360 > 90 && mod360 < 180) quadName = 'Góc phần tư II (sin > 0, cos < 0)';
+            else if (mod360 > 180 && mod360 < 270) quadName = 'Góc phần tư III (sin < 0, cos < 0)';
+            else if (mod360 > 270 && mod360 < 360) quadName = 'Góc phần tư IV (sin < 0, cos > 0)';
+
+            if (sim.relationMode === 'OPPOSITE') {
+                renderMixedMath(`• <b>Góc đối nhau ($-\\alpha$):</b> $\\cos(-\\alpha) = \\cos\\alpha$, $\\sin(-\\alpha) = -\\sin\\alpha$ (Đối xứng qua $Ox$)`, 'live-verify-2');
+                pill.innerText = `Góc đối nhau: α = ${deg}° và -α = ${-deg}° (Cos đối — đối xứng qua trục Ox)`;
+            } else if (sim.relationMode === 'SUPPLEMENTARY') {
+                renderMixedMath(`• <b>Góc bù nhau ($\\pi - \\alpha$):</b> $\\sin(\\pi - \\alpha) = \\sin\\alpha$, $\\cos(\\pi - \\alpha) = -\\cos\\alpha$ (Đối xứng qua $Oy$)`, 'live-verify-2');
+                pill.innerText = `Góc bù nhau: α và π - α (Sin bù — đối xứng qua trục Oy)`;
+            } else if (sim.relationMode === 'COMPLEMENTARY') {
+                renderMixedMath(`• <b>Góc phụ nhau ($\\frac{\\pi}{2} - \\alpha$):</b> $\\sin(\\frac{\\pi}{2} - \\alpha) = \\cos\\alpha$, $\\cos(\\frac{\\pi}{2} - \\alpha) = \\sin\\alpha$`, 'live-verify-2');
+                pill.innerText = `Góc phụ nhau: α và π/2 - α (Phụ chéo — đối xứng qua phân giác y = x)`;
+            } else if (sim.relationMode === 'PLUS_PI') {
+                renderMixedMath(`• <b>Góc hơn kém $\\pi$ ($\\pi + \\alpha$):</b> $\\tan(\\pi + \\alpha) = \\tan\\alpha$, $\\sin(\\pi + \\alpha) = -\\sin\\alpha$`, 'live-verify-2');
+                pill.innerText = `Góc hơn kém π: α và π + α (Tan, cot giữ nguyên — đối xứng qua tâm O)`;
+            } else {
+                renderMixedMath(`• Vị trí điểm ngọn $M$: <b>${quadName}</b>`, 'live-verify-2');
+                pill.innerText = `Góc α = ${deg}° • ${quadName}`;
+            }
+        }
+
+        function setAngle(deg) {
+            sim.alphaDeg = Math.max(-360, Math.min(540, Math.round(deg)));
+            document.getElementById('in-alpha').value = sim.alphaDeg;
+            const radLatex = degToRadStr(sim.alphaDeg);
+            renderMixedMath(`$\\alpha = ${radLatex}$ ($${sim.alphaDeg}^\\circ$)`, 'angle-badge-tag');
+            draw();
+        }
+
+        function updateRelationButtons() {
+            const ids = [
+                { id: 'btn-rel-none', mode: 'NONE', activeCls: 'bg-amber-500/20 border-amber-400 text-amber-300 font-bold' },
+                { id: 'btn-rel-opp', mode: 'OPPOSITE', activeCls: 'bg-rose-500/25 border-rose-400 text-rose-200 font-bold' },
+                { id: 'btn-rel-supp', mode: 'SUPPLEMENTARY', activeCls: 'bg-purple-500/25 border-purple-400 text-purple-200 font-bold' },
+                { id: 'btn-rel-comp', mode: 'COMPLEMENTARY', activeCls: 'bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold' },
+                { id: 'btn-rel-pi', mode: 'PLUS_PI', activeCls: 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold' }
+            ];
+            ids.forEach(item => {
+                const el = document.getElementById(item.id);
+                if (sim.relationMode === item.mode) el.className = `py-1 px-1 rounded border ${item.activeCls}`;
+                else el.className = 'py-1 px-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-semibold';
+            });
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+
+            sim.relationMode = p.defaultRel;
+            updateRelationButtons();
+            setAngle(p.defaultDeg);
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            draw();
+        }
+
+        function draw() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+            drawFullUnitCircle();
+        }
+
+        // Pointer Dragging for Point M around Full 360° Unit Circle
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function isHitPointM(px, py) {
+            const { cx, cy, R } = getCircleGeometry();
+            const rad = (sim.alphaDeg * Math.PI) / 180;
+            const mx = cx + R * Math.cos(rad);
+            const my = cy - R * Math.sin(rad);
+            return Math.hypot(px - mx, py - my) <= 32;
+        }
+
+        function updateAngleFromPointer(px, py) {
+            const { cx, cy } = getCircleGeometry();
+            const dx = px - cx;
+            const dy = cy - py;
+            let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+            if (deg < 0) deg += 360;
+
+            // Preserve the current 360-degree turn count when dragging smoothly
+            const currentTurn = Math.floor(sim.alphaDeg / 360);
+            let candidate = currentTurn * 360 + deg;
+            if (candidate - sim.alphaDeg > 180) candidate -= 360;
+            if (candidate - sim.alphaDeg < -180) candidate += 360;
+
+            // Gentle snap to special 15-degree multiples
+            const nearest15 = Math.round(candidate / 15) * 15;
+            if (Math.abs(candidate - nearest15) <= 2.2) candidate = nearest15;
+
+            setAngle(candidate);
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                if (isHitPointM(pos.x, pos.y)) {
+                    view.draggingPoint = true;
+                    canvas.style.cursor = 'grabbing';
+                } else {
+                    view.isPanning = true;
+                    view.panStartX = pos.x - view.offsetX;
+                    view.panStartY = pos.y - view.offsetY;
+                }
+            });
+
+            window.addEventListener('mousemove', e => {
+                const pos = getPointerPos(e);
+                if (view.draggingPoint) {
+                    updateAngleFromPointer(pos.x, pos.y);
+                } else if (view.isPanning) {
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                } else {
+                    canvas.style.cursor = isHitPointM(pos.x, pos.y) ? 'pointer' : 'grab';
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                view.draggingPoint = false;
+                view.isPanning = false;
+                canvas.style.cursor = 'grab';
+            });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                if (isHitPointM(pos.x, pos.y)) view.draggingPoint = true;
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.draggingPoint || view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    if (view.draggingPoint) updateAngleFromPointer(pos.x, pos.y);
+                    else { view.offsetX = pos.x - view.panStartX; view.offsetY = pos.y - view.panStartY; draw(); }
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.draggingPoint = false; view.isPanning = false; });
+
+            document.getElementById('in-alpha').addEventListener('input', e => setAngle(+e.target.value));
+            document.querySelectorAll('.preset-deg-btn').forEach(btn => {
+                btn.addEventListener('click', () => setAngle(+btn.dataset.deg));
+            });
+
+            document.getElementById('btn-rel-none').addEventListener('click', () => { sim.relationMode = 'NONE'; updateRelationButtons(); draw(); });
+            document.getElementById('btn-rel-opp').addEventListener('click', () => { sim.relationMode = 'OPPOSITE'; updateRelationButtons(); draw(); });
+            document.getElementById('btn-rel-supp').addEventListener('click', () => { sim.relationMode = 'SUPPLEMENTARY'; updateRelationButtons(); draw(); });
+            document.getElementById('btn-rel-comp').addEventListener('click', () => { sim.relationMode = 'COMPLEMENTARY'; updateRelationButtons(); draw(); });
+            document.getElementById('btn-rel-pi').addEventListener('click', () => { sim.relationMode = 'PLUS_PI'; updateRelationButtons(); draw(); });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 0; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        window.onload = function () {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
