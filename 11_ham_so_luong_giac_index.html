@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - Hàm Số Lượng Giác (Toán 11)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CDN & Auto-render extension -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        * {
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background-color: #090d16;
+            margin: 0;
+            padding: 0;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.35); }
+        .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); }
+        .katex { font-size: 1.02em; }
+        #func-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- ================================================================= -->
+    <!-- TOP FIXED BRAND HEADER BANNER                                      -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span class="font-extrabold tracking-wide">HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        
+        <!-- Mobile View Switcher Buttons -->
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-canvas" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition">
+                <i class="fa-solid fa-wave-square mr-1"></i> Đồ thị
+            </button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md hover:bg-slate-800 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Bài tập
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT CONTAINER (SIDEBAR LEFT + 2D VIEWPORT RIGHT)         -->
+    <!-- ================================================================= -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- SIDEBAR PANEL -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[465px] lg:w-[505px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 shadow-2xl overflow-y-auto p-3.5 gap-3 transition-all duration-300 hidden md:flex">
+            
+            <!-- HEADER BADGE -->
+            <div class="glass-card p-3 rounded-xl flex items-center gap-3 border border-cyan-500/30 shadow-lg shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 via-teal-600 to-emerald-700 flex items-center justify-center text-white text-lg font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-wave-square"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base leading-tight tracking-wide text-white">
+                        HÀM SỐ LƯỢNG GIÁC & ĐỒ THỊ (TOÁN 11)
+                    </h1>
+                    <p class="text-[11px] text-cyan-400 font-medium mt-0.5">
+                        Đồ Thị sin x, cos x, tan x, cot x • Chu Kỳ Tuần Hoàn T • GTLN & GTNN
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: 5 BÀI TẬP TỪ DỄ ĐẾN KHÓ -->
+            <div class="space-y-1.5 shrink-0">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span><i class="fa-solid fa-stairs text-amber-400 mr-1"></i> Chọn bài tập luyện tập (Cấp độ 1 → 5)</span>
+                </div>
+
+                <div id="problem-list-container" class="grid grid-cols-1 gap-1.5 text-xs">
+                    <!-- 5 Problem Buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- SECTION 2: ĐIỀU KHIỂN ĐỒ THỊ HÀM SỐ LƯỢNG GIÁC -->
+            <div id="interactive-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-amber-500/30 space-y-2 shrink-0">
+                <div class="text-[11px] font-bold text-amber-400 uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-sliders mr-1"></i> Tương tác đồ thị & Tham số tuần hoàn:</span>
+                    <span id="func-badge-tag" class="font-mono text-[10.5px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-300 font-bold">y = cos x</span>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <!-- Function Selector Buttons (sin, cos, tan, cot) -->
+                    <div class="grid grid-cols-4 gap-1.5 text-[11px] font-mono">
+                        <button id="btn-fn-sin" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold">y = sin x</button>
+                        <button id="btn-fn-cos" class="py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold">y = cos x</button>
+                        <button id="btn-fn-tan" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold">y = tan x</button>
+                        <button id="btn-fn-cot" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold">y = cot x</button>
+                    </div>
+                    <div id="dynamic-controls" class="space-y-1.5">
+                        <!-- Dynamic Sliders rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: ĐỀ BÀI, TRẮC NGHIỆM & LỜI GIẢI CHI TIẾT -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2.5 border-l-4 border-cyan-500 shadow-xl shrink-0" id="problem-card-container">
+                
+                <!-- Badge -->
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                    <span id="prob-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 glow-cyan">
+                        BÀI 1 • MỨC ĐỘ DỄ
+                    </span>
+                    <button id="btn-reset-problem" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Đồ thị chuẩn đề bài
+                    </button>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-xs leading-relaxed space-y-1">
+                    <div class="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span>Đề bài ôn tập:</span>
+                    </div>
+                    <div id="problem-statement" class="text-slate-100 text-[12px] leading-relaxed"></div>
+                </div>
+
+                <!-- Interactive Multiple Choice Quiz -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-question mr-1"></i> Chọn đáp án chính xác:</span>
+                        <span id="quiz-feedback" class="text-[10.5px] font-bold"></span>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-1.5 text-xs">
+                        <!-- Options rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Toggle Step-by-Step Solution -->
+                <div class="space-y-1.5">
+                    <button id="btn-toggle-solution" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="btn-solution-text">Xem lời giải chi tiết từng bước</span>
+                    </button>
+
+                    <div id="solution-box" class="hidden bg-slate-900/95 p-3 rounded-lg border border-emerald-500/40 text-xs leading-relaxed space-y-1.5">
+                        <div class="font-bold text-emerald-400 text-[11px] uppercase tracking-wider border-b border-slate-800 pb-1">
+                            <i class="fa-solid fa-check-double mr-1"></i> Phương pháp & Lời giải chi tiết:
+                        </div>
+                        <div id="solution-content" class="text-slate-200 text-[11.5px] leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Live Verification Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 space-y-1 text-xs">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Tính chất & Chu kỳ trực tiếp trên đồ thị:</span>
+                    </div>
+                    <div id="live-verify-1" class="text-[11px] text-slate-200"></div>
+                    <div id="live-verify-2" class="text-[11px] text-emerald-400 font-semibold"></div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT AREA: 2D INTERACTIVE TRIGONOMETRIC GRAPH CANVAS -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            
+            <canvas id="func-canvas" class="cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Top Left Floating Status Pill -->
+            <div class="absolute top-3 left-3 z-20 pointer-events-none max-w-[78%]">
+                <div class="glass-card px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center gap-2">
+                    <span id="canvas-live-pill" class="text-xs font-bold text-cyan-300">
+                        Kéo điểm M(x₀; y₀) dọc theo đồ thị hoặc điều chỉnh chu kỳ T
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Right Utility Buttons -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-center-view" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Căn giữa
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800 transition text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Operation Instruction Bar -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[94%] md:w-auto">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center justify-center gap-2.5 pointer-events-auto shadow-xl border border-slate-800">
+                    <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Chạm & Kéo điểm M(x₀; y₀) dọc theo đường cong</span>
+                    <span class="text-slate-700">•</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400 mr-1"></i> Kéo nền để di chuyển hệ trục Oxy</span>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 5 PROGRESSIVE TRIG FUNCTIONS PROBLEMS & GRAPH ENGINE              -->
+    <!-- ================================================================= -->
+    <script>
+        const canvas = document.getElementById('func-canvas');
+        const ctx = canvas.getContext('2d');
+        const viewportPanel = document.getElementById('viewport-panel');
+
+        const view = {
+            offsetX: 0,
+            offsetY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            draggingPoint: false
+        };
+
+        const sim = {
+            probIdx: 0,
+            showSolution: false,
+            funcType: 'COS', // 'SIN', 'COS', 'TAN', 'COT', 'SUM_WAVE', 'TRANSFORM'
+            omega: 1,
+            amp: 1,
+            shiftY: 0,
+            x0: Math.PI / 3,
+            showPeriodHighlight: true
+        };
+
+        // 5 Progressive Grade 11 Trigonometric Functions Problems
+        const problems = [
+            {
+                id: 0,
+                level: "Bài 1 • Dễ (Đồ thị & Tính chẵn lẻ của hàm số y = cos x)",
+                shortTitle: "Nhận dạng đồ thị, tập giá trị và tính đối xứng của y = cos x",
+                subDesc: "Hàm số chẵn (đối xứng qua $Oy$) • Tập giá trị $[-1; 1]$ • Chu kỳ $T = 2\\pi$",
+                badge: "BÀI 1 • DỄ • ĐỒ THỊ HÀM SỐ Y = COS X",
+                statement: "Quan sát đồ thị hàm số $y = \\cos x$ trên hình vẽ. Khẳng định nào sau đây là <b>sai</b>?",
+                options: [
+                    "Đồ thị hàm số $y = \\cos x$ nhận trục tung $Oy$ làm trục đối xứng (hàm số chẵn).",
+                    "Tập giá trị của hàm số $y = \\cos x$ là đoạn $[-1; 1]$.",
+                    "Hàm số $y = \\cos x$ đồng biến trên khoảng $(0; \\pi)$.",
+                    "Hàm số $y = \\cos x$ tuần hoàn với chu kỳ $T = 2\\pi$."
+                ],
+                correct: 2,
+                solution: `
+                    <p>• Quan sát đường cong đồ thị hàm số $y = \\cos x$ trên hệ trục tọa độ $Oxy$:</p>
+                    <p class="pl-2">• Đồ thị đối xứng qua trục tung $Oy$ ($\\cos(-x) = \\cos x$) nên đây là <b>hàm số chẵn</b> (A đúng).</p>
+                    <p class="pl-2">• Giá trị lớn nhất bằng $1$ (tại $x = k2\\pi$), giá trị nhỏ nhất bằng $-1$ (tại $x = \\pi + k2\\pi$) $\\Rightarrow$ Tập giá trị $[-1; 1]$ (B đúng).</p>
+                    <p class="pl-2">• Trên khoảng $(0; \\pi)$, đồ thị đi xuống từ $1$ về $-1$ nên hàm số <b>nghịch biến</b> trên $(0; \\pi)$. Do đó khẳng định C nói <i>"đồng biến"</i> là <b>sai</b>.</p>
+                    <p>• <b>Đáp án cần chọn: C.</b></p>
+                `,
+                reset: () => {
+                    sim.funcType = 'COS';
+                    sim.omega = 1;
+                    sim.amp = 1;
+                    sim.shiftY = 0;
+                    sim.x0 = Math.PI / 3;
+                    sim.showPeriodHighlight = true;
+                }
+            },
+            {
+                id: 1,
+                level: "Bài 2 • Trung bình dễ (Tập xác định & Đường tiệm cận của y = tan x, y = cot x)",
+                shortTitle: "Tập xác định, tiệm cận đứng và chu kỳ của hàm số y = tan x, y = cot x",
+                subDesc: "Điều kiện $\\cos x \\ne 0$ ($x \\ne \\frac{\\pi}{2} + k\\pi$) • Chu kỳ cơ sở $T = \\pi$",
+                badge: "BÀI 2 • TRUNG BÌNH DỄ • HÀM SỐ Y = TAN X & Y = COT X",
+                statement: "Cho hai hàm số $y = \\tan x$ và $y = \\cot x$. Phát biểu nào sau đây là <b>đúng</b> về tập xác định và chu kỳ tuần hoàn của chúng?",
+                options: [
+                    "Cả hai hàm số đều có tập xác định là $\\mathbb{R}$ và chu kỳ $T = 2\\pi$.",
+                    "Hàm số $y = \\tan x$ xác định khi $x \\ne \\frac{\\pi}{2} + k\\pi\\; (k \\in \\mathbb{Z})$ và tuần hoàn với chu kỳ $T = \\pi$.",
+                    "Hàm số $y = \\cot x$ xác định khi $x \\ne \\frac{\\pi}{2} + k\\pi\\; (k \\in \\mathbb{Z})$ và tuần hoàn với chu kỳ $T = \\pi$.",
+                    "Đồ thị hàm số $y = \\tan x$ nhận trục tung $Oy$ làm trục đối xứng."
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Vì $\\tan x = \\frac{\\sin x}{\\cos x}$ nên điều kiện xác định là $\\cos x \\ne 0 \\iff x \\ne \\frac{\\pi}{2} + k\\pi\\; (k \\in \\mathbb{Z})$. Các đường thẳng $x = \\frac{\\pi}{2} + k\\pi$ là các <b>đường tiệm cận đứng</b> (nét đứt màu đỏ trên hình).</p>
+                    <p>• Hàm số $y = \\tan x$ và $y = \\cot x$ đều là <b>hàm số lẻ</b> (đối xứng qua gốc tọa độ $O$) và tuần hoàn với chu kỳ $T = \\pi$ (vùng tô sáng màu vàng rộng $\\pi$).</p>
+                    <p>• <b>Đáp án đúng: B.</b> (Hãy bấm nút chuyển sang <b>y = cot x</b> ở bảng điều khiển để thấy các đường tiệm cận đứng dịch chuyển sang $x = k\\pi$!)</p>
+                `,
+                reset: () => {
+                    sim.funcType = 'TAN';
+                    sim.omega = 1;
+                    sim.amp = 1;
+                    sim.shiftY = 0;
+                    sim.x0 = Math.PI / 4;
+                    sim.showPeriodHighlight = true;
+                }
+            },
+            {
+                id: 2,
+                level: "Bài 3 • Trung bình (Tìm chu kỳ tuần hoàn của hàm số lượng giác)",
+                shortTitle: "Xác định chu kỳ tuần hoàn T của hàm số y = sin(2x) và y = tan(x/2)",
+                subDesc: "Công thức chu kỳ: $T = \\frac{2\\pi}{|\\omega|}$ (với $\\sin, \\cos$) và $T = \\frac{\\pi}{|\\omega|}$ (với $\\tan, \\cot$)",
+                badge: "BÀI 3 • TRUNG BÌNH • CHU KỲ TUẦN HOÀN",
+                statement: "Chu kỳ tuần hoàn $T_1$ của hàm số $y = 3\\sin\\left(2x - \\frac{\\pi}{3}\\right)$ và chu kỳ tuần hoàn $T_2$ của hàm số $y = \\tan\\frac{x}{2}$ lần lượt là:",
+                options: [
+                    "$T_1 = 2\\pi$ và $T_2 = \\pi$",
+                    "$T_1 = \\pi$ và $T_2 = 2\\pi$",
+                    "$T_1 = \\pi$ và $T_2 = \\frac{\\pi}{2}$",
+                    "$T_1 = 4\\pi$ và $T_2 = 2\\pi$"
+                ],
+                correct: 1,
+                solution: `
+                    <p>• Hàm số $y = A\\sin(\\omega x + \\varphi)$ tuần hoàn với chu kỳ $T = \\frac{2\\pi}{|\\omega|}$. Với $\\omega = 2$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">$T_1 = \\frac{2\\pi}{2} = \\pi$</p>
+                    <p>• Hàm số $y = A\\tan(\\omega x + \\varphi)$ tuần hoàn với chu kỳ $T = \\frac{\\pi}{|\\omega|}$. Với $\\omega = \\frac{1}{2}$:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$T_2 = \\frac{\\pi}{1/2} = 2\\pi$</p>
+                    <p>• <b>Đáp án đúng: B.</b> (Hãy thử kéo thanh trượt <b>Tần số góc $\\omega$</b> trên bảng điều khiển để thấy khi $\\omega$ tăng gấp đôi thì bước sóng chu kỳ $T$ co lại một nửa!)</p>
+                `,
+                reset: () => {
+                    sim.funcType = 'SIN';
+                    sim.omega = 2;
+                    sim.amp = 1.5;
+                    sim.shiftY = 0;
+                    sim.x0 = Math.PI / 4;
+                    sim.showPeriodHighlight = true;
+                }
+            },
+            {
+                id: 3,
+                level: "Bài 4 • Khá (Chu kỳ của tổng hai hàm số lượng giác khác tần số)",
+                shortTitle: "Tìm chu kỳ tuần hoàn của hàm số tổng f(x) = sin(2x) + cos(3x)",
+                subDesc: "Quy tắc tìm chu kỳ chung: $T = \\text{BCNN}(T_1; T_2)$",
+                badge: "BÀI 4 • KHÁ • CHU KỲ HÀM TỔNG LƯỢNG GIÁC",
+                statement: "Tìm chu kỳ tuần hoàn $T$ của hàm số $y = \\sin(2x) + \\cos(3x)$.",
+                options: [
+                    "$T = \\frac{\\pi}{3}$",
+                    "$T = \\pi$",
+                    "$T = 2\\pi$",
+                    "$T = 6\\pi$"
+                ],
+                correct: 2,
+                solution: `
+                    <p>• Hàm số $f_1(x) = \\sin(2x)$ tuần hoàn với chu kỳ $T_1 = \\frac{2\\pi}{2} = \\pi$.</p>
+                    <p>• Hàm số $f_2(x) = \\cos(3x)$ tuần hoàn với chu kỳ $T_2 = \\frac{2\\pi}{3}$.</p>
+                    <p>• Để $f(x) = \\sin(2x) + \\cos(3x)$ lặp lại nguyên vẹn trạng thái, chu kỳ chung $T$ phải là bội số dương nhỏ nhất của cả $T_1 = \\pi$ và $T_2 = \\frac{2\\pi}{3}$:</p>
+                    <p class="pl-2 font-mono text-emerald-300">$T = \\text{BCNN}\\left(\\pi;\\; \\frac{2\\pi}{3}\\right) = 2\\pi$ (vì $2\\pi = 2 \\cdot T_1 = 3 \\cdot T_2$).</p>
+                    <p>• <b>Đáp án đúng: C.</b> (Quan sát đồ thị sóng tổng hợp $y = \\sin(2x) + \\cos(3x)$ trên bảng vẽ lặp lại trọn vẹn sau đúng mỗi đoạn dài $2\\pi$!)</p>
+                `,
+                reset: () => {
+                    sim.funcType = 'SUM_WAVE';
+                    sim.omega = 1;
+                    sim.amp = 1;
+                    sim.shiftY = 0;
+                    sim.x0 = Math.PI / 2;
+                    sim.showPeriodHighlight = true;
+                }
+            },
+            {
+                id: 4,
+                level: "Bài 5 • Vận dụng cao (Biến đổi đồ thị & Giá trị lớn nhất, nhỏ nhất)",
+                shortTitle: "Phân tích đồ thị hàm số y = 2sin(2x) + 1 và tìm GTLN, GTNN trên đoạn",
+                subDesc: "Kết hợp tịnh tiến đồ thị, chu kỳ $T = \\pi$ và miền giá trị $[-1; 3]$",
+                badge: "BÀI 5 • VẬN DỤNG CAO • ĐỒ THỊ BIẾN ĐỔI & GTLN - GTNN",
+                statement: "Cho hàm số $y = 2\\sin(2x) + 1$. Gọi $M$ và $m$ lần lượt là giá trị lớn nhất và giá trị nhỏ nhất của hàm số trên đoạn $\\left[0;\\; \\frac{3\\pi}{4}\\right]$. Giá trị của biểu thức $S = 2M - m$ bằng:",
+                options: [
+                    "$S = 7$",
+                    "$S = 5$",
+                    "$S = 4$",
+                    "$S = 6$"
+                ],
+                correct: 0,
+                solution: `
+                    <p>• Khi $x \\in \\left[0;\\; \\frac{3\\pi}{4}\\right]$ thì góc $t = 2x \\in \\left[0;\\; \\frac{3\\pi}{2}\\right]$.</p>
+                    <p>• Quan sát đồ thị hàm số $y = 2\\sin(2x) + 1$ (đường màu vàng cam) trên đoạn $\\left[0;\\; \\frac{3\\pi}{4}\\right]$:</p>
+                    <p class="pl-2 font-mono text-cyan-300">• Đạt cực đại tại $2x = \\frac{\\pi}{2} \\iff x = \\frac{\\pi}{4} \\in \\left[0; \\frac{3\\pi}{4}\\right] \\Rightarrow M = 2(1) + 1 = 3$.</p>
+                    <p class="pl-2 font-mono text-rose-300">• Đạt cực tiểu tại $2x = \\frac{3\\pi}{2} \\iff x = \\frac{3\\pi}{4} \\in \\left[0; \\frac{3\\pi}{4}\\right] \\Rightarrow m = 2(-1) + 1 = -1$.</p>
+                    <p>• Tính giá trị biểu thức: $S = 2M - m = 2(3) - (-1) = 6 + 1 = 7$. <b>Chọn đáp án A.</b></p>
+                `,
+                reset: () => {
+                    sim.funcType = 'TRANSFORM';
+                    sim.omega = 2;
+                    sim.amp = 2;
+                    sim.shiftY = 1;
+                    sim.x0 = Math.PI / 4;
+                    sim.showPeriodHighlight = true;
+                }
+            }
+        ];
+
+        function renderMixedMath(htmlContent, elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = htmlContent;
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewportPanel.getBoundingClientRect();
+            const w = Math.max(300, rect.width);
+            const h = Math.max(300, rect.height);
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function drawPillLabel(x, y, text, bgColor, textColor, borderColor = 'rgba(255,255,255,0.2)') {
+            ctx.save();
+            ctx.font = '700 11px Inter, sans-serif';
+            const metrics = ctx.measureText(text);
+            const boxW = metrics.width + 14;
+            const boxH = 21;
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+            } else {
+                ctx.rect(x - boxW / 2, y - boxH / 2, boxW, boxH);
+            }
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        // Evaluate active trigonometric function at x
+        function evalFunc(x) {
+            const { funcType, omega, amp, shiftY } = sim;
+            if (funcType === 'SIN') return amp * Math.sin(omega * x) + shiftY;
+            if (funcType === 'COS') return amp * Math.cos(omega * x) + shiftY;
+            if (funcType === 'TAN') {
+                const c = Math.cos(omega * x);
+                if (Math.abs(c) < 0.035) return NaN;
+                return amp * Math.tan(omega * x) + shiftY;
+            }
+            if (funcType === 'COT') {
+                const s = Math.sin(omega * x);
+                if (Math.abs(s) < 0.035) return NaN;
+                return amp * (Math.cos(omega * x) / s) + shiftY;
+            }
+            if (funcType === 'SUM_WAVE') {
+                return Math.sin(2 * x) + Math.cos(3 * x);
+            }
+            if (funcType === 'TRANSFORM') {
+                return amp * Math.sin(omega * x) + shiftY;
+            }
+            return Math.sin(x);
+        }
+
+        function getCurrentPeriod() {
+            const { funcType, omega } = sim;
+            if (funcType === 'TAN' || funcType === 'COT') return Math.PI / omega;
+            if (funcType === 'SUM_WAVE') return 2 * Math.PI;
+            return (2 * Math.PI) / omega;
+        }
+
+        function formatPiLabel(kHalfPi) {
+            if (kHalfPi === 0) return '0';
+            const sign = kHalfPi < 0 ? '-' : '';
+            const absK = Math.abs(kHalfPi);
+            if (absK % 2 === 0) {
+                const m = absK / 2;
+                return `${sign}${m === 1 ? '' : m}π`;
+            }
+            return `${sign}${absK === 1 ? '' : absK}π/2`;
+        }
+
+        function drawTrigGraph() {
+            const w = canvas.clientWidth || viewportPanel.clientWidth || 700;
+            const h = canvas.clientHeight || viewportPanel.clientHeight || 550;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY + 25;
+            const pxPerRad = Math.max(48, Math.min(w / 9.2, 86));
+            const pxPerUnitY = Math.max(42, Math.min(h / 7.5, 62));
+
+            const mathToScreen = (mx, my) => ({ x: cx + mx * pxPerRad, y: cy - my * pxPerUnitY });
+            const screenToMathX = (sx) => (sx - cx) / pxPerRad;
+
+            // Subtle Grid
+            ctx.save();
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.65)';
+            ctx.lineWidth = 1;
+            const stepX = (Math.PI / 2) * pxPerRad;
+            ctx.beginPath();
+            for (let x = ((cx % stepX) + stepX) % stepX; x < w; x += stepX) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = ((cy % pxPerUnitY) + pxPerUnitY) % pxPerUnitY; y < h; y += pxPerUnitY) {
+                ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Highlight 1 Fundamental Period Band [0, T]
+            const T = getCurrentPeriod();
+            if (sim.showPeriodHighlight) {
+                const p0 = mathToScreen(0, 0);
+                const pT = mathToScreen(T, 0);
+                ctx.save();
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+                ctx.fillRect(p0.x, 42, pT.x - p0.x, h - 85);
+
+                // Period Bracket at Top
+                const bracketY = 66;
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(p0.x, bracketY + 8); ctx.lineTo(p0.x, bracketY);
+                ctx.lineTo(pT.x, bracketY); ctx.lineTo(pT.x, bracketY + 8);
+                ctx.stroke();
+
+                const tStr = Math.abs(T - Math.PI / 2) < 1e-3 ? 'π/2'
+                    : Math.abs(T - Math.PI) < 1e-3 ? 'π'
+                    : Math.abs(T - 2 * Math.PI) < 1e-3 ? '2π'
+                    : `${(T / Math.PI).toFixed(2)}π`;
+                drawPillLabel((p0.x + pT.x) / 2, bracketY - 13, `1 Chu kỳ tuần hoàn T = ${tStr}`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+                ctx.restore();
+            }
+
+            // Highlight interval [0, 3pi/4] for Problem 5
+            if (sim.probIdx === 4) {
+                const pStart = mathToScreen(0, 0);
+                const pEnd = mathToScreen((3 * Math.PI) / 4, 0);
+                ctx.save();
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+                ctx.fillRect(pStart.x, cy - 3.3 * pxPerUnitY, pEnd.x - pStart.x, 4.6 * pxPerUnitY);
+                drawPillLabel((pStart.x + pEnd.x) / 2, cy + 2.1 * pxPerUnitY, 'Đoạn xét GTLN/GTNN: [0; 3π/4]', 'rgba(15,23,42,0.94)', '#34d399', '#10b981');
+                ctx.restore();
+            }
+
+            // Coordinate Axes Ox and Oy
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+            ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+            ctx.stroke();
+
+            // Pi/2 Ticks on Ox
+            ctx.font = '600 11px Fira Code, monospace';
+            ctx.textAlign = 'center';
+            for (let k = -8; k <= 8; k++) {
+                const xVal = k * (Math.PI / 2);
+                const sx = cx + xVal * pxPerRad;
+                if (sx < 15 || sx > w - 15) continue;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(sx, cy - 5); ctx.lineTo(sx, cy + 5);
+                ctx.stroke();
+                if (k !== 0) {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillText(formatPiLabel(k), sx, cy + 18);
+                }
+            }
+
+            // Integer Ticks on Oy
+            ctx.textAlign = 'right';
+            for (let j = -4; j <= 4; j++) {
+                if (j === 0) continue;
+                const sy = cy - j * pxPerUnitY;
+                if (sy < 20 || sy > h - 20) continue;
+                ctx.beginPath();
+                ctx.moveTo(cx - 5, sy); ctx.lineTo(cx + 5, sy);
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(j.toString(), cx - 10, sy + 4);
+            }
+            ctx.fillText('O', cx - 8, cy + 16);
+            ctx.fillText('y', cx - 10, 22);
+            ctx.fillText('x', w - 14, cy - 10);
+            ctx.restore();
+
+            // Vertical Asymptotes for TAN and COT
+            if (sim.funcType === 'TAN' || sim.funcType === 'COT') {
+                ctx.save();
+                ctx.setLineDash([6, 5]);
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)';
+                ctx.lineWidth = 1.8;
+                for (let k = -6; k <= 6; k++) {
+                    const asymX = sim.funcType === 'TAN'
+                        ? ((Math.PI / 2 + k * Math.PI) / sim.omega)
+                        : ((k * Math.PI) / sim.omega);
+                    const sx = cx + asymX * pxPerRad;
+                    if (sx >= 0 && sx <= w) {
+                        ctx.beginPath();
+                        ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            }
+
+            // Reference Base Curve y = sin(x) in Problem 5
+            if (sim.funcType === 'TRANSFORM') {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                for (let sx = 0; sx <= w; sx += 2) {
+                    const mx = screenToMathX(sx);
+                    const sy = cy - Math.sin(mx) * pxPerUnitY;
+                    if (sx === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Main Trigonometric Curve
+            const curveColor = sim.funcType === 'SIN' ? '#06b6d4'
+                : sim.funcType === 'COS' ? '#10b981'
+                : sim.funcType === 'TAN' ? '#c084fc'
+                : sim.funcType === 'COT' ? '#fb7185'
+                : '#f59e0b';
+
+            ctx.save();
+            ctx.strokeStyle = curveColor;
+            ctx.lineWidth = 3.4;
+            ctx.beginPath();
+            let penDown = false;
+            for (let sx = 0; sx <= w; sx += 1.5) {
+                const mx = screenToMathX(sx);
+                const my = evalFunc(mx);
+                if (Number.isNaN(my) || Math.abs(my) > 6.5) {
+                    penDown = false;
+                    continue;
+                }
+                const sy = cy - my * pxPerUnitY;
+                if (!penDown) {
+                    ctx.moveTo(sx, sy);
+                    penDown = true;
+                } else {
+                    ctx.lineTo(sx, sy);
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Interactive Draggable Point M(x0, f(x0)) on Curve
+            let y0 = evalFunc(sim.x0);
+            if (Number.isNaN(y0) || Math.abs(y0) > 6) {
+                sim.x0 += 0.15;
+                y0 = evalFunc(sim.x0);
+            }
+            const pM = mathToScreen(sim.x0, y0);
+
+            ctx.save();
+            // Dashed Projections to Ox and Oy
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(pM.x, pM.y); ctx.lineTo(pM.x, cy);
+            ctx.moveTo(pM.x, pM.y); ctx.lineTo(cx, pM.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Glow & Handle Dot
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+            ctx.beginPath();
+            ctx.arc(pM.x, pM.y, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(pM.x, pM.y, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            const xPiRatio = (sim.x0 / Math.PI).toFixed(2);
+            drawPillLabel(pM.x, pM.y - 25, `M(${xPiRatio}π; ${y0.toFixed(2)})`, 'rgba(15,23,42,0.95)', '#fbbf24', '#f59e0b');
+            ctx.restore();
+
+            updateLiveInfo(y0);
+        }
+
+        // MAIN DRAW ENTRYPOINT (FIXED!)
+        function draw() {
+            const w = canvas.clientWidth || viewportPanel.clientWidth || 700;
+            const h = canvas.clientHeight || viewportPanel.clientHeight || 550;
+            ctx.clearRect(0, 0, w, h);
+            drawTrigGraph();
+        }
+
+        function updateLiveInfo(y0) {
+            const T = getCurrentPeriod();
+            const tStr = Math.abs(T - Math.PI / 2) < 1e-3 ? '\\frac{\\pi}{2}'
+                : Math.abs(T - Math.PI) < 1e-3 ? '\\pi'
+                : Math.abs(T - 2 * Math.PI) < 1e-3 ? '2\\pi'
+                : `${(T / Math.PI).toFixed(2)}\\pi`;
+
+            let formulaName = 'y = \\sin x';
+            let domainInfo = 'Tập xác định $D = \\mathbb{R}$, tập giá trị $[-1; 1]$';
+            if (sim.funcType === 'COS') {
+                formulaName = sim.omega === 1 ? 'y = \\cos x' : `y = \\cos(${sim.omega}x)`;
+                domainInfo = 'Hàm số chẵn (đối xứng qua $Oy$), tập giá trị $[-1; 1]$';
+            } else if (sim.funcType === 'TAN') {
+                formulaName = sim.omega === 1 ? 'y = \\tan x' : `y = \\tan(${sim.omega}x)`;
+                domainInfo = 'Hàm số lẻ, đường nét đứt đỏ là các tiệm cận đứng ($\\cos(\\omega x) = 0$)';
+            } else if (sim.funcType === 'COT') {
+                formulaName = sim.omega === 1 ? 'y = \\cot x' : `y = \\cot(${sim.omega}x)`;
+                domainInfo = 'Hàm số lẻ, đường nét đứt đỏ là các tiệm cận đứng ($\\sin(\\omega x) = 0$)';
+            } else if (sim.funcType === 'SUM_WAVE') {
+                formulaName = 'y = \\sin(2x) + \\cos(3x)';
+                domainInfo = 'Sóng tổng hợp từ hai thành phần chu kỳ $\\pi$ và $\\frac{2\\pi}{3}$';
+            } else if (sim.funcType === 'TRANSFORM') {
+                formulaName = `y = ${sim.amp}\\sin(${sim.omega}x) + ${sim.shiftY}`;
+                const minV = -Math.abs(sim.amp) + sim.shiftY;
+                const maxV = Math.abs(sim.amp) + sim.shiftY;
+                domainInfo = `Tập giá trị $[${minV}; ${maxV}]$ • Đường mờ nét đứt là đồ thị gốc $y = \\sin x$`;
+            } else {
+                formulaName = sim.omega === 1 && sim.amp === 1 ? 'y = \\sin x' : `y = ${sim.amp}\\sin(${sim.omega}x)`;
+            }
+
+            renderMixedMath(`• Đồ thị đang xét: $${formulaName}$ • Chu kỳ cơ sở: $T = ${tStr}$`, 'live-verify-1');
+            renderMixedMath(`• ${domainInfo} • Điểm $M(${(sim.x0 / Math.PI).toFixed(2)}\\pi;\\; ${y0.toFixed(2)})$`, 'live-verify-2');
+            document.getElementById('canvas-live-pill').innerText = `Chu kỳ tuần hoàn T = ${tStr.replace('\\frac{\\pi}{2}', 'π/2').replace('\\pi', 'π')} • Kéo điểm M trên đồ thị`;
+        }
+
+        function updateFuncButtons() {
+            const map = [
+                { id: 'btn-fn-sin', type: 'SIN', cls: 'bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold' },
+                { id: 'btn-fn-cos', type: 'COS', cls: 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold' },
+                { id: 'btn-fn-tan', type: 'TAN', cls: 'bg-purple-500/20 border-purple-400 text-purple-300 font-bold' },
+                { id: 'btn-fn-cot', type: 'COT', cls: 'bg-rose-500/20 border-rose-400 text-rose-300 font-bold' }
+            ];
+            map.forEach(item => {
+                const btn = document.getElementById(item.id);
+                if (sim.funcType === item.type) btn.className = `py-1.5 rounded-lg border ${item.cls}`;
+                else btn.className = 'py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold';
+            });
+            const badge = document.getElementById('func-badge-tag');
+            if (sim.funcType === 'SUM_WAVE') badge.innerText = 'y = sin(2x) + cos(3x)';
+            else if (sim.funcType === 'TRANSFORM') badge.innerText = `y = ${sim.amp}sin(${sim.omega}x) + ${sim.shiftY}`;
+            else badge.innerText = `y = ${sim.funcType.toLowerCase()}(${sim.omega === 1 ? '' : sim.omega}x)`;
+        }
+
+        function renderDynamicControls() {
+            const box = document.getElementById('dynamic-controls');
+            box.innerHTML = `
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <div class="flex justify-between text-[10.5px] text-amber-300 mb-0.5">
+                            <span>Tần số góc $\\omega$:</span>
+                            <span id="lbl-omega" class="font-mono font-bold">${sim.omega}</span>
+                        </div>
+                        <input type="range" id="in-omega" min="0.5" max="3" step="0.5" value="${sim.omega}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-amber-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10.5px] text-cyan-300 mb-0.5">
+                            <span>Biên độ $A$:</span>
+                            <span id="lbl-amp" class="font-mono font-bold">${sim.amp}</span>
+                        </div>
+                        <input type="range" id="in-amp" min="0.5" max="2.5" step="0.5" value="${sim.amp}" class="w-full h-1.5 bg-slate-800 rounded-lg accent-cyan-400 cursor-pointer">
+                    </div>
+                </div>
+            `;
+            renderMixedMath(box.innerHTML, 'dynamic-controls');
+
+            document.getElementById('in-omega').oninput = e => {
+                sim.omega = +e.target.value;
+                if (sim.funcType === 'SUM_WAVE') sim.funcType = 'SIN';
+                document.getElementById('lbl-omega').innerText = sim.omega;
+                updateFuncButtons();
+                draw();
+            };
+            document.getElementById('in-amp').oninput = e => {
+                sim.amp = +e.target.value;
+                if (sim.funcType === 'SUM_WAVE') sim.funcType = 'SIN';
+                document.getElementById('lbl-amp').innerText = sim.amp;
+                updateFuncButtons();
+                draw();
+            };
+        }
+
+        function renderProblemNavigation() {
+            const container = document.getElementById('problem-list-container');
+            container.innerHTML = '';
+            problems.forEach((p, idx) => {
+                const isActive = idx === sim.probIdx;
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-xl border text-left transition flex items-center justify-between ${
+                    isActive
+                        ? 'border-amber-400 bg-slate-800/95 ring-1 ring-amber-400/50 text-white shadow-md'
+                        : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 text-slate-300'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-[11.5px] ${isActive ? 'text-amber-300' : 'text-slate-200'}">${p.level}: ${p.shortTitle}</div>
+                            <div class="text-[10.5px] text-slate-400" id="nav-sub-${idx}"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] ${isActive ? 'text-amber-400' : 'text-slate-600'} shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => loadProblem(idx));
+                container.appendChild(btn);
+                renderMixedMath(p.subDesc, `nav-sub-${idx}`);
+            });
+        }
+
+        function loadProblem(idx) {
+            sim.probIdx = idx;
+            sim.showSolution = false;
+            const p = problems[idx];
+            p.reset();
+
+            document.getElementById('prob-badge').innerText = p.badge;
+            renderMixedMath(p.statement, 'problem-statement');
+            document.getElementById('solution-box').classList.add('hidden');
+            document.getElementById('btn-solution-text').innerText = 'Xem lời giải chi tiết từng bước';
+            document.getElementById('quiz-feedback').innerText = '';
+
+            // Quiz options
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            p.options.forEach((optText, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-left transition flex items-center gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-slate-700">${letters[oIdx]}</span>
+                    <span id="quiz-opt-${oIdx}" class="text-slate-200 text-[11.5px]"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.classList.remove('border-emerald-500', 'bg-emerald-950/50', 'border-rose-500', 'bg-rose-950/50');
+                        if (bIdx === p.correct) b.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                        else if (bIdx === oIdx && oIdx !== p.correct) b.classList.add('border-rose-500', 'bg-rose-950/50');
+                    });
+                    const fb = document.getElementById('quiz-feedback');
+                    if (oIdx === p.correct) {
+                        fb.className = 'text-[10.5px] font-bold text-emerald-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Chính xác!';
+                    } else {
+                        fb.className = 'text-[10.5px] font-bold text-rose-400';
+                        fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, xem lời giải nhé!';
+                    }
+                    sim.showSolution = true;
+                    document.getElementById('solution-box').classList.remove('hidden');
+                    document.getElementById('btn-solution-text').innerText = 'Ẩn lời giải chi tiết';
+                });
+                optContainer.appendChild(btn);
+                renderMixedMath(optText, `quiz-opt-${oIdx}`);
+            });
+
+            renderMixedMath(p.solution, 'solution-content');
+            renderProblemNavigation();
+            updateFuncButtons();
+            renderDynamicControls();
+            draw();
+        }
+
+        // Pointer Dragging for Point M along the Trigonometric Graph
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function isHitPointM(px, py) {
+            const w = canvas.clientWidth || viewportPanel.clientWidth || 700;
+            const h = canvas.clientHeight || viewportPanel.clientHeight || 550;
+            const cx = w / 2 + view.offsetX;
+            const cy = h / 2 + view.offsetY + 25;
+            const pxPerRad = Math.max(48, Math.min(w / 9.2, 86));
+            const pxPerUnitY = Math.max(42, Math.min(h / 7.5, 62));
+            const y0 = evalFunc(sim.x0);
+            if (Number.isNaN(y0)) return false;
+            const sx = cx + sim.x0 * pxPerRad;
+            const sy = cy - y0 * pxPerUnitY;
+            return Math.hypot(px - sx, py - sy) <= 30;
+        }
+
+        function setupListeners() {
+            canvas.addEventListener('mousedown', e => {
+                const pos = getPointerPos(e);
+                if (isHitPointM(pos.x, pos.y)) {
+                    view.draggingPoint = true;
+                    canvas.style.cursor = 'grabbing';
+                } else {
+                    view.isPanning = true;
+                    view.panStartX = pos.x - view.offsetX;
+                    view.panStartY = pos.y - view.offsetY;
+                }
+            });
+
+            window.addEventListener('mousemove', e => {
+                const pos = getPointerPos(e);
+                if (view.draggingPoint) {
+                    const w = canvas.clientWidth || viewportPanel.clientWidth || 700;
+                    const cx = w / 2 + view.offsetX;
+                    const pxPerRad = Math.max(48, Math.min(w / 9.2, 86));
+                    let newX = (pos.x - cx) / pxPerRad;
+                    const qPi = Math.PI / 4;
+                    const nearestQ = Math.round(newX / qPi) * qPi;
+                    if (Math.abs(newX - nearestQ) <= 0.08) newX = nearestQ;
+                    if (!Number.isNaN(evalFunc(newX)) && Math.abs(evalFunc(newX)) <= 5.5) {
+                        sim.x0 = newX;
+                        draw();
+                    }
+                } else if (view.isPanning) {
+                    view.offsetX = pos.x - view.panStartX;
+                    view.offsetY = pos.y - view.panStartY;
+                    draw();
+                } else {
+                    canvas.style.cursor = isHitPointM(pos.x, pos.y) ? 'pointer' : 'grab';
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                view.draggingPoint = false;
+                view.isPanning = false;
+                canvas.style.cursor = 'grab';
+            });
+
+            canvas.addEventListener('touchstart', e => {
+                const pos = getPointerPos(e);
+                if (isHitPointM(pos.x, pos.y)) view.draggingPoint = true;
+                else { view.isPanning = true; view.panStartX = pos.x - view.offsetX; view.panStartY = pos.y - view.offsetY; }
+            }, { passive: false });
+
+            window.addEventListener('touchmove', e => {
+                if (view.draggingPoint || view.isPanning) {
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getPointerPos(e);
+                    if (view.draggingPoint) {
+                        const w = canvas.clientWidth || viewportPanel.clientWidth || 700;
+                        const cx = w / 2 + view.offsetX;
+                        const pxPerRad = Math.max(48, Math.min(w / 9.2, 86));
+                        const newX = (pos.x - cx) / pxPerRad;
+                        if (!Number.isNaN(evalFunc(newX)) && Math.abs(evalFunc(newX)) <= 5.5) {
+                            sim.x0 = newX;
+                        }
+                    } else {
+                        view.offsetX = pos.x - view.panStartX;
+                        view.offsetY = pos.y - view.panStartY;
+                    }
+                    draw();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', () => { view.draggingPoint = false; view.isPanning = false; });
+
+            ['SIN', 'COS', 'TAN', 'COT'].forEach(t => {
+                document.getElementById(`btn-fn-${t.toLowerCase()}`).addEventListener('click', () => {
+                    sim.funcType = t;
+                    sim.shiftY = 0;
+                    updateFuncButtons();
+                    draw();
+                });
+            });
+
+            document.getElementById('btn-toggle-solution').addEventListener('click', () => {
+                sim.showSolution = !sim.showSolution;
+                const box = document.getElementById('solution-box');
+                const txt = document.getElementById('btn-solution-text');
+                if (sim.showSolution) { box.classList.remove('hidden'); txt.innerText = 'Ẩn lời giải chi tiết'; }
+                else { box.classList.add('hidden'); txt.innerText = 'Xem lời giải chi tiết từng bước'; }
+            });
+
+            document.getElementById('btn-reset-problem').addEventListener('click', () => loadProblem(sim.probIdx));
+            document.getElementById('btn-center-view').addEventListener('click', () => { view.offsetX = 0; view.offsetY = 0; draw(); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            });
+
+            // Mobile Tabs
+            const btnCanvas = document.getElementById('mobile-tab-canvas');
+            const btnMath = document.getElementById('mobile-tab-math');
+            const sidebar = document.getElementById('sidebar-panel');
+            const viewport = document.getElementById('viewport-panel');
+
+            btnCanvas.addEventListener('click', () => {
+                btnCanvas.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnMath.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.add('hidden');
+                viewport.classList.remove('hidden');
+                resizeCanvas();
+            });
+
+            btnMath.addEventListener('click', () => {
+                btnMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold transition";
+                btnCanvas.className = "px-2.5 py-1 rounded-md hover:bg-slate-800 transition";
+                sidebar.classList.remove('hidden');
+                viewport.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(() => resizeCanvas()).observe(viewportPanel);
+            }
+        }
+
+        function initApp() {
+            setupListeners();
+            loadProblem(0);
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            resizeCanvas();
+            requestAnimationFrame(() => resizeCanvas());
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
