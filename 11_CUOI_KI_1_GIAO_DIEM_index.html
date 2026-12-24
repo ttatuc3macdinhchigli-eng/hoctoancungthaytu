@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Toán Cùng Thầy Tôn Tú - 4 Bài Giao Điểm & Quan Hệ Song Song</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Three.js & OrbitControls (cdnjs + unpkg ổn định) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- KaTeX từ cdnjs -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+
+    <style>
+        * { touch-action: manipulation; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; user-select: none; overflow: hidden; background: #090d16; margin: 0; }
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.8); }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.8); border-radius: 4px; }
+        .label-3d {
+            position: absolute; pointer-events: none; transform: translate(-50%, -50%);
+            white-space: nowrap; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.95); z-index: 10;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .katex { font-size: 0.98em; }
+        #canvas-container canvas { touch-action: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col overflow-hidden">
+
+    <!-- HEADER -->
+    <header class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black py-2.5 px-4 shadow-xl border-b border-amber-300 text-sm md:text-base tracking-wider uppercase flex items-center justify-between z-30 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-lg md:text-xl"></i>
+            <span>HỌC TOÁN CÙNG THẦY TÔN TÚ</span>
+        </div>
+        <div class="flex md:hidden items-center bg-slate-950/40 rounded-lg p-0.5 text-xs text-white">
+            <button id="mobile-tab-3d" class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold">3D</button>
+            <button id="mobile-tab-math" class="px-2.5 py-1 rounded-md">Lời giải</button>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <div class="flex-1 w-full flex flex-col md:flex-row overflow-hidden relative">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar-panel" class="custom-scroll w-full md:w-[430px] lg:w-[470px] shrink-0 h-full flex flex-col bg-slate-900/95 border-r border-slate-800 z-20 overflow-y-auto p-3.5 gap-3 hidden md:flex">
+
+            <!-- CHỌN BÀI (4 BÀI TỪ 1 ĐẾN 4) -->
+            <div class="grid grid-cols-4 gap-1.5 shrink-0">
+                <button data-prob="1" class="prob-btn py-2 px-1 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-300 font-bold text-xs transition">
+                    <i class="fa-solid fa-cube mr-1"></i>Bài 1
+                </button>
+                <button data-prob="2" class="prob-btn py-2 px-1 rounded-xl border border-slate-800 bg-slate-800/40 text-slate-300 font-bold text-xs transition">
+                    <i class="fa-solid fa-draw-polygon mr-1"></i>Bài 2
+                </button>
+                <button data-prob="3" class="prob-btn py-2 px-1 rounded-xl border border-slate-800 bg-slate-800/40 text-slate-300 font-bold text-xs transition">
+                    <i class="fa-solid fa-cubes mr-1"></i>Bài 3
+                </button>
+                <button data-prob="4" class="prob-btn py-2 px-1 rounded-xl border border-slate-800 bg-slate-800/40 text-slate-300 font-bold text-xs transition">
+                    <i class="fa-solid fa-shapes mr-1"></i>Bài 4
+                </button>
+            </div>
+
+            <!-- ĐỀ BÀI -->
+            <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 text-xs leading-relaxed">
+                <div id="prob-title" class="font-extrabold text-amber-400 text-sm mb-1"></div>
+                <div id="prob-desc" class="text-slate-200"></div>
+            </div>
+
+            <!-- CÁC TÙY CHỌN HIỂN THỊ -->
+            <div class="grid grid-cols-2 gap-1.5 text-xs shrink-0">
+                <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-950/40 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="toggle-plane" checked class="w-3.5 h-3.5 accent-amber-500">
+                    <span class="text-slate-300 text-[11px]">Mặt phẳng / Thiết diện</span>
+                </label>
+                <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-950/40 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="toggle-labels" checked class="w-3.5 h-3.5 accent-cyan-500">
+                    <span class="text-slate-300 text-[11px]">Nhãn điểm</span>
+                </label>
+                <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-950/40 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="toggle-aux" checked class="w-3.5 h-3.5 accent-emerald-500">
+                    <span class="text-slate-300 text-[11px]">Đường phụ / Mặt phụ</span>
+                </label>
+                <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-950/40 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="toggle-autorotate" class="w-3.5 h-3.5 accent-amber-500">
+                    <span class="text-slate-300 text-[11px]">Tự động xoay</span>
+                </label>
+            </div>
+
+            <hr class="border-slate-800 shrink-0">
+
+            <!-- LỜI GIẢI -->
+            <div class="glass-card rounded-xl p-3 border-l-4 border-amber-500 text-xs leading-relaxed space-y-2">
+                <div class="font-bold text-amber-400 uppercase tracking-wider text-[11px]">
+                    <i class="fa-solid fa-book-open mr-1"></i> Lời giải chi tiết & Tỉ số
+                </div>
+                <div id="prob-solution" class="space-y-2 text-slate-200"></div>
+            </div>
+        </aside>
+
+        <!-- VIEWPORT 3D -->
+        <main id="viewport-panel" class="flex-1 h-full relative overflow-hidden bg-slate-950">
+            <div id="canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+            <div id="labels-container" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+                <button id="btn-reset-cam" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white text-xs shadow-lg">
+                    <i class="fa-solid fa-camera-rotate mr-1"></i> Góc nhìn chuẩn
+                </button>
+                <button id="btn-fullscreen" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white text-xs shadow-lg">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+                <div class="glass-card px-3.5 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center gap-3 shadow-xl border border-slate-800 whitespace-nowrap">
+                    <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Kéo để xoay 3D</span>
+                    <span class="text-slate-600">|</span>
+                    <span><i class="fa-solid fa-magnifying-glass-plus text-cyan-400 mr-1"></i> Cuộn để phóng to/thu nhỏ</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function to3D(v) { return new THREE.Vector3(v.x, v.z, -v.y); }
+        function v3(x, y, z) { return new THREE.Vector3(x, y, z); }
+        function mid(a, b) { return a.clone().add(b).multiplyScalar(0.5); }
+        function lerp(a, b, t) { return a.clone().lerp(b, t); }
+
+        function intersectLines(p1, p2, p3, p4) {
+            const d1 = p2.clone().sub(p1), d2 = p4.clone().sub(p3), r = p3.clone().sub(p1);
+            const c = d1.clone().cross(d2), den = c.lengthSq();
+            if (den < 1e-8) return null;
+            const t = r.clone().cross(d2).dot(c) / den;
+            return p1.clone().addScaledVector(d1, t);
+        }
+
+        function sortQuad(pts) {
+            const c = new THREE.Vector3();
+            pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+            const n = pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])).normalize();
+            const ax = pts[0].clone().sub(c).normalize();
+            const ay = n.clone().cross(ax).normalize();
+            return pts.slice().sort((p, q) => {
+                const dp = p.clone().sub(c), dq = q.clone().sub(c);
+                return Math.atan2(dp.dot(ay), dp.dot(ax)) - Math.atan2(dq.dot(ay), dq.dot(ax));
+            });
+        }
+
+        const PROBLEMS = {
+            1: {
+                title: "Bài 1: Giao tuyến song song & Tỉ số (Đáy hình bình hành)",
+                desc: "Cho hình chóp $S.ABCD$ đáy là hình bình hành tâm $O$. $M$ là trung điểm $SC$. Mặt phẳng $(\\alpha)$ qua $A, M$ và song song $BD$ cắt $SB, SD$ lần lượt tại $E, F$. <b>Tìm $E, F$ và tính tỉ số $\\dfrac{SE}{SB}, \\dfrac{SF}{SD}$.</b>",
+                solution: `
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-cyan-300">1. Trong $(SAC)$:</b> Gọi $K = AM \\cap SO$. Do $M$ là trung điểm $SC$, $O$ là trung điểm $AC$ nên $K$ là trọng tâm $\\triangle SAC \\implies \\dfrac{SK}{SO} = \\dfrac{2}{3}$.</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-emerald-300">2. Dùng quan hệ song song:</b> Vì $(\\alpha) \\parallel BD$ và $K \\in (\\alpha) \\cap (SBD)$ nên giao tuyến của $(\\alpha)$ và $(SBD)$ là đường thẳng qua $K$ và <b>song song với $BD$</b>, cắt $SB, SD$ tại $E, F$.</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-amber-500/40"><b class="text-amber-300">3. Kết luận (Talet):</b> Trong $\\triangle SBD$, do $EF \\parallel BD$ nên $$\\dfrac{SE}{SB} = \\dfrac{SF}{SD} = \\dfrac{SK}{SO} = \\dfrac{2}{3}.$$</div>
+                `,
+                cam: [6.2, 4.5, 8.2], target: [0, 1.8, 0],
+                build: (addLine, addPt, addFace, showPlane, showAux, labels) => {
+                    const S = v3(0.4, 0.2, 5.0);
+                    const A = v3(-2.6, -1.6, 0), B = v3(2.4, -1.6, 0);
+                    const C = v3(3.2, 1.6, 0), D = v3(-1.8, 1.6, 0);
+                    const O = mid(A, C), M = mid(S, C);
+                    const K = lerp(S, O, 2/3);
+                    const E = lerp(S, B, 2/3), F = lerp(S, D, 2/3);
+
+                    [[S,A],[S,B],[S,C],[S,D],[A,B],[B,C]].forEach(e => addLine(e[0], e[1], 0x94a3b8));
+                    [[C,D],[D,A],[A,C],[B,D],[S,O]].forEach(e => addLine(e[0], e[1], 0x64748b, true));
+
+                    if (showAux) {
+                        addLine(A, M, 0x34d399, true);
+                        addLine(E, F, 0x22d3ee, false);
+                    }
+                    if (showPlane) addFace([A, E, M, F], 0xfbbf24, 0.25);
+                    [[A,E],[E,M],[M,F],[F,A]].forEach(e => addLine(e[0], e[1], 0xfbbf24, false));
+
+                    [['S',S,0xe2e8f0],['A',A,0xe2e8f0],['B',B,0xe2e8f0],['C',C,0xe2e8f0],['D',D,0xe2e8f0],
+                     ['O',O,0x94a3b8],['M',M,0x10b981],['K',K,0x22d3ee],['E',E,0xfbbf24],['F',F,0xfbbf24]]
+                    .forEach(([n,p,c]) => { addPt(p, c, n==='E'||n==='F'?0.12:0.085); labels.push([n, p, c]); });
+                }
+            },
+            2: {
+                title: "Bài 2: Thiết diện song song & Tỉ số (Đáy hình thang)",
+                desc: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thang ($AD \\parallel BC, AD = 2BC$). $M$ là trọng tâm $\\triangle SAB$, $N \\in CD$ sao cho $NC = 2ND$. Mặt phẳng $(P)$ qua $M, N$ và song song $SA$. <b>Tìm thiết diện của $(P)$ với hình chóp và tính tỉ số $\\dfrac{SE}{SB}, \\dfrac{SF}{SC}$ (với $E=(P)\\cap SB, F=(P)\\cap SC$).</b>",
+                solution: `
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-cyan-300">1. Trong $(SAB)$:</b> Qua $M$ kẻ $MQ \\parallel SA$ ($Q \\in AB$). Vì $M$ là trọng tâm $\\triangle SAB$ nên $\\dfrac{AQ}{AB} = \\dfrac{1}{3}$ và $\\dfrac{BQ}{BA} = \\dfrac{2}{3}$.</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-emerald-300">2. Trong đáy $(ABCD)$:</b> Do $\\dfrac{AQ}{AB} = \\dfrac{DN}{DC} = \\dfrac{1}{3}$ và $AD \\parallel BC$, theo Talet đảo suy ra <b>$QN \\parallel AD$</b>. Do đó $(P) \\parallel (SAD)$.</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-amber-500/40"><b class="text-amber-300">3. Thiết diện & Tỉ số:</b> Vì $(P) \\parallel (SAD)$ nên giao tuyến của $(P)$ với $(SBC)$ là $EF \\parallel BC$ ($E \\in SB, F \\in SC$), với $(SAB)$ là $QE \\parallel SA$, với $(SCD)$ là $NF \\parallel SD$. Thiết diện là hình thang <b>$QNEF$</b> và: $$\\dfrac{SE}{SB} = \\dfrac{SF}{SC} = \\dfrac{AQ}{AB} = \\dfrac{1}{3}.$$</div>
+                `,
+                cam: [6.0, 4.3, 8.2], target: [0, 1.8, 0],
+                build: (addLine, addPt, addFace, showPlane, showAux, labels) => {
+                    const S = v3(-0.2, 0.8, 5.0);
+                    const A = v3(-3.0, 1.4, 0), D = v3(3.0, 1.4, 0);
+                    const B = v3(-1.5, -1.6, 0), C = v3(1.5, -1.6, 0);
+                    const M = A.clone().add(B).add(S).divideScalar(3);
+                    const Q = lerp(A, B, 1/3);
+                    const N = lerp(D, C, 1/3);
+                    const E = lerp(S, B, 1/3);
+                    const F = lerp(S, C, 1/3);
+
+                    [[S,A],[S,B],[S,C],[S,D],[A,B],[B,C],[C,D]].forEach(e => addLine(e[0], e[1], 0x94a3b8));
+                    addLine(A, D, 0x64748b, true);
+
+                    if (showAux) {
+                        addLine(M, Q, 0x34d399, false);
+                        addLine(Q, N, 0x22d3ee, true);
+                        addLine(E, F, 0x22d3ee, false);
+                    }
+                    if (showPlane) addFace([Q, N, F, E], 0xfbbf24, 0.24);
+                    [[Q,E],[E,F],[F,N],[N,Q]].forEach(e => addLine(e[0], e[1], 0xfbbf24, false));
+
+                    [['S',S,0xe2e8f0],['A',A,0xe2e8f0],['B',B,0xe2e8f0],['C',C,0xe2e8f0],['D',D,0xe2e8f0],
+                     ['M',M,0x10b981],['Q',Q,0x34d399],['N',N,0x06b6d4],['E',E,0xfbbf24],['F',F,0xfbbf24]]
+                    .forEach(([n,p,c]) => { addPt(p, c, n==='E'||n==='F'?0.12:0.085); labels.push([n, p, c]); });
+                }
+            },
+            3: {
+                title: "Bài 3: Giao điểm & Tỉ số trong lăng trụ tam giác",
+                desc: "Cho hình lăng trụ tam giác $ABC.A'B'C'$. Gọi $G$ là trọng tâm $\\triangle A'B'C'$. <b>Tìm giao điểm $I$ của đường thẳng $AG$ với mặt phẳng $(A'BC)$ và tính tỉ số $\\dfrac{AI}{AG}$.</b>",
+                solution: `
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-cyan-300">1. Chọn mặt phẳng phụ:</b> Gọi $H$ là trung điểm $B'C'$, $K$ là trung điểm $BC$. Do $HK \\parallel AA'$ nên $(AA'HK)$ chứa $AG$.</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-emerald-300">2. Tìm giao tuyến:</b> Giao tuyến của $(AA'HK)$ và $(A'BC)$ là đường thẳng $A'K$.</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-amber-500/40"><b class="text-amber-300">3. Giao điểm $I$ & Tỉ số:</b> Trong $(AA'HK)$, gọi $I = AG \\cap A'K$. Vì $A'G \\parallel AK$ (quan hệ song song của hai đáy lăng trụ), theo Talet: $$\\dfrac{AI}{IG} = \\dfrac{AK}{A'G} = \\dfrac{A'H}{A'G} = \\dfrac{3}{2} \\implies \\dfrac{AI}{AG} = \\dfrac{3}{5}.$$</div>
+                `,
+                cam: [6.8, 4.6, 8.0], target: [0, 2.0, 0],
+                build: (addLine, addPt, addFace, showPlane, showAux, labels) => {
+                    const A = v3(-2.2, -1.2, 0), B = v3(2.2, -1.2, 0), C = v3(0.4, 2.0, 0);
+                    const shift = v3(0.6, 0.2, 4.4);
+                    const A1 = A.clone().add(shift), B1 = B.clone().add(shift), C1 = C.clone().add(shift);
+                    const H = mid(B1, C1), K = mid(B, C);
+                    const G = A1.clone().add(B1).add(C1).divideScalar(3);
+                    const I = intersectLines(A, G, A1, K);
+
+                    [[A,B],[B,C],[C,A],[A1,B1],[B1,C1],[C1,A1],[A,A1],[B,B1],[C,C1]]
+                    .forEach(e => addLine(e[0], e[1], 0x94a3b8));
+
+                    if (showAux) {
+                        addLine(A1, H, 0x34d399, false);
+                        addLine(A, K, 0x34d399, true);
+                        addLine(H, K, 0x22d3ee, true);
+                    }
+                    if (showPlane) addFace([A1, B, C], 0xfbbf24, 0.22);
+                    addLine(A1, B, 0xfbbf24); addLine(A1, C, 0xfbbf24); addLine(A1, K, 0xfbbf24, true);
+                    addLine(A, G, 0x38bdf8, false);
+
+                    const pts = [['A',A,0xe2e8f0],['B',B,0xe2e8f0],['C',C,0xe2e8f0],
+                                 ["A'",A1,0xe2e8f0],["B'",B1,0xe2e8f0],["C'",C1,0xe2e8f0],
+                                 ['H',H,0x34d399],['K',K,0x34d399],['G',G,0x38bdf8]];
+                    if (I) pts.push(['I',I,0xfbbf24]);
+                    pts.forEach(([n,p,c]) => { addPt(p, c, n==='I'?0.13:0.085); labels.push([n, p, c]); });
+                }
+            },
+            4: {
+                title: "Bài 4: Giao điểm (BMN) và SC (Đáy hình thang)",
+                desc: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thang đáy $AD$ và $BC$. Gọi $M$ là trọng tâm tam giác $SAD$. $N$ là điểm thuộc đoạn $AC$ sao cho $NA = \\dfrac{NC}{2}$. $P$ là điểm thuộc đoạn $CD$ sao cho $PD = \\dfrac{PC}{2}$. <b>Tìm giao điểm của $(BMN)$ và $SC$.</b>",
+                solution: `
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-cyan-300">1. Trong mặt phẳng $(ABCD)$:</b> Kéo dài $BN$ cắt $AD$ tại điểm $E$ (trường hợp $BN \\parallel AD$ thì xét tương tự). Khi đó: $$E \\in BN \\subset (BMN) \\quad \\text{và} \\quad E \\in AD \\subset (SAD)$$</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-emerald-300">2. Trong mặt phẳng $(SAD)$:</b> Vì $E \\in (BMN)$ và $M \\in (BMN)$ nên $EM \\subset (BMN)$. Kéo dài $EM$ cắt $SA$ tại $K$ ($K \\in SA \\subset (SAC)$). Khi đó: $$K \\in EM \\subset (BMN) \\quad \\text{và} \\quad K \\in SA \\subset (SAC)$$</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-slate-800"><b class="text-purple-300">3. Giao tuyến $(BMN)$ và $(SAC)$:</b> Ta có $N \\in AC \\subset (SAC) \\cap (BMN)$ và $K \\in SA \\subset (SAC) \\cap (BMN)$, suy ra $(BMN) \\cap (SAC) = NK$.</div>
+                    <div class="p-2 rounded bg-slate-950/70 border border-amber-500/40"><b class="text-amber-300">4. Giao điểm của $SC$ và $(BMN)$:</b> Trong $(SAC)$, gọi $I = NK \\cap SC$. Khi đó: $$\\begin{cases} I \\in NK \\subset (BMN) \\\\ I \\in SC \\end{cases} \\implies I = SC \\cap (BMN).$$Bốn điểm $B, M, N, I$ cùng nằm trên mặt phẳng $(BMN)$.</div>
+                `,
+                cam: [5.5, 4.2, 8.8], target: [0, 1.5, 0],
+                build: (addLine, addPt, addFace, showPlane, showAux, labels) => {
+                    const S = v3(0.3, 1.0, 5.2);
+                    const A = v3(-3.0, 1.2, 0), D = v3(3.0, 1.2, 0);
+                    const B = v3(-1.3, -1.8, 0), C = v3(1.3, -1.8, 0);
+                    const J = mid(A, D);
+                    const M = A.clone().add(D).add(S).divideScalar(3);
+                    const N = A.clone().multiplyScalar(2).add(C).divideScalar(3);
+                    const P = D.clone().multiplyScalar(2).add(C).divideScalar(3);
+                    const E = intersectLines(B, N, A, D);
+                    const K = E ? intersectLines(E, M, S, A) : null;
+                    const I = K ? intersectLines(N, K, S, C) : null;
+
+                    // Hình chóp S.ABCD
+                    [[S,A],[S,B],[S,D],[A,B],[B,C],[C,D]].forEach(e => addLine(e[0], e[1], 0x94a3b8));
+                    addLine(S, C, 0xf8fafc);
+                    [[A,D],[A,C],[S,J]].forEach(e => addLine(e[0], e[1], 0x64748b, true));
+
+                    if (showAux) {
+                        addFace([S, A, C], 0xa855f7, 0.14);
+                        if (E) { addLine(B, E, 0x22d3ee); addLine(A, E, 0x22d3ee, true); }
+                        if (E && K) addLine(E, K, 0x34d399);
+                        if (K && I) { addLine(N, K, 0xc084fc); addLine(K, I, 0xc084fc, true); }
+                    }
+
+                    if (I) {
+                        if (showPlane) addFace([B, M, N, I], 0xfbbf24, 0.24);
+                        addLine(B, M, 0xfbbf24, true);
+                        addLine(M, I, 0xfbbf24, false);
+                        addLine(I, N, 0xfbbf24, false);
+                        addLine(N, B, 0xfbbf24, false);
+                    }
+
+                    const pts = [['S',S,0xe2e8f0],['A',A,0xe2e8f0],['B',B,0xe2e8f0],['C',C,0xe2e8f0],['D',D,0xe2e8f0],
+                                 ['M',M,0x10b981],['N',N,0x06b6d4],['P',P,0x94a3b8]];
+                    if (E) pts.push(['E',E,0x22d3ee]);
+                    if (K) pts.push(['K',K,0x34d399]);
+                    if (I) pts.push(['I',I,0xfbbf24]);
+                    pts.forEach(([n,p,c]) => { addPt(p, c, n==='I'?0.13:0.085); labels.push([n, p, c]); });
+                }
+            }
+        };
+
+        const container = document.getElementById('canvas-container');
+        const labelsContainer = document.getElementById('labels-container');
+        let scene, camera, renderer, controls, group;
+        let currentProb = 1;
+        let activeLabels = [];
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x090d16);
+            camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+            const dl = new THREE.DirectionalLight(0xffffff, 0.7);
+            dl.position.set(8, 12, 6); scene.add(dl);
+            const grid = new THREE.GridHelper(16, 16, 0x334155, 0x1e293b);
+            grid.position.y = -0.02; scene.add(grid);
+
+            group = new THREE.Group(); scene.add(group);
+            loadProblem(1);
+            animate();
+        }
+
+        function addLine(v1, v2, color, dashed = false) {
+            const geo = new THREE.BufferGeometry().setFromPoints([to3D(v1), to3D(v2)]);
+            const mat = dashed
+                ? new THREE.LineDashedMaterial({ color, dashSize: 0.22, gapSize: 0.14 })
+                : new THREE.LineBasicMaterial({ color });
+            const l = new THREE.Line(geo, mat);
+            if (dashed) l.computeLineDistances();
+            group.add(l);
+        }
+
+        function addPt(v, color, r = 0.085) {
+            const m = new THREE.Mesh(
+                new THREE.SphereGeometry(r, 16, 16),
+                new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55 })
+            );
+            m.position.copy(to3D(v));
+            group.add(m);
+        }
+
+        function addFace(pts, color, opacity = 0.22) {
+            const ord = pts.length > 3 ? sortQuad(pts) : pts;
+            const verts = [];
+            for (let i = 1; i < ord.length - 1; i++) {
+                const a = to3D(ord[0]), b = to3D(ord[i]), c = to3D(ord[i+1]);
+                verts.push(a.x,a.y,a.z, b.x,b.y,b.z, c.x,c.y,c.z);
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+            const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity, depthWrite: false });
+            group.add(new THREE.Mesh(geo, mat));
+        }
+
+        function renderSceneOnly() {
+            while (group.children.length > 0) group.remove(group.children[0]);
+            labelsContainer.innerHTML = '';
+            activeLabels = [];
+            const p = PROBLEMS[currentProb];
+            const showPlane = document.getElementById('toggle-plane').checked;
+            const showAux = document.getElementById('toggle-aux').checked;
+            p.build(addLine, addPt, addFace, showPlane, showAux, activeLabels);
+            activeLabels.forEach(([name, pos, color]) => {
+                const el = document.createElement('div');
+                el.className = 'label-3d px-1.5 py-0.5 rounded bg-slate-900/90 text-[11px] border border-slate-600';
+                el.style.color = '#' + color.toString(16).padStart(6, '0');
+                el.innerText = name;
+                labelsContainer.appendChild(el);
+                el._pos = pos;
+            });
+        }
+
+        function loadProblem(num) {
+            currentProb = num;
+            const p = PROBLEMS[num];
+            document.getElementById('prob-title').innerText = p.title;
+            document.getElementById('prob-desc').innerHTML = p.desc;
+            document.getElementById('prob-solution').innerHTML = p.solution;
+            camera.position.set(...p.cam);
+            controls.target.set(...p.target);
+            controls.update();
+            renderSceneOnly();
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.getElementById('sidebar-panel'), {
+                    delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+                    throwOnError: false
+                });
+            }
+        }
+
+        const tv = new THREE.Vector3();
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.autoRotate = document.getElementById('toggle-autorotate').checked;
+            controls.autoRotateSpeed = 1.6;
+            controls.update();
+            renderer.render(scene, camera);
+            const show = document.getElementById('toggle-labels').checked;
+            Array.from(labelsContainer.children).forEach(el => {
+                if (!show) { el.style.display = 'none'; return; }
+                el.style.display = 'block';
+                tv.copy(to3D(el._pos)).project(camera);
+                if (tv.z > 1) { el.style.opacity = '0'; return; }
+                const x = (tv.x * 0.5 + 0.5) * container.clientWidth;
+                const y = (-tv.y * 0.5 + 0.5) * container.clientHeight;
+                el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y - 12}px)`;
+                el.style.opacity = '1';
+            });
+        }
+
+        document.querySelectorAll('.prob-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.prob-btn').forEach(b => {
+                    b.className = "prob-btn py-2 px-1 rounded-xl border border-slate-800 bg-slate-800/40 text-slate-300 font-bold text-xs transition";
+                });
+                btn.className = "prob-btn py-2 px-1 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-300 font-bold text-xs transition";
+                loadProblem(parseInt(btn.dataset.prob, 10));
+            });
+        });
+
+        document.getElementById('toggle-plane').addEventListener('change', renderSceneOnly);
+        document.getElementById('toggle-aux').addEventListener('change', renderSceneOnly);
+        document.getElementById('btn-reset-cam').addEventListener('click', () => {
+            const p = PROBLEMS[currentProb];
+            camera.position.set(...p.cam); controls.target.set(...p.target); controls.update();
+        });
+        document.getElementById('btn-fullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+            else document.exitFullscreen().catch(()=>{});
+        });
+
+        const m3d = document.getElementById('mobile-tab-3d'), mMath = document.getElementById('mobile-tab-math');
+        const sidebar = document.getElementById('sidebar-panel'), viewport = document.getElementById('viewport-panel');
+        m3d.addEventListener('click', () => {
+            m3d.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold";
+            mMath.className = "px-2.5 py-1 rounded-md";
+            sidebar.classList.add('hidden'); viewport.classList.remove('hidden'); onResize();
+        });
+        mMath.addEventListener('click', () => {
+            mMath.className = "px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-bold";
+            m3d.className = "px-2.5 py-1 rounded-md";
+            sidebar.classList.remove('hidden'); viewport.classList.add('hidden');
+        });
+        function onResize() {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+        window.addEventListener('resize', onResize);
+        window.onload = init;
+    </script>
+</body>
+</html>
